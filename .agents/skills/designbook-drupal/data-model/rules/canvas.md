@@ -20,6 +20,6 @@ All `canvas_page` bundles always have `purpose: layout-builder`:
 
 ## Rules
 
-- The `components` field stores the inline component tree — it is the single content field on a Canvas page
+- Declare `components: { type: component_tree, required: true }` under every `canvas_page` bundle's `fields` — it stores the inline component tree and is the page's single content field
 - Do NOT suggest `block_content` for Canvas pages — components are stored inline in `components`, not as separate entities
 - The `component_tree` field type does not need a `field_` prefix — it is a base field provided by the module

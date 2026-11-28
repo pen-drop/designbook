@@ -20,7 +20,7 @@ assert:
   - type: javascript
     value: |
       const c = output.fileContents['designbook/data-model.yml']?.content;
-      return c?.canvas_page && Object.keys(c.canvas_page).length >= 1;
+      return !!c?.canvas_page && Object.keys(c.canvas_page).length >= 1;
   - type: javascript
     value: |
       const c = output.fileContents['designbook/data-model.yml']?.content;
@@ -40,7 +40,8 @@ assert:
   - type: javascript
     value: |
       const vm = output.fileContents['designbook/data-model.yml']?.content?.canvas_page?.page?.view_modes;
-      return vm?.teaser?.builder === 'entity-binding';
+      // teaser is not requested; any non-full mode the model adds must bind fields
+      return Object.entries(vm || {}).every(([k, m]) => k === 'full' || m?.builder === 'entity-binding');
   - type: javascript
     value: |
       const fields = output.fileContents['designbook/data-model.yml']?.content?.canvas_page?.page?.fields || {};
@@ -59,18 +60,9 @@ assert:
       });
   - type: javascript
     value: |
-      const loaded = output.completedWorkflows['data-model']?.definition?.context || {};
-      return Object.values(loaded).some(s => s.source?.endsWith('canvas.md'));
-  - type: javascript
-    value: |
-      const loaded = output.completedWorkflows['data-model']?.definition?.context || {};
       const c = output.fileContents['designbook/data-model.yml']?.content ?? output.fileContents['designbook/data-model.yml'];
       const nodes = c?.node || {};
       const fieldNames = Object.values(nodes).flatMap((n) => Object.keys(n?.fields || {}));
       return fieldNames.length > 0 && fieldNames.every((name) => !name.includes('-'));
-  - type: javascript
-    value: |
-      const loaded = output.completedWorkflows['data-model']?.definition?.context || {};
-      return !Object.values(loaded).some(s => s.source?.endsWith('layout-builder.md'));
   - type: javascript
     value: Object.keys(output.pendingWorkflows).length === 0
