@@ -78,6 +78,12 @@ DataModel:
                   required: { type: boolean }
                   multiple: { type: boolean }
                   settings: { type: object, additionalProperties: true }
+                  design_only:
+                    type: boolean
+                    description: >
+                      Design and sample data only: mappings and samples use it like any field (a
+                      reference holds related record ids, a string a precomputed label); sync-to
+                      never exports it.
                   hint:
                     type: string
                     description: Optional guidance for generating this field's sample values, e.g. the subject of an image.

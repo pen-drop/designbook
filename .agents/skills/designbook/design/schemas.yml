@@ -586,6 +586,11 @@ MappingBinding:
       $ref: "#/MappingChildEntity"
     wrap:
       $ref: "#/MappingWrap"
+    fallback:
+      $ref: "#/MappingLiteralNode"
+      description: >
+        Slot bindings only. Node placed into the slot instead of the binding's content when the
+        binding's field is empty (missing, null, "", [], {}, false or 0).
   oneOf:
     - required: [prop]
       not:
@@ -628,9 +633,86 @@ MappingWrap:
       description: Wrapper slot that takes the nested wrap or the field value. Exclusive with prop.
       pattern: "^[A-Za-z_][A-Za-z0-9_]*$"
       examples: [content]
+    slots:
+      type: object
+      description: >
+        Literal string content per wrapper slot, emitted before this level's own slot. A key
+        equal to this level's slot is invalid.
+      additionalProperties: { type: string }
+      examples:
+        - { label: Run history }
     wrap:
       $ref: "#/MappingWrap"
       description: Inner wrapper placed into this level's prop or slot.
+
+MappingLiteralNode:
+  type: object
+  title: Literal component node
+  description: A component node with literal props and literal string slot content only, used as a fallback.
+  required: [component]
+  additionalProperties: false
+  properties:
+    component:
+      type: string
+      description: Qualified component ID with a contract.
+      examples: ["ns:empty_state"]
+    props:
+      type: object
+      description: Literal prop values; each key is a prop of the component and matches its type.
+      additionalProperties: true
+      examples:
+        - { message: No comments yet }
+    slots:
+      type: object
+      description: Literal string content per slot of the component.
+      additionalProperties: { type: string }
+      examples:
+        - { heading: Origin }
+
+MappingNode:
+  type: object
+  title: Top-level mapping node
+  description: >
+    One top-level component node of an entity-binding mapping; nodes render in list order.
+    Node props and literal slots come before the node's bindings.
+  required: [component]
+  additionalProperties: false
+  properties:
+    component:
+      type: string
+      description: Qualified component ID with a contract.
+      examples: ["ns:zone"]
+    props:
+      type: object
+      description: >
+        Props of the node; a value `{ field, path? }` reads that field of the mapped bundle (never
+        an image or reference field); any other value is a literal matching the prop's type.
+      additionalProperties: true
+      examples:
+        - { tone: info, title: { field: field_title } }
+    slots:
+      type: object
+      description: Literal string content per slot; a slot here takes no binding.
+      additionalProperties: { type: string }
+      examples:
+        - { heading: Origin }
+    bindings:
+      type: array
+      description: Field bindings of this node's props and slots.
+      items:
+        $ref: "#/MappingBinding"
+    when:
+      type: object
+      description: >
+        Presence condition: the node renders only when this field (at `path`) is non-empty.
+      required: [field]
+      additionalProperties: false
+      properties:
+        field: { type: string, description: Data-model field machine name., examples: [field_error] }
+        path: { type: array, items: { type: string }, description: Optional structured-field path., examples: [[value]] }
+    fallback:
+      $ref: "#/MappingLiteralNode"
+      description: Node rendered instead when `when` is false. Requires `when`.
 
 CompositionComponentSnapshot:
   type: object
@@ -675,6 +757,11 @@ CompositionMappingSnapshot:
       description: Declared field bindings of an entity-binding mapping. Omitted when the bundle has a component_tree field.
       items:
         $ref: "#/MappingBinding"
+    nodes:
+      type: array
+      description: Top-level nodes of an entity-binding mapping, given instead of component and bindings.
+      items:
+        $ref: "#/MappingNode"
     source:
       type: string
       description: Source path of the existing mapping expression.

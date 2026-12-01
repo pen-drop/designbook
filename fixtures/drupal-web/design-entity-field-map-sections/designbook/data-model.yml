@@ -1,0 +1,23 @@
+content:
+  node:
+    release:
+      title: Release
+      description: A software release shown as a teaser, a notes cell, an error cell and a summary badge.
+      view_modes:
+        teaser:
+          builder: entity-binding
+      fields:
+        title:
+          type: string
+          title: Title
+          required: true
+        field_version:
+          type: string
+          title: Version
+        field_error:
+          type: string
+          title: Error
+        field_summary:
+          type: string
+          title: Summary
+          design_only: true

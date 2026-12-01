@@ -91,3 +91,33 @@ export function withBadge(base: TaskList): TaskList {
   });
   return list;
 }
+
+/**
+ * Sections form: a `design_only` reference `field_latest_item` (record value `['2']`) and the
+ * signage map task given as two top-level `nodes` instead of `component` + `bindings`.
+ */
+export function signageSections(base: TaskList): TaskList {
+  const list = structuredClone(base);
+  const model = list.composition!.data_model as {
+    content: { paragraph: { signage: { fields: Record<string, unknown> } } };
+  };
+  model.content.paragraph.signage.fields.field_latest_item = {
+    type: 'reference',
+    title: 'Latest item',
+    design_only: true,
+    settings: { target_type: 'paragraph', target_bundle: 'signage_item' },
+  };
+  const sample = list.tasks.find((t) => t.step === 'create-sample-data' && t.title === 'signage')!;
+  (sample.params!.records as Array<{ values: Record<string, unknown> }>)[0]!.values.field_latest_item = ['2'];
+  const map = list.tasks.find((t) => t.step === 'map-entity' && t.title === 'signage')!;
+  delete map.params!.component;
+  delete map.params!.bindings;
+  map.params!.nodes = [
+    {
+      component: 'test_integration_vue:signage',
+      bindings: [{ field: 'field_paragraph_style', prop: 'style' }],
+    },
+    { component: LIST_CELL, props: { caption: 'Version' }, bindings: [{ field: 'field_version', prop: 'value' }] },
+  ];
+  return list;
+}

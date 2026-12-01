@@ -37,6 +37,13 @@ params:
         Empty or omitted when the mapped bundle carries a `component_tree` field.
       items:
         $ref: ../schemas.yml#/MappingBinding
+    nodes:
+      type: array
+      description: >
+        Ordered top-level nodes of an entity-binding mapping, given instead of `component` and
+        `bindings`: several sections, literal slot content, and conditional nodes with a fallback.
+      items:
+        $ref: ../schemas.yml#/MappingNode
 result:
   type: object
   required:
@@ -53,7 +60,7 @@ result:
 
 # Map Entity
 
-Produce the complete mapping expression for the one entity type, bundle and mode selected by `mapping`. An entity-binding mapping targets `component` and binds exactly the listed `bindings`. A mapping whose bundle has a `component_tree` field passes that field through from the sample records. Apply the requested field-output delta to the existing expression when present, preserving unrelated assignments and references.
+Produce the complete mapping expression for the one entity type, bundle and mode selected by `mapping`. An entity-binding mapping targets `component` and binds exactly the listed `bindings`, or renders the listed `nodes` in order. A mapping whose bundle has a `component_tree` field passes that field through from the sample records. Apply the requested field-output delta to the existing expression when present, preserving unrelated assignments and references.
 
 Retain other view/form modes, bundles, model/display settings and sample records. Any necessary model, sample or consumer changes are separate outputs/tasks declared by intake. Reuse components that already satisfy the mapping.
 
