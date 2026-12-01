@@ -24,7 +24,7 @@ prompt: |
     1. id "r1": title "Release 1.0", field_version "1.0", field_error "", field_summary "2 notes".
     2. id "r2": title "Release 2.0", field_version "2.0", field_error "Build failed", field_summary "1 note".
   The workflow must produce:
-    - designbook/data/node.release.yml (both records, each tagged __designbook.section)
+    - designbook/data/node.release.yml (both records, each carrying the nested block `__designbook: {section: releases}`, not a dotted key)
     - designbook/entity-mapping/node.release.teaser.jsonata (the mapping)
   Present the composition tree before building the plan. After generating all files, run
   `pnpm build-storybook` in the theme directory, then check each record's preview story with
