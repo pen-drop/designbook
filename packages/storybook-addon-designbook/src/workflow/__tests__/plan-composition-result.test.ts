@@ -14,7 +14,13 @@ import {
   validateCompositionResult,
   verifyReusedMappingSources,
 } from '../plan-composition-result.js';
-import { signageMeta, withBadge, LIST_CELL, BADGE } from '../../__tests__/fixtures/plans/signage-meta.js';
+import {
+  signageMeta,
+  signageSections,
+  withBadge,
+  LIST_CELL,
+  BADGE,
+} from '../../__tests__/fixtures/plans/signage-meta.js';
 import type { DesignbookConfig } from '../../shared/config.js';
 import jsonata from 'jsonata';
 import { deriveComposition, renderCompositionTree } from '../plan-composition.js';
@@ -889,5 +895,70 @@ describe('compilePlannedMapping — sections', () => {
     expect(await expr.evaluate({ field_signage_item: ['1', '2'], field_license: 'MIT', field_version: '1.2' })).toEqual(
       [{ component: SIG, slots: { items: [entity(0), entity(1)] } }, cell('License'), cell('Version')],
     );
+  });
+});
+
+describe('validateCompositionResult — sections', () => {
+  const sections = () => signageSections(withBadge(signageMeta(fixture)));
+  const AST = 'mapping AST does not match the declared bindings';
+
+  it('accepts the compiled sections mapping and rejects one changed node', async () => {
+    const plan = await buildSignage(sections());
+    const task = findTask(plan, 'map-entity', 'signage');
+    const compiled = compilePlannedMapping(task, plan);
+    expect(await validateCompositionResult(plan, task, { 'entity-mapping': compiled })).toEqual({
+      ok: true,
+      errors: [],
+    });
+    const changed = compiled.replace('"caption": "Version"', '"caption": "Release"');
+    expect(changed).not.toBe(compiled);
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': changed })).errors).toContain(AST);
+  });
+
+  it('keeps per-record checks for a single unconditioned node', async () => {
+    const plan = await buildSignage(sections());
+    const task = findTask(plan, 'map-entity', 'signage');
+    task.params.nodes = [
+      { component: 'test_integration_vue:signage', bindings: [{ field: 'field_paragraph_style', prop: 'style' }] },
+    ];
+    const compiled = compilePlannedMapping(task, plan);
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': compiled })).ok).toBe(true);
+    const wrong = compiled.replace('$fields.field_paragraph_style', '$fields.field_version');
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': wrong })).errors).toContain(
+      'evaluated prop style does not come from field_paragraph_style',
+    );
+  });
+
+  it('verifies a reused snapshot carrying nodes', async () => {
+    const full = await buildSignage(sections());
+    const expected = compilePlannedMapping(findTask(full, 'map-entity', 'signage'), full);
+    const dir = mkdtempSync(join(tmpdir(), 'comp-map-nodes-'));
+    const source = join(dir, 'paragraph.signage.view.full.jsonata');
+    try {
+      for (const [text, errors] of [
+        [expected, []],
+        [expected.replace('"caption": "Version"', '"caption": "Release"'), [`composition.mappings[0]: ${AST}`]],
+      ] as const) {
+        writeFileSync(source, text);
+        const list = sections();
+        const parent = list.tasks.find((t) => t.step === 'map-entity' && t.title === 'signage')!;
+        list.composition = {
+          ...list.composition!,
+          mappings: [
+            {
+              identity: parent.params!.mapping as Record<string, unknown>,
+              nodes: parent.params!.nodes as unknown[],
+              source,
+              hash: createHash('sha256').update(text).digest('hex'),
+            },
+          ],
+        };
+        list.tasks = list.tasks.filter((t) => t !== parent);
+        if (errors.length) expect((await buildPlan(list, vueOpts)).errors).toEqual(errors);
+        else expect(verifyReusedMappingSources(await buildSignage(list))).toEqual([]);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

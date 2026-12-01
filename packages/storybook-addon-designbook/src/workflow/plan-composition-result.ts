@@ -166,7 +166,9 @@ export function verifyReusedMappingSources(plan: Plan): string[] {
       name: 'map-entity--design-screen',
       title: String(identity.bundle ?? `mapping-${i}`),
       done: false,
-      params: { mapping: identity, component: snap.component, bindings: snap.bindings },
+      params: snap.nodes
+        ? { mapping: identity, nodes: snap.nodes }
+        : { mapping: identity, component: snap.component, bindings: snap.bindings },
       contract: { outputs: {} },
       results: null,
     };
@@ -301,9 +303,14 @@ async function validateMapping(
     }
     return;
   }
-  const bindings = (task.params.bindings as Binding[]) ?? [];
-  // Shared or wrapped slots are pinned by the AST comparison above; only a lone reference slot is a plain list.
-  const loneSlot = (b: Binding) => !b.wrap && bindings.filter((other) => other.slot === b.slot).length === 1;
+  const nodes = mappingNodes(task.params);
+  // Several or conditional nodes are pinned by the AST comparison above.
+  if (nodes.length !== 1 || nodes[0]!.when) return;
+  const component = nodes[0]!.component;
+  const bindings = nodes[0]!.bindings ?? [];
+  // Shared, wrapped or fallback slots are pinned by the AST comparison above; only a lone reference slot is a plain list.
+  const loneSlot = (b: Binding) =>
+    !b.wrap && !b.fallback && bindings.filter((other) => other.slot === b.slot).length === 1;
   for (const rec of recordsFor(plan, mapping.entity_type, mapping.bundle)) {
     const values: Record<string, unknown> = { id: rec.id, ...(rec.values ?? {}) };
     let out: unknown;
@@ -316,10 +323,8 @@ async function validateMapping(
     const node = (Array.isArray(out) ? out[0] : out) as
       | { component?: string; props?: Record<string, unknown>; slots?: Record<string, unknown> }
       | undefined;
-    if (node?.component !== task.params.component) {
-      errors.push(
-        `evaluated component ${JSON.stringify(node?.component)} does not match ${String(task.params.component)}`,
-      );
+    if (node?.component !== component) {
+      errors.push(`evaluated component ${JSON.stringify(node?.component)} does not match ${component}`);
     }
     for (const binding of bindings) {
       if (binding.prop) {
