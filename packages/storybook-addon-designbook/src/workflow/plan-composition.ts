@@ -21,6 +21,7 @@ export interface CompositionMappingSnapshot {
   identity: Record<string, unknown>;
   component?: string;
   bindings?: unknown[];
+  nodes?: unknown[];
   source: string;
   hash: string;
 }
@@ -327,8 +328,23 @@ interface MappingRec {
   mode_kind: string;
   view_mode: string;
   form_mode: string;
+  /** `nodes[0].component` for a sections mapping. */
   component: string;
+  /** All nodes' bindings for a sections mapping. */
   bindings: Binding[];
+  /** Present only for a sections (`nodes`) mapping. */
+  nodes?: MappingNode[];
+}
+
+function mappingShape(params: Record<string, unknown>): Pick<MappingRec, 'component' | 'bindings' | 'nodes'> {
+  if (Array.isArray(params.nodes)) {
+    const nodes = params.nodes as MappingNode[];
+    return { nodes, component: asString(nodes[0]?.component), bindings: nodes.flatMap((n) => n.bindings ?? []) };
+  }
+  return {
+    component: asString(params.component),
+    bindings: Array.isArray(params.bindings) ? (params.bindings as Binding[]) : [],
+  };
 }
 
 function mappingKey(m: {
@@ -442,6 +458,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
           mapping: identity,
           ...(snap.component !== undefined && { component: snap.component }),
           ...(snap.bindings !== undefined && { bindings: snap.bindings }),
+          ...(snap.nodes !== undefined && { nodes: snap.nodes }),
         },
         contract: { outputs: {} },
         results: null,
@@ -452,8 +469,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
       mode_kind: asString(identity.mode_kind) || 'view',
       view_mode: asString(identity.view_mode),
       form_mode: asString(identity.form_mode),
-      component: asString(snap.component),
-      bindings: Array.isArray(snap.bindings) ? (snap.bindings as Binding[]) : [],
+      ...mappingShape({ ...snap }),
     };
     mappings.set(mappingKey(rec), rec);
   });
@@ -468,8 +484,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
       mode_kind: asString(mapping.mode_kind) || 'view',
       view_mode: asString(mapping.view_mode),
       form_mode: asString(mapping.form_mode),
-      component: asString(task.params.component),
-      bindings: Array.isArray(task.params.bindings) ? (task.params.bindings as Binding[]) : [],
+      ...mappingShape(task.params),
     };
     const key = mappingKey(rec);
     const titles = mappingProducers.get(key) ?? [];
@@ -498,7 +513,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
       continue;
     }
     if (treeFields.length) {
-      if (rec.task.params.component !== undefined) {
+      if (rec.task.params.component !== undefined || rec.task.params.nodes !== undefined) {
         errors.push(
           `${prefix('component')}: ${rec.entity_type}.${rec.bundle} has a component_tree field; omit the wrapping component`,
         );
@@ -522,126 +537,196 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
         continue;
       }
     }
-    if (!rec.component) {
-      errors.push(`${prefix('component')}: entity-binding mapping requires a component`);
-      continue;
+    const sections = Array.isArray(rec.task.params.nodes);
+    if (sections) {
+      if (rec.task.params.component !== undefined || rec.task.params.bindings !== undefined) {
+        errors.push(`${prefix('nodes')}: nodes excludes component and bindings`);
+      }
+      if (!rec.nodes?.length) {
+        errors.push(`${prefix('nodes')}: nodes must not be empty`);
+        continue;
+      }
+    } else {
+      if (!rec.component) {
+        errors.push(`${prefix('component')}: entity-binding mapping requires a component`);
+        continue;
+      }
+      if (!Array.isArray(rec.task.params.bindings)) {
+        errors.push(`${prefix('bindings')}: entity-binding mapping requires bindings`);
+      }
     }
-    if (!Array.isArray(rec.task.params.bindings)) {
-      errors.push(`${prefix('bindings')}: entity-binding mapping requires bindings`);
-    }
-    const comp = components.get(rec.component);
-    if (!comp) {
-      errors.push(`${prefix('component')}: no contract for ${rec.component}`);
-      continue;
-    }
-    const props = contractProps(comp.contract);
-    const slots = contractSlots(comp.contract);
     const fields = bundleFields(bundle);
-    const used = new Set<string>();
-    rec.bindings.forEach((b, i) => {
-      const p = `bindings[${i}]`;
-      const known = b.field in fields;
-      if (!known) {
-        errors.push(`${prefix(`${p}.field`)}: unknown field ${b.field}`);
-      }
-      const rawField = fields[b.field];
-      const field = isObj(rawField) ? rawField : {};
-      if (known && isImageType(field.type)) {
-        const style = imageFieldStyle(model, rec.entity_type, rec.bundle, b.field);
-        const styles = isObj(model.config) && isObj(model.config.image_style) ? model.config.image_style : {};
-        if (!b.slot || b.prop || b.entity || b.path?.length) {
-          errors.push(`${prefix(p)}: image field ${b.field} requires a slot binding without prop, entity or path`);
+    /** A literal or (when `fieldRefs`) `{ field, path? }` value for prop `k` of a contract. */
+    const checkPropValue = (
+      k: string,
+      v: unknown,
+      contract: Record<string, unknown>,
+      at: (sub: string) => string,
+      fieldRefs: boolean,
+    ) => {
+      const schema = contract[k];
+      if (!(k in contract)) errors.push(`${at(`.props.${k}`)}: unknown prop ${k}`);
+      else if (fieldRefs && isWrapFieldRef(v)) {
+        const ref = fields[v.field];
+        if (!(v.field in fields)) errors.push(`${at(`.props.${k}`)}: unknown field ${v.field}`);
+        else if (isObj(ref) && (isImageType(ref.type) || isRefType(ref.type))) {
+          errors.push(`${at(`.props.${k}`)}: ${v.field} is an image or reference field`);
         }
-        if (!style || !(style in styles)) {
-          errors.push(`${prefix(p)}: image field ${b.field} requires a declared settings.image_style`);
+      } else if (!literalTypeOk(schema, v)) {
+        const type = isObj(schema) && schema.type != null ? String(schema.type) : 'enum';
+        errors.push(`${at(`.props.${k}`)}: literal does not match ${type}`);
+      }
+    };
+    const checkLiteralSlots = (
+      values: Record<string, unknown> | undefined,
+      contractSlotNames: Record<string, unknown>,
+      at: (sub: string) => string,
+      bound?: string,
+    ) => {
+      for (const [k, v] of Object.entries(values ?? {})) {
+        if (!(k in contractSlotNames)) errors.push(`${at(`.slots.${k}`)}: unknown slot ${k}`);
+        else if (typeof v !== 'string') errors.push(`${at(`.slots.${k}`)}: literal slot content must be a string`);
+        else if (k === bound) errors.push(`${at(`.slots.${k}`)}: slot content is both literal and bound`);
+      }
+    };
+    const checkLiteralNode = (node: LiteralNode, at: (sub: string) => string) => {
+      const c = components.get(node.component);
+      if (!c) {
+        errors.push(`${at('.component')}: no contract for ${node.component}`);
+        return;
+      }
+      const cProps = contractProps(c.contract);
+      for (const [k, v] of Object.entries(node.props ?? {})) checkPropValue(k, v, cProps, at, false);
+      checkLiteralSlots(node.slots, contractSlots(c.contract), at);
+    };
+    const nodes: MappingNode[] = sections ? rec.nodes! : [{ component: rec.component, bindings: rec.bindings }];
+    nodes.forEach((node, n) => {
+      const np = sections ? `nodes[${n}]` : '';
+      const nodeAt = (sub: string) => prefix(np ? `${np}${sub}` : sub.replace(/^\./, ''));
+      if (sections) {
+        if (node.when) {
+          if (!(node.when.field in fields)) errors.push(`${nodeAt('.when')}: unknown field ${node.when.field}`);
+        } else if (node.fallback) {
+          errors.push(`${nodeAt('.fallback')}: fallback requires when`);
         }
+        if (node.fallback) checkLiteralNode(node.fallback, (sub) => nodeAt(`.fallback${sub}`));
       }
-      if (b.prop && b.slot) errors.push(`${prefix(p)}: names both prop and slot`);
-      if (b.prop) {
-        const t = `prop:${b.prop}`;
-        if (used.has(t)) errors.push(`${prefix(`${p}.prop`)}: duplicate target ${b.prop}`);
-        used.add(t);
-        if (!(b.prop in props)) errors.push(`${prefix(`${p}.prop`)}: unknown prop ${b.prop}`);
+      const comp = components.get(node.component);
+      if (!comp) {
+        errors.push(`${nodeAt('.component')}: no contract for ${node.component}`);
+        return;
       }
-      if (b.wrap) {
-        if (!b.slot) errors.push(`${prefix(`${p}.wrap`)}: requires a slot binding`);
-        // Each level is checked alike; only the innermost one receives the binding's field.
-        for (let w: BindingWrap | undefined = b.wrap, path = `${p}.wrap`; w; path += '.wrap', w = w.wrap) {
-          const at = (sub: string) => prefix(`${path}${sub}`);
-          if (w.prop && w.slot) errors.push(`${at('')}: names both prop and slot`);
-          else if (!w.prop && !w.slot) errors.push(`${at('')}: names neither prop nor slot`);
-          if (!w.wrap && w.prop && (isImageType(field.type) || isRefType(field.type))) {
-            errors.push(`${at('.prop')}: ${b.field} requires wrap.slot`);
+      const props = contractProps(comp.contract);
+      const slots = contractSlots(comp.contract);
+      const used = new Set<string>();
+      for (const [k, v] of Object.entries(node.props ?? {})) {
+        used.add(`prop:${k}`);
+        checkPropValue(k, v, props, nodeAt, true);
+      }
+      checkLiteralSlots(node.slots, slots, nodeAt);
+      (node.bindings ?? []).forEach((b, i) => {
+        const p = `${np ? `${np}.` : ''}bindings[${i}]`;
+        const known = b.field in fields;
+        if (!known) {
+          errors.push(`${prefix(`${p}.field`)}: unknown field ${b.field}`);
+        }
+        const rawField = fields[b.field];
+        const field = isObj(rawField) ? rawField : {};
+        if (known && isImageType(field.type)) {
+          const style = imageFieldStyle(model, rec.entity_type, rec.bundle, b.field);
+          const styles = isObj(model.config) && isObj(model.config.image_style) ? model.config.image_style : {};
+          if (!b.slot || b.prop || b.entity || b.path?.length) {
+            errors.push(`${prefix(p)}: image field ${b.field} requires a slot binding without prop, entity or path`);
           }
-          const wrapper = components.get(w.component);
-          if (!wrapper) {
-            errors.push(`${at('.component')}: no contract for ${w.component}`);
-            continue;
+          if (!style || !(style in styles)) {
+            errors.push(`${prefix(p)}: image field ${b.field} requires a declared settings.image_style`);
           }
-          const wrapProps = contractProps(wrapper.contract);
-          if (w.prop && !(w.prop in wrapProps)) errors.push(`${at('.prop')}: unknown prop ${w.prop}`);
-          if (w.slot && !(w.slot in contractSlots(wrapper.contract))) {
-            errors.push(`${at('.slot')}: unknown slot ${w.slot}`);
+        }
+        if (b.prop && b.slot) errors.push(`${prefix(p)}: names both prop and slot`);
+        if (b.prop) {
+          const t = `prop:${b.prop}`;
+          if (used.has(t)) errors.push(`${prefix(`${p}.prop`)}: duplicate target ${b.prop}`);
+          used.add(t);
+          if (!(b.prop in props)) errors.push(`${prefix(`${p}.prop`)}: unknown prop ${b.prop}`);
+        }
+        if (b.fallback) {
+          if (!b.slot || b.prop) errors.push(`${prefix(`${p}.fallback`)}: fallback requires a slot binding`);
+          checkLiteralNode(b.fallback, (sub) => prefix(`${p}.fallback${sub}`));
+        }
+        if (b.wrap) {
+          if (!b.slot) errors.push(`${prefix(`${p}.wrap`)}: requires a slot binding`);
+          // Each level is checked alike; only the innermost one receives the binding's field.
+          for (let w: BindingWrap | undefined = b.wrap, path = `${p}.wrap`; w; path += '.wrap', w = w.wrap) {
+            const at = (sub: string) => prefix(`${path}${sub}`);
+            if (w.prop && w.slot) errors.push(`${at('')}: names both prop and slot`);
+            else if (!w.prop && !w.slot) errors.push(`${at('')}: names neither prop nor slot`);
+            if (!w.wrap && w.prop && (isImageType(field.type) || isRefType(field.type))) {
+              errors.push(`${at('.prop')}: ${b.field} requires wrap.slot`);
+            }
+            const wrapper = components.get(w.component);
+            if (!wrapper) {
+              errors.push(`${at('.component')}: no contract for ${w.component}`);
+              continue;
+            }
+            const wrapProps = contractProps(wrapper.contract);
+            const wrapSlots = contractSlots(wrapper.contract);
+            if (w.prop && !(w.prop in wrapProps)) errors.push(`${at('.prop')}: unknown prop ${w.prop}`);
+            if (w.slot && !(w.slot in wrapSlots)) {
+              errors.push(`${at('.slot')}: unknown slot ${w.slot}`);
+            }
+            for (const [k, v] of Object.entries(w.props ?? {})) {
+              if (k === w.prop) errors.push(`${at(`.props.${k}`)}: duplicates wrap.prop`);
+              else checkPropValue(k, v, wrapProps, at, true);
+            }
+            checkLiteralSlots(w.slots, wrapSlots, at, w.slot);
           }
-          for (const [k, v] of Object.entries(w.props ?? {})) {
-            const schema = wrapProps[k];
-            if (k === w.prop) errors.push(`${at(`.props.${k}`)}: duplicates wrap.prop`);
-            else if (!(k in wrapProps)) errors.push(`${at(`.props.${k}`)}: unknown prop ${k}`);
-            else if (isWrapFieldRef(v)) {
-              const ref = fields[v.field];
-              if (!(v.field in fields)) errors.push(`${at(`.props.${k}`)}: unknown field ${v.field}`);
-              else if (isObj(ref) && (isImageType(ref.type) || isRefType(ref.type))) {
-                errors.push(`${at(`.props.${k}`)}: ${v.field} is an image or reference field`);
-              }
-            } else if (!literalTypeOk(schema, v)) {
-              const type = isObj(schema) && schema.type != null ? String(schema.type) : 'enum';
-              errors.push(`${at(`.props.${k}`)}: literal does not match ${type}`);
+        }
+        if (b.slot) {
+          // Several slot bindings fill one slot in binding order; only props are unique.
+          if (!(b.slot in slots)) errors.push(`${prefix(`${p}.slot`)}: unknown slot ${b.slot}`);
+          if (node.slots && b.slot in node.slots) {
+            errors.push(`${nodeAt(`.slots.${b.slot}`)}: slot content is both literal and bound`);
+          }
+          const imageBinding = known && isImageType(field.type);
+          if (!imageBinding && known && isRefType(field.type) && !b.entity) {
+            errors.push(`${prefix(`${p}.entity`)}: reference field ${b.field} requires an entity descriptor`);
+          } else if (!imageBinding && b.entity) {
+            if (known && !isRefType(field.type)) {
+              errors.push(`${prefix(`${p}.entity`)}: ${b.field} is not a reference field`);
+            }
+            const settings = fieldSettings(field);
+            const targetType = asString(settings.target_type);
+            const targetBundles = declaredTargetBundles(settings);
+            if (
+              (targetType && b.entity.entity_type !== targetType) ||
+              (targetBundles.length > 0 && !targetBundles.includes(b.entity.bundle))
+            ) {
+              const shown = targetBundles.length ? targetBundles.join('|') : asString(settings.target_bundle);
+              errors.push(
+                `${prefix(`${p}.entity`)}: ${b.entity.entity_type}.${b.entity.bundle} is not the declared target ${targetType}.${shown}`,
+              );
+            }
+            const child = getBundle(model, b.entity.entity_type, b.entity.bundle);
+            if (!child) {
+              errors.push(`${prefix(`${p}.entity`)}: unknown bundle ${b.entity.entity_type}.${b.entity.bundle}`);
+            } else if (!(b.entity.view_mode in viewModes(child))) {
+              errors.push(
+                `${prefix(`${p}.entity.view_mode`)}: ${b.entity.entity_type}.${b.entity.bundle} has no view mode "${b.entity.view_mode}"`,
+              );
+            }
+            const childKey = `${b.entity.entity_type}.${b.entity.bundle}:view:${b.entity.view_mode}`;
+            if (!mappings.has(childKey)) {
+              errors.push(`${prefix(`${p}.entity`)}: missing mapping ${childKey}`);
+            }
+            const pool = samples.get(`${b.entity.entity_type}.${b.entity.bundle}`);
+            if (!pool || pool.records.length === 0) {
+              errors.push(
+                `${prefix(`${p}.entity`)}: empty required samples for ${b.entity.entity_type}.${b.entity.bundle}`,
+              );
             }
           }
         }
-      }
-      if (b.slot) {
-        // Several slot bindings fill one slot in binding order; only props are unique.
-        if (!(b.slot in slots)) errors.push(`${prefix(`${p}.slot`)}: unknown slot ${b.slot}`);
-        const imageBinding = known && isImageType(field.type);
-        if (!imageBinding && known && isRefType(field.type) && !b.entity) {
-          errors.push(`${prefix(`${p}.entity`)}: reference field ${b.field} requires an entity descriptor`);
-        } else if (!imageBinding && b.entity) {
-          if (known && !isRefType(field.type)) {
-            errors.push(`${prefix(`${p}.entity`)}: ${b.field} is not a reference field`);
-          }
-          const settings = fieldSettings(field);
-          const targetType = asString(settings.target_type);
-          const targetBundles = declaredTargetBundles(settings);
-          if (
-            (targetType && b.entity.entity_type !== targetType) ||
-            (targetBundles.length > 0 && !targetBundles.includes(b.entity.bundle))
-          ) {
-            const shown = targetBundles.length ? targetBundles.join('|') : asString(settings.target_bundle);
-            errors.push(
-              `${prefix(`${p}.entity`)}: ${b.entity.entity_type}.${b.entity.bundle} is not the declared target ${targetType}.${shown}`,
-            );
-          }
-          const child = getBundle(model, b.entity.entity_type, b.entity.bundle);
-          if (!child) {
-            errors.push(`${prefix(`${p}.entity`)}: unknown bundle ${b.entity.entity_type}.${b.entity.bundle}`);
-          } else if (!(b.entity.view_mode in viewModes(child))) {
-            errors.push(
-              `${prefix(`${p}.entity.view_mode`)}: ${b.entity.entity_type}.${b.entity.bundle} has no view mode "${b.entity.view_mode}"`,
-            );
-          }
-          const childKey = `${b.entity.entity_type}.${b.entity.bundle}:view:${b.entity.view_mode}`;
-          if (!mappings.has(childKey)) {
-            errors.push(`${prefix(`${p}.entity`)}: missing mapping ${childKey}`);
-          }
-          const pool = samples.get(`${b.entity.entity_type}.${b.entity.bundle}`);
-          if (!pool || pool.records.length === 0) {
-            errors.push(
-              `${prefix(`${p}.entity`)}: empty required samples for ${b.entity.entity_type}.${b.entity.bundle}`,
-            );
-          }
-        }
-      }
+      });
     });
   }
 
@@ -811,9 +896,25 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
     return ids.map((id) => (childPool?.records ?? []).findIndex((r) => r.id === id)).filter((i) => i >= 0);
   }
 
-  function bindingNodes(rec: MappingRec, recordIndex?: number, chain: string[] = []): CompositionNode[] {
+  /** Legacy mappings list their bindings; a sections mapping lists one component per node. */
+  function entityChildren(rec: MappingRec, recordIndex?: number, chain: string[] = []): CompositionNode[] {
+    if (!rec.nodes) return bindingNodes(rec, rec.bindings, recordIndex, chain);
+    return rec.nodes.map((n) => ({
+      kind: 'component' as const,
+      identity: n.component,
+      status: components.get(n.component)?.status,
+      children: bindingNodes(rec, n.bindings ?? [], recordIndex, chain),
+    }));
+  }
+
+  function bindingNodes(
+    rec: MappingRec,
+    bindings: Binding[],
+    recordIndex?: number,
+    chain: string[] = [],
+  ): CompositionNode[] {
     const selfKey = mappingKey(rec);
-    return rec.bindings.map((b) => {
+    return bindings.map((b) => {
       if (b.prop) {
         return { kind: 'prop' as const, identity: b.prop, target: b.prop, source: b.field, children: [] };
       }
@@ -887,7 +988,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
             mode: b.entity.view_mode,
             target: child?.component,
             status: childComp?.status,
-            children: child ? bindingNodes(child, undefined, nextChain) : [],
+            children: child ? entityChildren(child, undefined, nextChain) : [],
           });
         }
       }
@@ -938,7 +1039,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
           record: recordIndex,
           target: rec?.component,
           status: comp?.status,
-          children: rec ? bindingNodes(rec, recordIndex) : [],
+          children: rec ? entityChildren(rec, recordIndex) : [],
         });
         return;
       }
@@ -1031,7 +1132,7 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
         mode,
         target: rec.component || undefined,
         status: comp?.status,
-        children: bindingNodes(rec),
+        children: entityChildren(rec),
       });
     }
     for (const [key, pool] of samples) {

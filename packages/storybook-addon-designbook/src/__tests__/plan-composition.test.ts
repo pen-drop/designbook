@@ -13,7 +13,7 @@ import { parsePlan, serializePlan, planDigest, type Plan, type PlanTask } from '
 import { deriveComposition, renderCompositionTree } from '../workflow/plan-composition.js';
 import { compilePlannedMapping } from '../workflow/plan-composition-result.js';
 import type { DesignbookConfig } from '../shared/config.js';
-import { signageMeta, withBadge, LIST_CELL, BADGE } from './fixtures/plans/signage-meta.js';
+import { signageMeta, signageSections, withBadge, LIST_CELL, BADGE } from './fixtures/plans/signage-meta.js';
 
 const agents = resolve(process.cwd(), '../../.agents');
 const vueOpts = {
@@ -1597,5 +1597,98 @@ describe('deriveComposition — field-valued and nested wrap', () => {
     const { plan, errors } = await buildPlan(list, vueOpts);
     expect(plan).toBeNull();
     expect(errors.join('\n')).toContain(message);
+  });
+});
+
+describe('deriveComposition — sections', () => {
+  type N = Array<Record<string, unknown>>;
+  const SIG = 'test_integration_vue:signage';
+  const LATEST = {
+    field: 'field_latest_item',
+    slot: 'items',
+    entity: { entity_type: 'paragraph', bundle: 'signage_item', view_mode: 'full' },
+    fallback: { component: LIST_CELL, props: { caption: 'No items' } },
+  };
+  /** Signage as three nodes: signage (literal meta slot, design_only items with fallback), version cell, conditional license cell. */
+  function sections(): TaskList {
+    const list = signageSections(withBadge(signageMeta(fixture)));
+    const nodes = list.tasks.find((t) => t.step === 'map-entity' && t.title === 'signage')!.params!.nodes as N;
+    (nodes[0]!.bindings as N).push(LATEST);
+    nodes[0]!.slots = { meta: 'Meta' };
+    nodes.push({
+      component: LIST_CELL,
+      props: { caption: 'License' },
+      when: { field: 'field_license' },
+      fallback: { component: LIST_CELL, props: { caption: 'No license' } },
+    });
+    return list;
+  }
+
+  it('accepts a sections mapping and renders one component per node', async () => {
+    const { plan, errors } = await buildPlan(sections(), vueOpts);
+    expect(errors).toEqual([]);
+    const text = renderCompositionTree(deriveComposition(plan!).tree);
+    expect(text).toMatch(
+      new RegExp(
+        [
+          `paragraph.signage .*`,
+          `[│ ]*├─ ${SIG} \\(neu\\)`,
+          '[│ ]*│  ├─ prop style ← field_paragraph_style',
+          '[│ ]*│  └─ slot items ← field_latest_item',
+        ].join('\n'),
+      ),
+    );
+    expect(text).toMatch(new RegExp(`[│ ]*├─ ${LIST_CELL} \\(neu\\)\n[│ ]*│  └─ prop value ← field_version`));
+  });
+
+  it.each<[string, (params: Record<string, unknown>, nodes: N) => void, string]>([
+    ['nodes with component', (p) => (p.component = SIG), 'nodes: nodes excludes component and bindings'],
+    ['empty nodes', (p) => (p.nodes = []), 'nodes: nodes must not be empty'],
+    ['unknown node component', (_, n) => (n[1]!.component = 'x:nope'), 'nodes[1].component: no contract for x:nope'],
+    ['unknown node prop', (_, n) => (n[1]!.props = { nope: 'x' }), 'nodes[1].props.nope: unknown prop nope'],
+    ['unknown literal slot', (_, n) => (n[0]!.slots = { nope: 'x' }), 'nodes[0].slots.nope: unknown slot nope'],
+    [
+      'non-string literal slot',
+      (_, n) => (n[0]!.slots = { meta: 3 }),
+      'nodes[0].slots.meta: literal slot content must be a string',
+    ],
+    [
+      'literal and bound node slot',
+      (_, n) => (n[0]!.slots = { items: 'x' }),
+      'nodes[0].slots.items: slot content is both literal and bound',
+    ],
+    [
+      'wrap literal slot equal to wrap.slot',
+      (_, n) =>
+        (n[0]!.bindings as N).push({
+          field: 'field_version',
+          slot: 'meta',
+          wrap: { component: LIST_CELL, slot: 'content', slots: { content: 'x' } },
+        }),
+      'nodes[0].bindings[2].wrap.slots.content: slot content is both literal and bound',
+    ],
+    ['unknown when field', (_, n) => (n[2]!.when = { field: 'nope' }), 'nodes[2].when: unknown field nope'],
+    ['fallback without when', (_, n) => delete n[2]!.when, 'nodes[2].fallback: fallback requires when'],
+    [
+      'fallback on a prop binding',
+      (_, n) => ((n[0]!.bindings as N)[0]!.fallback = { component: LIST_CELL, props: { caption: 'x' } }),
+      'nodes[0].bindings[0].fallback: fallback requires a slot binding',
+    ],
+    [
+      'unknown fallback prop',
+      (_, n) => ((n[2]!.fallback as { props: unknown }).props = { nope: 'x' }),
+      'nodes[2].fallback.props.nope: unknown prop nope',
+    ],
+    [
+      'design_only reference to a non-target bundle',
+      (_, n) => ((n[0]!.bindings as N)[1]!.entity = { entity_type: 'paragraph', bundle: 'signage', view_mode: 'full' }),
+      'nodes[0].bindings[1].entity: paragraph.signage is not the declared target',
+    ],
+  ])('rejects %s', async (_name, mutate, message) => {
+    const { plan, errors } = await buildPlan(sections(), vueOpts);
+    expect(errors).toEqual([]);
+    const params = mappingTask(plan!).params;
+    mutate(params, params.nodes as N);
+    expect(deriveComposition(plan!).errors.join('\n')).toContain(message);
   });
 });
