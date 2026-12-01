@@ -14,7 +14,13 @@ import {
   validateCompositionResult,
   verifyReusedMappingSources,
 } from '../plan-composition-result.js';
-import { signageMeta, withBadge, LIST_CELL, BADGE } from '../../__tests__/fixtures/plans/signage-meta.js';
+import {
+  signageMeta,
+  signageSections,
+  withBadge,
+  LIST_CELL,
+  BADGE,
+} from '../../__tests__/fixtures/plans/signage-meta.js';
 import type { DesignbookConfig } from '../../shared/config.js';
 import jsonata from 'jsonata';
 import { deriveComposition, renderCompositionTree } from '../plan-composition.js';
@@ -752,5 +758,207 @@ describe('compilePlannedMapping — field-valued and nested wrap', () => {
     const differing = expr.replace('"label": $fields.field_version', '"label": $fields.field_license');
     expect(differing).not.toBe(expr);
     expect((await validateCompositionResult(plan, task, { 'entity-mapping': differing })).ok).toBe(false);
+  });
+});
+
+describe('compilePlannedMapping — sections', () => {
+  const SIG = 'test_integration_vue:signage';
+  const ITEMS = {
+    field: 'field_signage_item',
+    slot: 'items',
+    entity: { entity_type: 'paragraph', bundle: 'signage_item', view_mode: 'full' },
+  };
+  const MAP =
+    '$map($fields.field_signage_item, function($id) { { "entity": "paragraph.signage_item", "view_mode": "full", "record": $lookup({"1":0,"2":1,"3":2}, $string($id)) } })';
+  const wrapper = (body: string) => `(\n  $fields := $;\n  [\n    ${body}\n  ]\n)\n`;
+  const cellText = (caption: string) =>
+    `{\n      "component": "${LIST_CELL}",\n      "props": {\n        "caption": "${caption}"\n      }\n    }`;
+
+  /** Compiles the signage map task with its params replaced by `nodes`; the validator is not involved. */
+  async function compileNodes(nodes: unknown[]): Promise<string> {
+    const plan = await buildSignage(withBadge(signageMeta(fixture)));
+    const task = findTask(plan, 'map-entity', 'signage');
+    task.params = { mapping: task.params.mapping, nodes };
+    return compilePlannedMapping(task, plan);
+  }
+
+  it('(a) compiles two ordered top-level nodes', async () => {
+    expect(
+      await compileNodes([
+        { component: SIG, bindings: [{ field: 'field_paragraph_style', prop: 'style' }] },
+        { component: LIST_CELL, props: { caption: 'Version' }, bindings: [{ field: 'field_version', prop: 'value' }] },
+      ]),
+    ).toBe(
+      '(\n  $fields := $;\n  [\n    {\n      "component": "test_integration_vue:signage",\n      "props": {\n        "style": $fields.field_paragraph_style\n      }\n    },\n    {\n      "component": "test_integration_vue:list_cell",\n      "props": {\n        "caption": "Version",\n        "value": $fields.field_version\n      }\n    }\n  ]\n)\n',
+    );
+  });
+
+  it('(b) compiles literal node slots and literal wrap slots', async () => {
+    expect(
+      await compileNodes([{ component: LIST_CELL, props: { caption: 'Origin' }, slots: { content: 'Origin zone' } }]),
+    ).toBe(
+      wrapper(
+        `{\n      "component": "${LIST_CELL}",\n      "props": {\n        "caption": "Origin"\n      },\n      "slots": {\n        "content": "Origin zone"\n      }\n    }`,
+      ),
+    );
+    expect(
+      await compileNodes([
+        {
+          component: SIG,
+          bindings: [
+            {
+              field: 'field_version',
+              slot: 'meta',
+              wrap: { component: LIST_CELL, props: { caption: 'Version' }, slots: { content: 'v' }, prop: 'value' },
+            },
+          ],
+        },
+      ]),
+    ).toBe(
+      wrapper(
+        `{\n      "component": "${SIG}",\n      "slots": {\n        "meta": { "component": "${LIST_CELL}", "props": { "caption": "Version", "value": $fields.field_version }, "slots": { "content": "v" } }\n      }\n    }`,
+      ),
+    );
+  });
+
+  it('(c) compiles a conditional node without and with a fallback, and a when path', async () => {
+    const when = { field: 'field_license' };
+    expect(await compileNodes([{ component: LIST_CELL, props: { caption: 'License' }, when }])).toBe(
+      wrapper(`$boolean($fields.field_license) ? ${cellText('License')}`),
+    );
+    expect(
+      await compileNodes([
+        {
+          component: LIST_CELL,
+          props: { caption: 'License' },
+          when,
+          fallback: { component: LIST_CELL, props: { caption: 'No license' } },
+        },
+      ]),
+    ).toBe(
+      wrapper(
+        `$boolean($fields.field_license) ? ${cellText('License')} : { "component": "${LIST_CELL}", "props": { "caption": "No license" } }`,
+      ),
+    );
+    expect(
+      await compileNodes([
+        { component: LIST_CELL, props: { caption: 'License' }, when: { field: 'field_license', path: ['value'] } },
+      ]),
+    ).toBe(wrapper(`$boolean($fields.field_license.value) ? ${cellText('License')}`));
+  });
+
+  it('(c) compiles a slot binding fallback', async () => {
+    expect(
+      await compileNodes([
+        {
+          component: SIG,
+          bindings: [{ ...ITEMS, fallback: { component: LIST_CELL, props: { caption: 'No items' } } }],
+        },
+      ]),
+    ).toBe(
+      wrapper(
+        `{\n      "component": "${SIG}",\n      "slots": {\n        "items": $boolean($fields.field_signage_item) ? [${MAP}] : { "component": "${LIST_CELL}", "props": { "caption": "No items" } }\n      }\n    }`,
+      ),
+    );
+  });
+
+  it('(d) compiles a design_only related-record reference like any reference slot', async () => {
+    expect(await compileNodes([{ component: SIG, bindings: [{ ...ITEMS, field: 'field_latest_item' }] }])).toBe(
+      wrapper(
+        `{\n      "component": "${SIG}",\n      "slots": {\n        "items": [${MAP.replace('field_signage_item', 'field_latest_item')}]\n      }\n    }`,
+      ),
+    );
+  });
+
+  it('evaluates conditions and fallbacks on empty and filled records', async () => {
+    const expr = jsonata(
+      await compileNodes([
+        {
+          component: SIG,
+          bindings: [{ ...ITEMS, fallback: { component: LIST_CELL, props: { caption: 'No items' } } }],
+        },
+        {
+          component: LIST_CELL,
+          props: { caption: 'License' },
+          when: { field: 'field_license' },
+          fallback: { component: LIST_CELL, props: { caption: 'No license' } },
+        },
+        { component: LIST_CELL, props: { caption: 'Version' }, when: { field: 'field_version' } },
+      ]),
+    );
+    const cell = (caption: string) => ({ component: LIST_CELL, props: { caption } });
+    const entity = (record: number) => ({ entity: 'paragraph.signage_item', view_mode: 'full', record });
+    expect(await expr.evaluate({ field_signage_item: [], field_license: undefined, field_version: '' })).toEqual([
+      { component: SIG, slots: { items: cell('No items') } },
+      cell('No license'),
+    ]);
+    expect(await expr.evaluate({ field_signage_item: ['1', '2'], field_license: 'MIT', field_version: '1.2' })).toEqual(
+      [{ component: SIG, slots: { items: [entity(0), entity(1)] } }, cell('License'), cell('Version')],
+    );
+  });
+});
+
+describe('validateCompositionResult — sections', () => {
+  const sections = () => signageSections(withBadge(signageMeta(fixture)));
+  const AST = 'mapping AST does not match the declared bindings';
+
+  it('accepts the compiled sections mapping and rejects one changed node', async () => {
+    const plan = await buildSignage(sections());
+    const task = findTask(plan, 'map-entity', 'signage');
+    const compiled = compilePlannedMapping(task, plan);
+    expect(await validateCompositionResult(plan, task, { 'entity-mapping': compiled })).toEqual({
+      ok: true,
+      errors: [],
+    });
+    const changed = compiled.replace('"caption": "Version"', '"caption": "Release"');
+    expect(changed).not.toBe(compiled);
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': changed })).errors).toContain(AST);
+  });
+
+  it('keeps per-record checks for a single unconditioned node', async () => {
+    const plan = await buildSignage(sections());
+    const task = findTask(plan, 'map-entity', 'signage');
+    task.params.nodes = [
+      { component: 'test_integration_vue:signage', bindings: [{ field: 'field_paragraph_style', prop: 'style' }] },
+    ];
+    const compiled = compilePlannedMapping(task, plan);
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': compiled })).ok).toBe(true);
+    const wrong = compiled.replace('$fields.field_paragraph_style', '$fields.field_version');
+    expect((await validateCompositionResult(plan, task, { 'entity-mapping': wrong })).errors).toContain(
+      'evaluated prop style does not come from field_paragraph_style',
+    );
+  });
+
+  it('verifies a reused snapshot carrying nodes', async () => {
+    const full = await buildSignage(sections());
+    const expected = compilePlannedMapping(findTask(full, 'map-entity', 'signage'), full);
+    const dir = mkdtempSync(join(tmpdir(), 'comp-map-nodes-'));
+    const source = join(dir, 'paragraph.signage.view.full.jsonata');
+    try {
+      for (const [text, errors] of [
+        [expected, []],
+        [expected.replace('"caption": "Version"', '"caption": "Release"'), [`composition.mappings[0]: ${AST}`]],
+      ] as const) {
+        writeFileSync(source, text);
+        const list = sections();
+        const parent = list.tasks.find((t) => t.step === 'map-entity' && t.title === 'signage')!;
+        list.composition = {
+          ...list.composition!,
+          mappings: [
+            {
+              identity: parent.params!.mapping as Record<string, unknown>,
+              nodes: parent.params!.nodes as unknown[],
+              source,
+              hash: createHash('sha256').update(text).digest('hex'),
+            },
+          ],
+        };
+        list.tasks = list.tasks.filter((t) => t !== parent);
+        if (errors.length) expect((await buildPlan(list, vueOpts)).errors).toEqual(errors);
+        else expect(verifyReusedMappingSources(await buildSignage(list))).toEqual([]);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

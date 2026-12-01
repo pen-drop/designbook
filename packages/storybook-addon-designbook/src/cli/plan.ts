@@ -321,7 +321,7 @@ export function register(program: Command): void {
         tasks: step.tasks.map((t) => ({
           ...t,
           instruction_body: t.instruction ? (parsed.context[t.instruction]?.content ?? null) : null,
-          ...(t.name.includes('map-entity') && t.params.component
+          ...(t.name.includes('map-entity') && (t.params.component || t.params.nodes)
             ? { expected_mapping: compilePlannedMapping(t, parsed) }
             : {}),
         })),
