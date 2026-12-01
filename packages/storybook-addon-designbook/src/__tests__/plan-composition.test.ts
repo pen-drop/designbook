@@ -1680,6 +1680,11 @@ describe('deriveComposition — sections', () => {
       'nodes[2].fallback.props.nope: unknown prop nope',
     ],
     [
+      'field-valued fallback prop',
+      (_, n) => ((n[2]!.fallback as { props: unknown }).props = { caption: { field: 'field_version' } }),
+      'nodes[2].fallback.props.caption: fallback props are literal only',
+    ],
+    [
       'design_only reference to a non-target bundle',
       (_, n) => ((n[0]!.bindings as N)[1]!.entity = { entity_type: 'paragraph', bundle: 'signage', view_mode: 'full' }),
       'nodes[0].bindings[1].entity: paragraph.signage is not the declared target',

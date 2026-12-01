@@ -596,7 +596,11 @@ export function deriveComposition(plan: Plan): { tree: CompositionTree; errors: 
         return;
       }
       const cProps = contractProps(c.contract);
-      for (const [k, v] of Object.entries(node.props ?? {})) checkPropValue(k, v, cProps, at, false);
+      for (const [k, v] of Object.entries(node.props ?? {})) {
+        // The compiler reads any `{ field, path? }` value as a field, so a fallback may not hold one.
+        if (isWrapFieldRef(v)) errors.push(`${at(`.props.${k}`)}: fallback props are literal only`);
+        else checkPropValue(k, v, cProps, at, false);
+      }
       checkLiteralSlots(node.slots, contractSlots(c.contract), at);
     };
     const nodes: MappingNode[] = sections ? rec.nodes! : [{ component: rec.component, bindings: rec.bindings }];
