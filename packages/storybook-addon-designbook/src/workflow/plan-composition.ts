@@ -75,6 +75,8 @@ export interface BindingWrap {
   props?: Record<string, unknown>;
   prop?: string;
   slot?: string;
+  /** Literal string content per slot, emitted before `slot`. */
+  slots?: Record<string, string>;
   /** Inner wrapper placed into this level's `prop`/`slot`; the binding's field goes into the innermost level. */
   wrap?: BindingWrap;
 }
@@ -102,6 +104,34 @@ export interface Binding {
   path?: string[];
   entity?: { entity_type: string; bundle: string; view_mode: string };
   wrap?: BindingWrap;
+  /** Slot bindings only: placed instead of the binding's content when its field is empty. */
+  fallback?: LiteralNode;
+}
+
+/** A component node with literal props and literal string slots only. */
+export interface LiteralNode {
+  component: string;
+  props?: Record<string, unknown>;
+  slots?: Record<string, string>;
+}
+
+/** One top-level node of an entity-binding mapping. */
+export interface MappingNode {
+  component: string;
+  /** Literal values, or `{ field, path? }` read from the mapped bundle. */
+  props?: Record<string, unknown>;
+  slots?: Record<string, string>;
+  bindings?: Binding[];
+  /** The node renders only when this field is non-empty. */
+  when?: WrapFieldRef;
+  /** Rendered instead when `when` is false. */
+  fallback?: LiteralNode;
+}
+
+/** Every entity-binding mapping as its node list; the legacy `component` + `bindings` form is one node. */
+export function mappingNodes(params: Record<string, unknown>): MappingNode[] {
+  if (Array.isArray(params.nodes)) return params.nodes as MappingNode[];
+  return [{ component: String(params.component ?? ''), bindings: (params.bindings as Binding[] | undefined) ?? [] }];
 }
 
 interface IndexedTask {

@@ -10,9 +10,11 @@ import {
   componentTreeFields,
   imageFieldStyle,
   isWrapFieldRef,
+  mappingNodes,
   overlaySampleRecords,
   type Binding,
   type BindingWrap,
+  type MappingNode,
 } from './plan-composition.js';
 
 interface SampleRec {
@@ -40,14 +42,31 @@ export function compilePlannedMapping(task: PlanTask, plan: Plan): string {
 )
 `;
   }
-  const component = String(task.params.component ?? '');
-  const bindings = (task.params.bindings as Binding[] | undefined) ?? [];
-  if (!component) throw new Error('map-entity is missing component');
   const mapping = task.params.mapping as { entity_type: string; bundle: string };
-  const props: string[] = [];
+  const nodes = mappingNodes(task.params).map((node) => {
+    if (!node.component) throw new Error('map-entity is missing component');
+    const text = compileNode(node, plan, mapping);
+    if (!node.when) return text;
+    const cond = `$boolean(${fieldAccess(node.when)}) ? ${text}`;
+    return node.fallback ? `${cond} : ${wrapperNode(node.fallback, '')}` : cond;
+  });
+  return `(
+  $fields := $;
+  [
+    ${nodes.join(',\n    ')}
+  ]
+)
+`;
+}
+
+function compileNode(node: MappingNode, plan: Plan, mapping: { entity_type: string; bundle: string }): string {
+  const props = Object.entries(node.props ?? {}).map(
+    ([k, v]) => `${JSON.stringify(k)}: ${isWrapFieldRef(v) ? fieldAccess(v) : JSON.stringify(v)}`,
+  );
+  const literalSlots = Object.entries(node.slots ?? {}).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`);
   // Slot items in first-seen slot order; several bindings on one slot keep binding order.
   const slotItems = new Map<string, Array<{ binding: Binding; single: string; item: string }>>();
-  for (const binding of bindings) {
+  for (const binding of node.bindings ?? []) {
     const fieldExpr = fieldAccess(binding);
     const imageStyle = imageFieldStyle(
       plan.composition?.data_model ?? {},
@@ -78,25 +97,27 @@ export function compilePlannedMapping(task: PlanTask, plan: Plan): string {
     if (binding.wrap) {
       item = single = wrapperNode(binding.wrap, single);
     }
+    if (binding.fallback) {
+      const fallback = wrapperNode(binding.fallback, '');
+      item = `$boolean(${fieldExpr}) ? ${item} : ${fallback}`;
+      single = `$boolean(${fieldExpr}) ? ${single} : ${fallback}`;
+    }
     const list = slotItems.get(binding.slot) ?? [];
     list.push({ binding, single, item });
     slotItems.set(binding.slot, list);
   }
-  const slots = [...slotItems].map(
-    ([slot, list]) =>
-      `${JSON.stringify(slot)}: ${list.length === 1 ? list[0]!.single : `[${list.map((x) => x.item).join(', ')}]`}`,
-  );
+  const slots = [
+    ...literalSlots,
+    ...[...slotItems].map(
+      ([slot, list]) =>
+        `${JSON.stringify(slot)}: ${list.length === 1 ? list[0]!.single : `[${list.map((x) => x.item).join(', ')}]`}`,
+    ),
+  ];
   const propsBlock = props.length ? `,\n      "props": {\n        ${props.join(',\n        ')}\n      }` : '';
   const slotsBlock = slots.length ? `,\n      "slots": {\n        ${slots.join(',\n        ')}\n      }` : '';
-  return `(
-  $fields := $;
-  [
-    {
-      "component": ${JSON.stringify(component)}${propsBlock}${slotsBlock}
-    }
-  ]
-)
-`;
+  return `{
+      "component": ${JSON.stringify(node.component)}${propsBlock}${slotsBlock}
+    }`;
 }
 
 export async function validateCompositionResult(
@@ -180,7 +201,9 @@ function wrapperNode(wrap: BindingWrap, field: string): string {
   if (wrap.prop) props.push(`${JSON.stringify(wrap.prop)}: ${inner}`);
   const parts = [`"component": ${JSON.stringify(wrap.component)}`];
   if (props.length) parts.push(`"props": { ${props.join(', ')} }`);
-  if (wrap.slot) parts.push(`"slots": { ${JSON.stringify(wrap.slot)}: ${inner} }`);
+  const slots = Object.entries(wrap.slots ?? {}).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`);
+  if (wrap.slot) slots.push(`${JSON.stringify(wrap.slot)}: ${inner}`);
+  if (slots.length) parts.push(`"slots": { ${slots.join(', ')} }`);
   return `{ ${parts.join(', ')} }`;
 }
 
