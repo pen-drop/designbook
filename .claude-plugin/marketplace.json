@@ -17,6 +17,16 @@
       "skills": [
         "./"
       ]
+    },
+    {
+      "name": "designbook-bakers",
+      "source": "./.agents/skills/bb-recipe-designbook",
+      "strict": false,
+      "description": "bakers.build recipe for Designbook: routes design-to-designbook and designbook-to-config work onto a ticket",
+      "category": "design",
+      "skills": [
+        "./"
+      ]
     }
   ]
 }

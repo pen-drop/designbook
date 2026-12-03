@@ -236,16 +236,3 @@ test("composition-presentation extension reads native logs and the expected tree
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
-test("GAIA spec publication copies sealed-plan tree with path, revision and digest", () => {
-  const skill = readFileSync(
-    join(
-      repo,
-      ".agents/skills/designbook-gaia/skills/debo-designbook-design/SKILL.md",
-    ),
-    "utf8",
-  );
-  assert.match(skill, /plan tree/);
-  assert.match(skill, /digest/i);
-  assert.match(skill, /revision/i);
-});

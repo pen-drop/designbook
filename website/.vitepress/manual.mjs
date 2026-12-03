@@ -55,6 +55,7 @@ export const SIDEBAR = {
       ['Tailwind CSS', '/integrations/tailwind'],
       ['Google Stitch', '/integrations/stitch'],
       ['Figma', '/integrations/figma'],
+      ['bakers.build', '/integrations/bakers'],
     ]),
   ],
   '/advanced/': [
