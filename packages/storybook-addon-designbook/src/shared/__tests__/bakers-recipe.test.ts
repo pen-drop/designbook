@@ -86,6 +86,7 @@ describe('bakers recipe for Designbook', () => {
     expect(read('docs/integrations/bakers.md')).not.toBe('');
     expect(read('docs/integrations/index.md')).toContain('/integrations/bakers');
     expect(read('website/.vitepress/manual.mjs')).toContain('/integrations/bakers');
+    expect(read('website/routes.json')).toContain('"/integrations/bakers"');
   });
 
   it.each([`${SKILL_DIR}/SKILL.md`, 'docs/integrations/bakers.md', 'docs/integrations/index.md'])(
