@@ -8,5 +8,6 @@ Each integration selects a backend, CSS framework, or capture source. Configurat
 - [Tailwind CSS](/integrations/tailwind) — token naming and `@theme` CSS generation
 - [Google Stitch](/integrations/stitch) — MCP capture source (`extensions: stitch`)
 - [Figma](/integrations/figma) — capture skill, not a marketplace plugin
+- [bakers.build](/integrations/bakers) — recipe that routes Designbook work onto a ticket
 
 `designbook-vue` is a marketplace plugin for Vue 3 component tasks (`frameworks.component: vue`). `designbook-test` is the internal harness.

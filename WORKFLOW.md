@@ -24,7 +24,8 @@ and `seed-*` cases start a ddev site from inside the run; they run only under `r
 
 | When | Skill |
 |---|---|
-| Ticket of type feature, bug or chore | `bakers:bb-recipe-superpowers` |
+| Code ticket of type feature, bug or chore: addon, skills, docs, tooling | `bakers:bb-recipe-superpowers` |
+| Ticket whose deliverable is Designbook design-system work: components, screens, shell, tokens, data model, backend sync | `bb-recipe-designbook` |
 | Any Designbook design-system workflow or UI artifact | The matching domain skill, such as `design-component`, `design-screen`, `design-shell`, `tokens` or `data-model`; do not hand-code a parallel component implementation outside it |
 | Creating or editing a task, rule, blueprint, workflow, or `schemas.yml` under `.agents/skills/designbook/`, `.agents/skills/designbook-*/`, or the skill creator's own guarded directories | `designbook-skill-creator` |
 | Changing the Storybook addon TypeScript package | `designbook-addon-skills` |
