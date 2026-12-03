@@ -18,6 +18,8 @@ const frontmatter = (load(frontmatterSource) ?? {}) as {
   metadata?: { requires?: string };
 };
 
+const section = (heading: string): string => body.split(new RegExp(`^## ${heading}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
+
 describe('bakers recipe for Designbook', () => {
   it('is the one recipe skill, a single file classified as recipe designbook', () => {
     const recipes = readdirSync(resolve(REPO, '.agents/skills')).filter((entry) => entry.startsWith('bb-recipe-'));
@@ -38,13 +40,41 @@ describe('bakers recipe for Designbook', () => {
     },
   );
 
-  it.each(['design-verify', 'sync-verify', 'sync-to'])('covers both directions with %s', (term) => {
-    expect(body).toContain(term);
+  it('covers the sync direction with sync-to', () => {
+    expect(body).toContain('sync-to');
   });
 
-  it.each(['feature', 'bug', 'chore'])('declares default gates for type %s', (type) => {
-    const gates = body.split(/^## bb-gates$/m)[1]?.split(/^## /m)[0] ?? '';
-    expect(gates).toMatch(new RegExp(`^\\| ${type} \\| default \\|$`, 'm'));
+  it.each(['design-verify', 'sync-verify'])('gathers %s evidence in the review slot', (term) => {
+    expect(section('bb-state-review')).toContain(term);
+  });
+
+  it.each(['feature', 'bug', 'chore'])('declares default plus both recipe gates for type %s', (type) => {
+    expect(section('bb-gates')).toMatch(
+      new RegExp(`^\\| ${type} \\| default, designbook:direction, designbook:reference \\|$`, 'm'),
+    );
+  });
+
+  it.each(['direction', 'reference'])('states recipe gate designbook:%s in the gate form', (gate) => {
+    expect(section('bb-gates')).toMatch(
+      new RegExp(`^\`designbook:${gate}\`: a person confirms .+ in \\w+/work\\.$`, 'm'),
+    );
+  });
+
+  it.each(['**design**', '**sync**', '**design, then sync**'])('offers direction %s in qualification', (name) => {
+    expect(section('bb-state-qualification')).toContain(name);
+  });
+
+  it('passes the plan without a question when the ticket has no reference source', () => {
+    expect(section('bb-state-plan')).toContain('not_required');
+  });
+
+  it('orders design, then sync: design-verify, sync-to, sync-verify', () => {
+    const working = section('bb-state-working');
+    const design = working.indexOf('design-verify');
+    const syncTo = working.indexOf('sync-to');
+    expect(design).toBeGreaterThan(-1);
+    expect(syncTo).toBeGreaterThan(design);
+    expect(working.indexOf('sync-verify')).toBeGreaterThan(syncTo);
   });
 
   it.each(['extract-reference', 'sync-to', 'execute-workflow', 'design-verify', 'sync-verify'])(

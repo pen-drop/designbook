@@ -8,23 +8,26 @@ The recipe adds no workflow. It names the Designbook skills each state runs.
 
 | State | Designbook |
 |---|---|
-| qualification | Names the direction, the Designbook workflow, its targets and the reference source, or none |
-| plan | Captures and approves the reference, then runs the intake to a sealed durable plan |
+| qualification | A person confirms the direction; the run names the Designbook workflow, its targets and the reference source, or none |
+| plan | Captures the reference, a person confirms its screenshots, then the intake runs to a sealed durable plan |
 | working | Runs `execute-workflow` on that saved plan, then the direction's verify skill |
 | review | Gathers `design-verify` or `sync-verify` evidence and stops at findings |
 
 The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest and the unmodified [`plan tree`](/advanced/cli/plan) output; working executes exactly that file and never re-runs the intake.
 
-A ticket that names a reference source captures it with `extract-reference` and gets the screenshots approved before intake; see the [reference CLI](/advanced/cli/reference). A ticket without a source records `not_required` and continues.
+A ticket that names a reference source captures it with `extract-reference`; see the [reference CLI](/advanced/cli/reference). A ticket without a source records `not_required` and continues.
 
-## Two directions
+## Three directions
 
 | Direction | Plan | Verified by |
 |---|---|---|
-| design-to-designbook | The matching intake: `design-component`, `design-screen`, `design-entity`, `design-shell`, `tokens`, … | `design-verify` |
-| designbook-to-config | `sync-to` | `sync-verify` |
+| **design** (design-to-designbook) | The matching intake: `design-component`, `design-screen`, `design-entity`, `design-shell`, `tokens`, … | `design-verify` |
+| **sync** (designbook-to-config) | `sync-to` | `sync-verify` |
+| **design, then sync** | The design intake; `sync-to` is sealed in working | `design-verify`, then `sync-verify` |
 
-Both directions live in the one recipe. Qualification names which one a ticket takes. A bug ticket first reproduces the failure with the direction's verify skill and stops at its findings.
+All three live in the one recipe. *Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced. Review gathers the evidence of both verify skills.
+
+A bug ticket first reproduces the failure with the direction's verify skill and stops at its findings.
 
 ## Direct edit
 
@@ -32,11 +35,20 @@ A request that changes one existing file and leaves its component's props and sl
 
 ## Who owns what
 
-bakers.build owns the lifecycle: ticket comments, gates, merge requests and transitions. Designbook owns the method: reference, intake, plan, execution and verification. The recipe defines no comment, gate or transition of its own.
+bakers.build owns the lifecycle: ticket comments, gates, merge requests and transitions. Designbook owns the method: reference, intake, plan, execution and verification. The recipe defines no comment or transition of its own, and no gate beyond the two confirmations below.
+
+## What a person confirms
+
+The recipe declares two gates. A run never passes them on its own unless the ticket is labelled `auto`:
+
+| Gate | State | A person confirms |
+|---|---|---|
+| `designbook:direction` | qualification | The direction. The run proposes one from the ticket and offers all three, also when the ticket already states one |
+| `designbook:reference` | plan | The reference screenshots, before intake. A ticket with no reference source passes without a question |
 
 ## Project setup
 
-Install the plugin from the Designbook marketplace, then name the recipe in the project's `WORKFLOW.md`, beside the recipe for code tickets:
+The plugin ships the recipe alone: the project needs the Designbook plugin and the Storybook addon installed first. Then install `designbook-bakers` from the Designbook marketplace and name the recipe in the project's `WORKFLOW.md`, beside the recipe for code tickets:
 
 ```markdown
 ## bb-phase-work
