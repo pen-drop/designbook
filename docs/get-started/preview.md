@@ -37,4 +37,30 @@ npx storybook-addon-designbook storybook restart
 
 Stop with `npx storybook-addon-designbook storybook stop`. Options for every child command: [storybook CLI](/advanced/cli/storybook).
 
+## Data model page
+
+The data model page shows `data-model.yml` in two scopes. Switch between them with **Content** | **Config**.
+
+- **Content** lists every entity type and bundle. Switch between **Cards** and **Graph**. The graph draws one node per bundle and one link per reference field.
+- **Config** lists config entries (for example `node_type` or `view_mode`) as cards grouped by type. There is no graph. Click a card to open its detail page.
+
+Both scopes use the same filters, and each scope remembers its own:
+
+- **Search entities** matches type, bundle (or key) and title.
+- **Type chips** hide or show a whole entity type. **Bundle chips** (content only) hide single bundles.
+- **Reset filters** restores all filters and the graph layout.
+
+In the graph, the layout stays fixed while you filter. A hidden bundle that is still linked to a visible one stays as a ghost node labelled with its id, so links do not dangle. Config entities are never graph nodes.
+
+A config card and its detail page use `label` (or `title`) as the title and `purpose` (or `description`) as the description. The detail page lists every other property in a read-only table.
+
+### Unresolved references
+
+Reference fields that cannot become a graph link are listed under **Unresolved references** below the content view, as `source · field → target — reason`:
+
+- `no target type`: the field has no `settings.target_type`.
+- `undeclared target type`: the target type is declared neither in `content` nor in `config`.
+- `undeclared target bundle`: the target type is declared in `content`, but not the named bundle.
+- `config target`: the target type is a config type, so there is no node to link to. Click **Open config entry** to jump to it in the Config scope.
+
 For a Drupal project, continue on [Designbook for Drupal](/drupal/) to sync the previewed selection into configuration Drupal actually imports.
