@@ -15,7 +15,7 @@ The recipe adds no workflow. It names the Designbook skills each state runs.
 
 The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest, the build overview and the unmodified [`plan tree`](/advanced/cli/plan) output, and names every difference between the confirmed structure and that tree; working executes exactly that file and never re-runs the intake.
 
-The build overview is one compact summary in counts and names, for example "1 scene with 1 entity detail and 3 views". Per part it says new, reused or changed, and it carries the Designbook workflows that will run, the targets, the reference source per part or none, and what is not built.
+The build overview is one compact summary in counts and names, such as "1 scene with 1 entity detail and 3 views". Per part it says new, reused or changed, and it names the workflows, the targets, the reference source per part or none, and what is not built.
 
 A ticket that names a reference source captures it with `extract-reference`; see the [reference CLI](/advanced/cli/reference). A ticket without a source records `not_required` and continues.
 
@@ -27,13 +27,13 @@ A ticket that names a reference source captures it with `extract-reference`; see
 | **sync** (designbook-to-config) | `sync-to` | `sync-verify` |
 | **design, then sync** | The design intake; `sync-to` is sealed in working | `design-verify`, then `sync-verify` |
 
-All three live in the one recipe. *Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced. Review gathers the evidence of both verify skills.
+*Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced.
 
 A bug ticket first reproduces the failure with the direction's verify skill and stops at its findings.
 
 ## Direct edit
 
-A request that changes one existing file and leaves its component's props and slots unchanged skips reference, structure, overview and sealed plan. The plan names the file; working runs `instructions --file <path>`, edits the file, then [`validate file <path>`](/advanced/cli/validate) until it exits 0. Anything wider goes through the sealed plan.
+A request that changes one existing file and leaves its component's props and slots unchanged skips reference, structure, overview and sealed plan. The plan names the file; working runs `instructions --file <path>`, edits the file, then [`validate file <path>`](/advanced/cli/validate) until it exits 0.
 
 ## Who owns what
 
