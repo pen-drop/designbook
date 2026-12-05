@@ -673,6 +673,9 @@ export function designbookLoadPlugin(
             ...storyJson,
             referenceElements: referenceJson?.elements ?? [],
             referenceCaptures: referenceJson?.captures ?? [],
+            referenceEntry: ref
+              ? loadReferenceEntry(designbookDir, ...(storyJson.reference!.split('/') as [string, string]))
+              : null,
           };
           res.setHeader('Content-Type', 'application/json');
           res.statusCode = 200;
