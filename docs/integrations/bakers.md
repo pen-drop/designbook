@@ -9,11 +9,13 @@ The recipe adds no workflow. It names the Designbook skills each state runs.
 | State | Designbook |
 |---|---|
 | qualification | A person confirms the direction; the run names the Designbook workflow, its targets and the reference source, or none |
-| plan | Captures the reference, a person confirms its screenshots, then the intake runs to a sealed durable plan |
+| plan | Captures the reference, proposes the structure with a short build overview, a person confirms screenshots and structure in one message, then the intake runs from the confirmed structure to a sealed durable plan |
 | working | Runs `execute-workflow` on that saved plan, then the direction's verify skill |
 | review | Gathers `design-verify` or `sync-verify` evidence and stops at findings |
 
-The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest and the unmodified [`plan tree`](/advanced/cli/plan) output; working executes exactly that file and never re-runs the intake.
+The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest, the build overview and the unmodified [`plan tree`](/advanced/cli/plan) output, and names every difference between the confirmed structure and that tree; working executes exactly that file and never re-runs the intake.
+
+The build overview is one compact summary in counts and names, such as "1 scene with 1 entity detail and 3 views". Per part it says new, reused or changed, and it names the workflows, the targets, the reference source per part or none, and what is not built.
 
 A ticket that names a reference source captures it with `extract-reference`; see the [reference CLI](/advanced/cli/reference). A ticket without a source records `not_required` and continues.
 
@@ -25,26 +27,27 @@ A ticket that names a reference source captures it with `extract-reference`; see
 | **sync** (designbook-to-config) | `sync-to` | `sync-verify` |
 | **design, then sync** | The design intake; `sync-to` is sealed in working | `design-verify`, then `sync-verify` |
 
-All three live in the one recipe. *Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced. Review gathers the evidence of both verify skills.
+*Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced.
 
 A bug ticket first reproduces the failure with the direction's verify skill and stops at its findings.
 
 ## Direct edit
 
-A request that changes one existing file and leaves its component's props and slots unchanged skips reference and sealed plan. The plan names the file; working runs `instructions --file <path>`, edits the file, then [`validate file <path>`](/advanced/cli/validate) until it exits 0. Anything wider goes through the sealed plan.
+A request that changes one existing file and leaves its component's props and slots unchanged skips reference, structure, overview and sealed plan. The plan names the file; working runs `instructions --file <path>`, edits the file, then [`validate file <path>`](/advanced/cli/validate) until it exits 0.
 
 ## Who owns what
 
-bakers.build owns the lifecycle: ticket comments, gates, merge requests and transitions. Designbook owns the method: reference, intake, plan, execution and verification. The recipe defines no comment or transition of its own, and no gate beyond the two confirmations below.
+bakers.build owns the lifecycle: ticket comments, gates, merge requests and transitions. Designbook owns the method: reference, intake, plan, execution and verification. The recipe defines no comment or transition of its own, and no gate beyond the three confirmations below.
 
 ## What a person confirms
 
-The recipe declares two gates. A run never passes them on its own unless the ticket is labelled `auto`:
+The recipe declares three gates. A run never passes them on its own unless the ticket is labelled `auto`:
 
 | Gate | State | A person confirms |
 |---|---|---|
 | `designbook:direction` | qualification | The direction. The run proposes one from the ticket and offers all three, also when the ticket already states one |
 | `designbook:reference` | plan | The reference screenshots, before intake. A ticket with no reference source passes without a question |
+| `designbook:structure` | plan | The structure (scenes, entities and view modes, views/lists, components, shell, tokens) and the build overview, in the same message as the screenshots and before intake. On a ticket labelled `auto` the structure is reported in the overview, not asked |
 
 ## Project setup
 
