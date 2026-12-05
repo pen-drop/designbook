@@ -401,6 +401,7 @@ describe('DeboDataModel graph ghosts and fixed layout', () => {
     const g = ghost('media.video');
     expect(g).not.toBeNull();
     expect(g!.tagName).not.toBe('BUTTON');
+    expect(g!.textContent).toContain('media.video');
     expect(g!.getAttribute('title')).toBe('media.video (hidden by filter)');
     expect(container.querySelector('path[data-edge-id="node.article:video"]')).not.toBeNull();
     expect(container.querySelector('button[data-node-id="media.video"]')).toBeNull();

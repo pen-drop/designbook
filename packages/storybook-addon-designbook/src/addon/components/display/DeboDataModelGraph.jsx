@@ -424,7 +424,7 @@ export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
             return (
               <foreignObject key={n.id} x={x - HW} y={y - HH} width={NODE_W} height={NODE_H} opacity={dim(n.id)}>
                 <Ghost data-ghost-id={n.id} title={`${n.id} (hidden by filter)`}>
-                  <NodeTitle>{n.title}</NodeTitle>
+                  <NodeTitle>{n.id}</NodeTitle>
                 </Ghost>
               </foreignObject>
             );
