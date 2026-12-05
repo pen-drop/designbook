@@ -32,6 +32,7 @@ export const SIDEBAR = {
       ['Skills and workflows', '/get-started/skills-and-workflows'],
       ['The pipeline', '/get-started/pipeline'],
       ['Preview in Storybook', '/get-started/preview'],
+      ['References in Storybook', '/get-started/references'],
       ['Troubleshooting', '/get-started/troubleshooting'],
     ]),
   ],
