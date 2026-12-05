@@ -225,6 +225,21 @@ describe('buildDataModelGraph', () => {
   });
 });
 
+describe('empty content types', () => {
+  const article = {
+    fields: { image: { type: 'entity_reference', settings: { target_type: 'media', target_bundles: ['image'] } } },
+  };
+  it.each([
+    ['empty content type', {}],
+    ['empty content type also under config', { config: { media: { image: { label: 'x' } } } }],
+  ])('%s + bundle is "undeclared target bundle"', (_n, extra) => {
+    const g = buildDataModelGraph({ content: { node: { article }, media: {} }, ...extra });
+    expect(g.unresolved).toEqual([
+      expect.objectContaining({ target: 'media.image', reason: 'undeclared target bundle' }),
+    ]);
+  });
+});
+
 describe('reasons', () => {
   it('R1 lists a reference without settings as "no target type"', () => {
     const g = buildDataModelGraph({ content: { node: { doc: { fields: { field_topic: { type: 'reference' } } } } } });

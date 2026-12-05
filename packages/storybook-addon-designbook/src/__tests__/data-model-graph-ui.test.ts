@@ -326,6 +326,7 @@ describe('DeboDataModel filter bar', () => {
     type('');
     act(() => bundleChip('video').click());
     expect(bundleChip('video').getAttribute('aria-pressed')).toBe('false');
+    expect(bundleChip('video').title).toBe('media.video');
     expect(nodeIds()).not.toContain('media.video');
     act(() => button('Cards').click());
     expect(container.textContent).not.toContain('media.video');
@@ -741,6 +742,14 @@ describe('DeboDataModel config scope', () => {
     expect(container.querySelector('pre')!.textContent).toBe(JSON.stringify({ rows: 5 }, null, 2));
     await render({ data: configModel(), selectedEntity: 'config:view:nope', onSelectEntity });
     expect(onSelectEntity).toHaveBeenLastCalledWith(null);
+  });
+
+  it('returns to the Config scope after Back from a config detail on a fresh load', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: 'config:view:landing_teasers', onSelectEntity });
+    act(() => button('← Back to Data Model').click());
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity });
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('opens the config entry from a "config target" row', async () => {

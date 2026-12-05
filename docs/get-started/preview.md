@@ -42,7 +42,7 @@ Stop with `npx storybook-addon-designbook storybook stop`. Options for every chi
 The data model page shows `data-model.yml` in two scopes. Switch between them with **Content** | **Config**.
 
 - **Content** lists every entity type and bundle. Switch between **Cards** and **Graph**. The graph draws one node per bundle and one link per reference field.
-- **Config** lists config entries (for example `node_type` or `view_mode`) as cards grouped by type. There is no graph. Click a card to open its detail page.
+- **Config** lists config entries (for example `view` or `image_style`) as cards grouped by type. There is no graph. Click a card to open its detail page.
 
 Both scopes use the same filters, and each scope remembers its own:
 

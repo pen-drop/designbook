@@ -82,13 +82,14 @@ export function buildDataModelGraph(data) {
         continue;
       }
       const declared = bundlesByType.get(targetType);
+      const inContent = Object.hasOwn(data.content || {}, targetType);
       const named = targetBundlesOf(fieldDef.settings);
       const targetBundles = named.length || !declared ? named : declared;
       const suffix = targetBundles.length > 1;
       // [undefined] stands for a bundle-less reference to a type without declared bundles.
       for (const targetBundle of targetBundles.length ? targetBundles : [undefined]) {
         const target = targetBundle ? `${targetType}.${targetBundle}` : targetType;
-        if (declared) {
+        if (inContent) {
           if (bundles.has(target)) {
             links.push({
               id: suffix ? `${id}:${field}:${targetBundle}` : `${id}:${field}`,
@@ -96,7 +97,10 @@ export function buildDataModelGraph(data) {
               target,
               field,
             });
-          } else unresolved.push({ source: id, field, target, reason: 'undeclared target bundle' });
+          } else {
+            const reason = targetBundle ? 'undeclared target bundle' : 'undeclared target type';
+            unresolved.push({ source: id, field, target, reason });
+          }
         } else if (configTypes.has(targetType)) {
           unresolved.push({
             source: id,

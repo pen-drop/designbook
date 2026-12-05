@@ -225,6 +225,7 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
   if (!data || !data.content) return null;
 
   if (selectedEntity?.startsWith('config:')) {
+    syncSession(sessionRef, data).scope = 'config';
     const entry = buildConfigEntries(data).find((e) => e.id === selectedEntity);
     if (!entry) {
       onSelectEntity?.(null);
@@ -352,7 +353,7 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
           {full.nodes
             .filter((n) => selected.has(n.type))
             .map((n) => (
-              <FilterChip key={n.id} type="button" aria-pressed={!hidden.has(n.id)} onClick={() => toggleBundle(n.id)}>
+              <FilterChip key={n.id} type="button" title={n.id} aria-pressed={!hidden.has(n.id)} onClick={() => toggleBundle(n.id)}>
                 {n.bundle}
               </FilterChip>
             ))}
