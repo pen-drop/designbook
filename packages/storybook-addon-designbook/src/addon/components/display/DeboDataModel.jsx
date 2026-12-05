@@ -8,7 +8,7 @@ import { DeboDataModelDetail } from './DeboDataModelDetail.jsx';
 import { DeboDataModelGraph } from './DeboDataModelGraph.jsx';
 import { ENTITY_BADGE_COLORS } from './entityColors.js';
 import { listDesignbookFiles } from '../designbookApi.js';
-import { buildConfigEntries, buildDataModelGraph, filterDataModelGraph } from './data-model-graph.js';
+import { buildConfigEntries, buildDataModelGraph, filterDataModelGraph, matchesQuery } from './data-model-graph.js';
 
 const ClickableCard = styled.div({
   cursor: 'pointer',
@@ -99,6 +99,27 @@ const ViewButton = styled.button(({ theme }) => ({
   '&:focus-visible': { outline: `2px solid ${theme.color.secondary}`, outlineOffset: 2 },
 }));
 
+function ConfigGroup({ type, entries, onSelect }) {
+  const title = type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return (
+    <DeboCollapsible title={title} count={entries.length} defaultOpen={true}>
+      <DeboGrid variant="auto" gap="md" minWidth={280}>
+        {entries.map((entry) => (
+          <ClickableCard key={entry.id} onClick={() => onSelect(entry.id)}>
+            <DeboCard
+              title={entry.title}
+              badge={type}
+              badgeColor={ENTITY_BADGE_COLORS[type] || 'red'}
+              description={entry.description}
+              entityPath={`${type}.${entry.key}`}
+            />
+          </ClickableCard>
+        ))}
+      </DeboGrid>
+    </DeboCollapsible>
+  );
+}
+
 function EntityGroup({ type, bundles, visibleIds, onSelect, dataModel, mappings }) {
   const bundleEntries = Object.entries(bundles || {}).filter(([key]) => visibleIds.has(`${type}.${key}`));
   if (bundleEntries.length === 0) return null;
@@ -152,9 +173,11 @@ function entityTypes(data) {
   return Object.keys(data?.content || {});
 }
 
+const configTypes = (data) => [...new Set(buildConfigEntries(data).map((e) => e.type))];
+
 const initialFilters = (data) => ({
   content: { types: entityTypes(data), hiddenBundles: [], query: '' },
-  config: { types: [...new Set(buildConfigEntries(data).map((e) => e.type))], hiddenBundles: [], query: '' },
+  config: { types: configTypes(data), hiddenBundles: [], query: '' },
 });
 
 /**
@@ -200,6 +223,23 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
 
   if (!data || !data.content) return null;
 
+  if (selectedEntity?.startsWith('config:')) {
+    const entry = buildConfigEntries(data).find((e) => e.id === selectedEntity);
+    if (!entry) {
+      onSelectEntity?.(null);
+      return null;
+    }
+    return (
+      <DeboDataModelDetail
+        kind="config"
+        entityType={entry.type}
+        bundle={entry.key}
+        def={entry.def}
+        onBack={() => onSelectEntity?.(null)}
+      />
+    );
+  }
+
   if (selectedEntity) {
     const [type, bundle] = selectedEntity.split('.');
     const bundleDef = data.content?.[type]?.[bundle];
@@ -218,18 +258,32 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
   }
 
   const session = syncSession(sessionRef, data);
-  const filter = session.filters.content;
+  const isConfig = session.scope === 'config';
+  const filter = session.filters[session.scope];
+  const allTypes = isConfig ? configTypes(data) : entityTypes(data);
   const selected = new Set(filter.types);
   const hidden = new Set(filter.hiddenBundles);
   // The layout is fixed; a focus whose node the new filter hides is dropped, not restored later.
   const setFilter = (patch) => {
-    session.filters.content = { ...filter, ...patch };
-    const visible = filterDataModelGraph(buildDataModelGraph(data), session.filters.content).nodes;
-    if (!visible.some((n) => n.id === session.focusedId)) session.focusedId = null;
+    session.filters[session.scope] = { ...filter, ...patch };
+    if (!isConfig) {
+      const visible = filterDataModelGraph(buildDataModelGraph(data), session.filters.content).nodes;
+      if (!visible.some((n) => n.id === session.focusedId)) session.focusedId = null;
+    }
+    rerender();
+  };
+  const setScope = (scope) => {
+    session.scope = scope;
+    rerender();
+  };
+  const openConfig = ({ type, key }) => {
+    const reset = initialFilters(data).config;
+    session.filters.config = key == null ? { ...reset, types: [type] } : { ...reset, query: key };
+    session.scope = 'config';
     rerender();
   };
   const toggleType = (type) => {
-    setFilter({ types: entityTypes(data).filter((t) => (t === type ? !selected.has(t) : selected.has(t))) });
+    setFilter({ types: allTypes.filter((t) => (t === type ? !selected.has(t) : selected.has(t))) });
   };
   const toggleBundle = (id) =>
     setFilter({ hiddenBundles: hidden.has(id) ? filter.hiddenBundles.filter((b) => b !== id) : [...filter.hiddenBundles, id] });
@@ -239,25 +293,38 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
   };
 
   const full = buildDataModelGraph(data);
-  const visibleIds = new Set(filterDataModelGraph(full, filter).nodes.map((n) => n.id));
-  const noneSelected = selected.size === 0 && entityTypes(data).length > 0;
-  const noMatch = !noneSelected && full.nodes.length > 0 && visibleIds.size === 0;
+  const configEntries = buildConfigEntries(data);
+  const visibleConfig = configEntries.filter((e) => selected.has(e.type) && matchesQuery(e, filter.query));
+  const visibleIds = isConfig
+    ? new Set(visibleConfig.map((e) => e.id))
+    : new Set(filterDataModelGraph(full, filter).nodes.map((n) => n.id));
+  const total = isConfig ? configEntries.length : full.nodes.length;
+  const noneSelected = selected.size === 0 && allTypes.length > 0;
+  const noMatch = !noneSelected && total > 0 && visibleIds.size === 0;
+  const noun = isConfig ? 'config entries' : 'bundles';
   const empty = noneSelected ? (
     <Muted>No entity types selected</Muted>
   ) : noMatch ? (
     <Muted>
-      No bundles match the filters{' '}
+      No {noun} match the filters{' '}
       <FilterChip type="button" onClick={resetFilters}>
         Reset
       </FilterChip>
     </Muted>
   ) : (
-    <Muted>No bundles defined</Muted>
+    <Muted>No {noun} defined</Muted>
   );
 
   return (
     <DeboGrid gap="lg">
       <Toolbar>
+        <ViewSwitch role="group" aria-label="Data model scope">
+          {['content', 'config'].map((id) => (
+            <ViewButton key={id} type="button" aria-pressed={session.scope === id} onClick={() => setScope(id)}>
+              {id === 'content' ? 'Content' : 'Config'}
+            </ViewButton>
+          ))}
+        </ViewSwitch>
         <SearchRow>
           <SearchInput
             type="search"
@@ -272,12 +339,13 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
         </SearchRow>
         <FilterGroup role="group" aria-label="Entity types">
           <FilterLabel aria-hidden="true">Filter</FilterLabel>
-          {entityTypes(data).map((type) => (
+          {allTypes.map((type) => (
             <FilterChip key={type} type="button" aria-pressed={selected.has(type)} onClick={() => toggleType(type)}>
               {type}
             </FilterChip>
           ))}
         </FilterGroup>
+        {!isConfig && (
         <FilterGroup role="group" aria-label="Bundles">
           <FilterLabel aria-hidden="true">Bundles</FilterLabel>
           {full.nodes
@@ -288,6 +356,8 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
               </FilterChip>
             ))}
         </FilterGroup>
+        )}
+        {!isConfig && (
         <ViewSwitch role="group" aria-label="Data model view">
           {['cards', 'graph'].map((id) => (
             <ViewButton key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>
@@ -295,9 +365,21 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
             </ViewButton>
           ))}
         </ViewSwitch>
+        )}
       </Toolbar>
       {visibleIds.size === 0 ? (
         empty
+      ) : isConfig ? (
+        configTypes(data)
+          .filter((type) => selected.has(type))
+          .map((type) => (
+            <ConfigGroup
+              key={type}
+              type={type}
+              entries={visibleConfig.filter((e) => e.type === type)}
+              onSelect={(id) => onSelectEntity?.(id)}
+            />
+          ))
       ) : view === 'graph' ? (
         <DeboDataModelGraph
           // Only a new model or a reset starts a fresh graph with a freshly computed layout.
@@ -320,13 +402,21 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
           />
         ))
       )}
-      {full.unresolved.length > 0 && (
+      {!isConfig && full.unresolved.length > 0 && (
         <>
           <UnresolvedHeading>Unresolved references</UnresolvedHeading>
           <UnresolvedList>
             {full.unresolved.map((u) => (
               <li key={`${u.source}:${u.field}:${u.target}`}>
                 {`${u.source} · ${u.field} → ${u.target || '(no target)'} — ${u.reason}`}
+                {u.config && (
+                  <>
+                    {' '}
+                    <FilterChip type="button" onClick={() => openConfig(u.config)}>
+                      Open config entry
+                    </FilterChip>
+                  </>
+                )}
               </li>
             ))}
           </UnresolvedList>

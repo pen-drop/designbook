@@ -671,3 +671,96 @@ describe('DeboDataModel graph zoom', () => {
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 });
+
+describe('DeboDataModel config scope', () => {
+  const configModel = () => ({
+    content: {
+      node: { article: { title: 'Article', fields: { stream: ref('view', 'landing_teasers') } } },
+    },
+    config: {
+      view: { recent: { label: 'Recent articles', purpose: 'Lists the newest articles', display: { rows: 5 } } },
+      'view.landing_teasers': { label: 'Landing teasers', purpose: 'Teasers on the landing page', base_table: 'node' },
+      block: { hero: { label: 'Hero block' } },
+    },
+  });
+  const scope = (label: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Data model scope"] button')].find(
+      (b) => b.textContent === label,
+    )!;
+  const cards = () => [...container.querySelectorAll('h3, h4, strong')].map((e) => e.textContent);
+
+  it('switches to Config and shows nested and flat dotted entries grouped by type, never in the content graph', async () => {
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
+    expect(container.textContent).not.toContain('Recent articles');
+    expect(scope('Content').getAttribute('aria-pressed')).toBe('true');
+    click(scope('Config'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain('Recent articles');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).toContain('Hero block');
+    expect(container.textContent).not.toContain('Article');
+    expect(button('Cards')).toBeUndefined();
+    expect(container.querySelector('[aria-label="Bundles"]')).toBeNull();
+    expect(
+      [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Entity types"] button')].map(
+        (b) => b.textContent,
+      ),
+    ).toEqual(['view', 'block']);
+    click(scope('Content'));
+    click(button('Graph'));
+    expect(nodeIds()).toEqual(['node.article']);
+  });
+
+  it('filters config cards by type chip and search over label', async () => {
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
+    click(scope('Config'));
+    click(typeToggle('block'));
+    expect(container.textContent).not.toContain('Hero block');
+    expect(container.textContent).toContain('Recent articles');
+    type('teasers');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Recent articles');
+    click(button('Reset filters'));
+    expect(search().value).toBe('');
+    expect(container.textContent).toContain('Hero block');
+    expect(cards().length).toBeGreaterThan(0);
+  });
+
+  it('opens a reduced config detail with label, purpose and other properties, and back', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: 'config:view:landing_teasers', onSelectEntity });
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).toContain('Teasers on the landing page');
+    expect(container.textContent).toContain('base_table');
+    expect(container.textContent).not.toContain('Fields');
+    act(() => button('← Back to Data Model').click());
+    expect(onSelectEntity).toHaveBeenCalledWith(null);
+    await render({ data: configModel(), selectedEntity: 'config:view:recent', onSelectEntity });
+    expect(container.querySelector('pre')!.textContent).toBe(JSON.stringify({ rows: 5 }, null, 2));
+    await render({ data: configModel(), selectedEntity: 'config:view:nope', onSelectEntity });
+    expect(onSelectEntity).toHaveBeenLastCalledWith(null);
+  });
+
+  it('opens the config entry from a "config target" row', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity });
+    click(scope('Config'));
+    click(typeToggle('view'));
+    click(scope('Content'));
+    click(button('Open config entry'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(search().value).toBe('landing_teasers');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Hero block');
+  });
+
+  it('keeps the scope across detail and back', async () => {
+    const props = { data: configModel(), onSelectEntity: vi.fn() };
+    await render({ ...props, selectedEntity: null });
+    click(scope('Config'));
+    await render({ ...props, selectedEntity: 'config:block:hero' });
+    await render({ ...props, selectedEntity: null });
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain('Hero block');
+  });
+});

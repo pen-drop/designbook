@@ -189,7 +189,49 @@ function FormModesSection({ entityType, bundle, formModes }) {
   );
 }
 
-export function DeboDataModelDetail({ entityType, bundle, def, onBack }) {
+const TITLE_KEYS = ['label', 'title'];
+const DESCRIPTION_KEYS = ['purpose', 'description'];
+
+/** Config entry: title, description and the remaining properties of `def` as a read-only table. */
+function ConfigDetail({ entityType, bundle, def, onBack }) {
+  const titleKey = TITLE_KEYS.find((k) => def[k]);
+  const descriptionKey = DESCRIPTION_KEYS.find((k) => def[k]);
+  const rows = Object.entries(def).filter(([k]) => k !== titleKey && k !== descriptionKey);
+  return (
+    <DeboGrid gap="lg">
+      <div>
+        <BackButton onClick={onBack}>← Back to Data Model</BackButton>
+        <Header>
+          <Title>{def[titleKey] || bundle}</Title>
+          <DeboBadge color={ENTITY_BADGE_COLORS[entityType] || 'red'}>{entityType}</DeboBadge>
+        </Header>
+        <EntityPath>{entityType}.{bundle}</EntityPath>
+        {descriptionKey && <Description>{def[descriptionKey]}</Description>}
+      </div>
+      {rows.length > 0 && (
+        <DeboTable
+          columns={['Property', 'Value']}
+          rows={rows}
+          renderRow={([name, value]) => (
+            <tr key={name}>
+              <DeboTable.Td><DeboTable.Mono>{name}</DeboTable.Mono></DeboTable.Td>
+              <DeboTable.Td>
+                {value !== null && typeof value === 'object' ? (
+                  <pre style={{ margin: 0 }}>{JSON.stringify(value, null, 2)}</pre>
+                ) : (
+                  String(value)
+                )}
+              </DeboTable.Td>
+            </tr>
+          )}
+        />
+      )}
+    </DeboGrid>
+  );
+}
+
+export function DeboDataModelDetail({ entityType, bundle, def, onBack, kind = 'content' }) {
+  if (kind === 'config') return <ConfigDetail entityType={entityType} bundle={bundle} def={def} onBack={onBack} />;
   return (
     <DeboGrid gap="lg">
       <div>
