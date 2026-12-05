@@ -255,16 +255,16 @@ describe('DeboDataModel entity-type filter', () => {
     act(() => button('Graph').click());
     expect(nodeIds()).toEqual(['node.article', 'user.user']);
     expect(edgePaths().map((p) => p.dataset['edgeId'])).toEqual(['node.article:related']);
-    // Hidden resolved targets never become unresolved; the genuinely missing one stays.
+    // The unresolved list is not filtered by the type selection; resolved targets never appear in it.
     expect(container.textContent).toContain('media.video');
-    expect(container.textContent).not.toContain('undeclared target — media.image');
+    expect(container.textContent).not.toContain('media.image —');
     expect(nodeIds()).not.toContain('view.recent');
     expect(nodeIds()).not.toContain('node.page');
 
     act(() => typeToggle('node').click());
     expect(nodeIds()).toEqual(['user.user']);
     expect(edgePaths()).toHaveLength(0);
-    expect(container.textContent).not.toContain('Unresolved references');
+    expect(container.textContent).toContain('Unresolved references');
 
     act(() => button('Cards').click());
     act(() => typeToggle('user').click());

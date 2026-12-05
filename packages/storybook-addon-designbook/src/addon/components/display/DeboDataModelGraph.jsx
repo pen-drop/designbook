@@ -215,10 +215,14 @@ export function DeboDataModelGraph({ data, selectedTypes, session = {}, onSelect
   const svgRef = useRef(null);
   const gesture = useRef(null);
   const suppressClick = useRef(false);
+  const full = useMemo(() => buildDataModelGraph(data), [data]);
+  // Ghosts are not drawn yet (see the filter-bar task): keep only links between visible nodes.
   const graph = useMemo(() => {
-    const full = buildDataModelGraph(data);
-    return selectedTypes ? filterDataModelGraph(full, selectedTypes) : full;
-  }, [data, selectedTypes]);
+    if (!selectedTypes) return full;
+    const { nodes, links } = filterDataModelGraph(full, { types: selectedTypes, hiddenBundles: [], query: '' });
+    const ids = new Set(nodes.map((n) => n.id));
+    return { nodes, links: links.filter((l) => ids.has(l.source) && ids.has(l.target)) };
+  }, [full, selectedTypes]);
   const [view] = useState(() => {
     if (!graph.nodes.length) return null;
     if (!session.layout) session.layout = layout(graph);
@@ -441,11 +445,11 @@ export function DeboDataModelGraph({ data, selectedTypes, session = {}, onSelect
           'Click a bundle to highlight its neighbors, double-click to open it.'
         )}
       </DetailsBar>
-      {graph.unresolved.length > 0 && (
+      {full.unresolved.length > 0 && (
         <>
           <UnresolvedHeading>Unresolved references</UnresolvedHeading>
           <UnresolvedList>
-            {graph.unresolved.map((u) => (
+            {full.unresolved.map((u) => (
               <li key={`${u.source}:${u.field}:${u.target}`}>
                 {`${u.source} · ${u.field} → ${u.target || '(no target)'} — ${u.reason}`}
               </li>
