@@ -687,7 +687,6 @@ describe('DeboDataModel config scope', () => {
     [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Data model scope"] button')].find(
       (b) => b.textContent === label,
     )!;
-  const cards = () => [...container.querySelectorAll('h3, h4, strong')].map((e) => e.textContent);
 
   it('switches to Config and shows nested and flat dotted entries grouped by type, never in the content graph', async () => {
     await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
@@ -714,6 +713,9 @@ describe('DeboDataModel config scope', () => {
   it('filters config cards by type chip and search over label', async () => {
     await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
     click(scope('Config'));
+    type('teasers');
+    expect(container.textContent).not.toContain('Block');
+    type('');
     click(typeToggle('block'));
     expect(container.textContent).not.toContain('Hero block');
     expect(container.textContent).toContain('Recent articles');
@@ -723,7 +725,7 @@ describe('DeboDataModel config scope', () => {
     click(button('Reset filters'));
     expect(search().value).toBe('');
     expect(container.textContent).toContain('Hero block');
-    expect(cards().length).toBeGreaterThan(0);
+    expect(container.textContent).toContain('Recent articles');
   });
 
   it('opens a reduced config detail with label, purpose and other properties, and back', async () => {
@@ -752,6 +754,19 @@ describe('DeboDataModel config scope', () => {
     expect(search().value).toBe('landing_teasers');
     expect(container.textContent).toContain('Landing teasers');
     expect(container.textContent).not.toContain('Hero block');
+  });
+
+  it('opens a bundle-less config target showing only that type with an empty search', async () => {
+    const data = configModel();
+    data.content.node.article.fields = { stream: ref('view') } as never;
+    await render({ data, selectedEntity: null, onSelectEntity: vi.fn() });
+    click(button('Open config entry'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(search().value).toBe('');
+    expect(container.textContent).toContain('Recent articles');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Hero block');
+    expect(typeToggle('block').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('keeps the scope across detail and back', async () => {

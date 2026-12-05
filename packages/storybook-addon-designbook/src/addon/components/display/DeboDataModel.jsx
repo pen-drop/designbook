@@ -100,6 +100,7 @@ const ViewButton = styled.button(({ theme }) => ({
 }));
 
 function ConfigGroup({ type, entries, onSelect }) {
+  if (entries.length === 0) return null;
   const title = type.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return (
     <DeboCollapsible title={title} count={entries.length} defaultOpen={true}>
