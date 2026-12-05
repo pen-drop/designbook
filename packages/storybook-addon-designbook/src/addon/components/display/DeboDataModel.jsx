@@ -221,15 +221,14 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
   const filter = session.filters.content;
   const selected = new Set(filter.types);
   const hidden = new Set(filter.hiddenBundles);
-  // Any filter change changes the node set, so the dragged layout is dropped.
+  // The layout is fixed; a focus whose node the new filter hides is dropped, not restored later.
   const setFilter = (patch) => {
     session.filters.content = { ...filter, ...patch };
-    session.layout = null;
+    const visible = filterDataModelGraph(buildDataModelGraph(data), session.filters.content).nodes;
+    if (!visible.some((n) => n.id === session.focusedId)) session.focusedId = null;
     rerender();
   };
   const toggleType = (type) => {
-    // Node ids are `${type}.${bundle}`: a focus hidden by this toggle is dropped, not restored later.
-    if (selected.has(type) && session.focusedId?.startsWith(`${type}.`)) session.focusedId = null;
     setFilter({ types: entityTypes(data).filter((t) => (t === type ? !selected.has(t) : selected.has(t))) });
   };
   const toggleBundle = (id) =>
@@ -301,8 +300,8 @@ export function DeboDataModel({ data, selectedEntity, onSelectEntity, view: view
         empty
       ) : view === 'graph' ? (
         <DeboDataModelGraph
-          // A new model or filter starts a fresh graph with a freshly computed layout.
-          key={`${session.modelKey}|${filter.types}|${filter.hiddenBundles}|${filter.query}|${session.resets}`}
+          // Only a new model or a reset starts a fresh graph with a freshly computed layout.
+          key={`${session.modelKey}|${session.resets}`}
           data={data}
           filter={filter}
           session={session}

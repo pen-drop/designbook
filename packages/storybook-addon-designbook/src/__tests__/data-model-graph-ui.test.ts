@@ -265,7 +265,13 @@ describe('DeboDataModel entity-type filter', () => {
 
     act(() => button('Graph').click());
     expect(nodeIds()).toEqual(['node.article', 'user.user']);
-    expect(edgePaths().map((p) => p.dataset['edgeId'])).toEqual(['node.article:related']);
+    // Links to the hidden media bundles stay, ending in ghosts.
+    expect(edgePaths().map((p) => p.dataset['edgeId'])).toEqual([
+      'node.article:hero',
+      'node.article:teaser',
+      'node.article:related',
+      'media.image:used_in',
+    ]);
     // The unresolved list is not filtered by the type selection; resolved targets never appear in it.
     expect(container.textContent).toContain('media.video');
     expect(container.textContent).not.toContain('media.image —');
@@ -368,6 +374,50 @@ describe('DeboDataModel filter bar', () => {
     expect(container.textContent).toContain(text);
     act(() => button('Graph').click());
     expect(container.textContent).toContain(text);
+  });
+});
+
+describe('DeboDataModel graph ghosts and fixed layout', () => {
+  const data = () => {
+    const m = model();
+    (m.content.media as Record<string, unknown>)['video'] = { title: 'Video' };
+    return m;
+  };
+  const ghost = (id: string) => container.querySelector<HTMLElement>(`[data-ghost-id="${id}"]`);
+
+  it('keeps node positions while filtering and searching', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    const before = box('node.article');
+    type('art');
+    expect(box('node.article')).toEqual(before);
+    type('');
+    act(() => typeToggle('user').click());
+    expect(box('node.article')).toEqual(before);
+  });
+
+  it('draws a filtered-out neighbour as a ghost and keeps the link', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    act(() => typeToggle('media').click());
+    const g = ghost('media.video');
+    expect(g).not.toBeNull();
+    expect(g!.tagName).not.toBe('BUTTON');
+    expect(g!.getAttribute('title')).toBe('media.video (hidden by filter)');
+    expect(container.querySelector('path[data-edge-id="node.article:video"]')).not.toBeNull();
+    expect(container.querySelector('button[data-node-id="media.video"]')).toBeNull();
+  });
+
+  it('drops a focus hidden by search or bundle filter', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    click(node('node.article'));
+    type('image');
+    expect(nodeIds()).not.toContain('node.article');
+    type('');
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
+
+    click(node('node.article'));
+    act(() => bundleChip('article').click());
+    act(() => bundleChip('article').click());
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
   });
 });
 
@@ -474,11 +524,11 @@ describe('DeboDataModel graph interaction', () => {
     const computed = box('node.article');
     drag('node.article', 10, 0);
     click(node('node.article'));
-    act(() => typeToggle('user').click()); // a filter change drops the dragged layout
-    expect(box('node.article')).not.toMatchObject({ x: computed.x + 20 });
-    drag('node.article', 10, 0);
+    act(() => typeToggle('user').click()); // a filter change keeps the dragged layout
+    expect(box('node.article').x).toBeCloseTo(computed.x + 20);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     const dragged = box('node.article');
-    click(node('node.article'));
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
 
     await remount({ ...props, data: structuredClone(model()) });
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
@@ -495,16 +545,18 @@ describe('DeboDataModel graph interaction', () => {
     expect(bundleChip('article').getAttribute('aria-pressed')).toBe('false');
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
     act(() => button('Reset filters').click());
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     act(() => typeToggle('user').click());
-    act(() => typeToggle('media').click());
-    act(() => typeToggle('media').click());
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
 
     const changed = model();
     changed.content.node.article.title = 'Story';
     await remount({ ...props, data: changed });
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('true');
     expect(typeToggle('media').getAttribute('aria-pressed')).toBe('true');
-    expect(box('node.article')).toMatchObject({ x: computed.x, y: computed.y });
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
@@ -535,7 +587,8 @@ describe('DeboDataModel graph interaction', () => {
     expect(box('node.article')).not.toEqual(computed);
 
     await act(async () => button('Refresh').click());
-    expect(box('node.article')).toMatchObject({ x: computed.x, y: computed.y });
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
     expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
   });

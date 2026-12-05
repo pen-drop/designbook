@@ -81,6 +81,20 @@ const NodeTitle = styled.span({
   whiteSpace: 'nowrap',
 });
 
+const Ghost = styled.div(({ theme }) => ({
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  padding: '6px 10px',
+  boxSizing: 'border-box',
+  border: `1px dashed ${theme.appBorderColor}`,
+  borderRadius: theme.appBorderRadius,
+  color: theme.textMutedColor,
+  fontFamily: theme.typography.fonts.base,
+  fontSize: 13,
+}));
+
 const DetailsBar = styled.div(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -166,15 +180,20 @@ function edgeGeometry(links, positions) {
   });
 }
 
-/** Initial layout `{ nodes, viewBox }`, viewBox as `[minX, minY, width, height]` around nodes and edges. */
-function layout(graph) {
-  const nodes = positionNodes(graph);
-  const edges = edgeGeometry(graph.links, new Map(nodes.map((n) => [n.id, n])));
+/** Fit viewBox `[minX, minY, width, height]` around `nodes` (`{ x, y }`) and the edges between them. */
+function fitBox(nodes, links, positions) {
+  const edges = edgeGeometry(links, positions);
   const xs = [...nodes.flatMap((n) => [n.x - HW, n.x + HW]), ...edges.flatMap((e) => e.points.map((p) => p.x))];
   const ys = [...nodes.flatMap((n) => [n.y - HH, n.y + HH]), ...edges.flatMap((e) => e.points.map((p) => p.y))];
   const minX = Math.min(...xs) - PADDING;
   const minY = Math.min(...ys) - PADDING;
-  return { nodes, viewBox: [minX, minY, Math.max(...xs) + PADDING - minX, Math.max(...ys) + PADDING - minY] };
+  return [minX, minY, Math.max(...xs) + PADDING - minX, Math.max(...ys) + PADDING - minY];
+}
+
+/** Initial layout `{ nodes, viewBox }` of the whole, unfiltered graph. */
+function layout(graph) {
+  const nodes = positionNodes(graph);
+  return { nodes, viewBox: fitBox(nodes, graph.links, new Map(nodes.map((n) => [n.id, n]))) };
 }
 
 /** Client point to SVG user space through the inverse screen matrix. */
@@ -192,9 +211,10 @@ function zoomBox(box, cx, cy, factor, fit) {
 }
 
 /**
- * Graph of the visible entity types. Layout, drag positions and the focused node are kept in
- * `session` (see DeboDataModel) so they survive remounts; the parent remounts this component
- * with a new key whenever the model or the type selection changes.
+ * Graph of the data model. The layout covers every node and stays fixed while filters change:
+ * filtered-out nodes are hidden in place, and hidden neighbours of visible nodes are drawn as
+ * ghosts. Layout, drag positions and the focused node are kept in `session` (see DeboDataModel)
+ * so they survive remounts; the parent remounts this component only for a new model or a reset.
  */
 export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
   const markerId = `debo-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -202,28 +222,32 @@ export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
   const gesture = useRef(null);
   const suppressClick = useRef(false);
   const full = useMemo(() => buildDataModelGraph(data), [data]);
-  // Ghosts are not drawn yet (see the filter-bar task): keep only links between visible nodes.
-  const graph = useMemo(() => {
-    const { nodes, links } = filterDataModelGraph(full, filter);
-    const ids = new Set(nodes.map((n) => n.id));
-    return { nodes, links: links.filter((l) => ids.has(l.source) && ids.has(l.target)) };
-  }, [full, filter]);
+  const graph = useMemo(() => filterDataModelGraph(full, filter), [full, filter]);
   const [view] = useState(() => {
-    if (!graph.nodes.length) return null;
-    if (!session.layout) session.layout = layout(graph);
+    if (!full.nodes.length) return null;
+    if (!session.layout) session.layout = layout(full);
     return session.layout;
   });
   const [positions, setPositions] = useState(() => new Map(view?.nodes.map((n) => [n.id, { x: n.x, y: n.y }])));
   const [viewBox, setViewBox] = useState(() => view?.viewBox.slice() ?? null);
-  const [focusedId, setFocusedIdState] = useState(() =>
+  const [focusState, setFocusedIdState] = useState(() =>
     graph.nodes.some((n) => n.id === session.focusedId) ? session.focusedId : null,
   );
+  // A focused node that stops being visible loses its focus for good.
+  const focusedId = graph.nodes.some((n) => n.id === focusState) ? focusState : null;
   const setFocusedId = (id) => {
     session.focusedId = id;
     setFocusedIdState(id);
   };
+  useEffect(() => {
+    if (focusState !== focusedId) setFocusedId(focusedId);
+  });
   const edges = useMemo(() => edgeGeometry(graph.links, positions), [graph, positions]);
   const neighbors = useMemo(() => directNeighborIds(graph, focusedId), [graph, focusedId]);
+  const fit = () => {
+    const ids = [...graph.nodes, ...graph.ghosts].map((n) => n.id);
+    return fitBox(ids.map((id) => positions.get(id)), graph.links, positions);
+  };
   const viewBoxRef = useRef(viewBox);
   viewBoxRef.current = viewBox;
 
@@ -347,7 +371,7 @@ export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
           <ZoomButton type="button" aria-label="Zoom out" onClick={() => setViewBox((box) => zoomBox(box, box[0] + box[2] / 2, box[1] + box[3] / 2, ZOOM_STEP, fitViewBox))}>
             −
           </ZoomButton>
-          <ZoomButton type="button" aria-label="Fit" onClick={() => setViewBox(fitViewBox.slice())}>
+          <ZoomButton type="button" aria-label="Fit" onClick={() => setViewBox(fit())}>
             Fit
           </ZoomButton>
         </ZoomBar>
@@ -395,6 +419,16 @@ export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
               );
             })}
           </g>
+          {graph.ghosts.map((n) => {
+            const { x, y } = positions.get(n.id);
+            return (
+              <foreignObject key={n.id} x={x - HW} y={y - HH} width={NODE_W} height={NODE_H} opacity={dim(n.id)}>
+                <Ghost data-ghost-id={n.id} title={`${n.id} (hidden by filter)`}>
+                  <NodeTitle>{n.title}</NodeTitle>
+                </Ghost>
+              </foreignObject>
+            );
+          })}
           {graph.nodes.map((n) => {
             const { x, y } = positions.get(n.id);
             return (
