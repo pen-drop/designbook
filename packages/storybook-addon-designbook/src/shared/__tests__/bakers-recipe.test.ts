@@ -174,3 +174,25 @@ describe('bakers recipe for Designbook', () => {
     },
   );
 });
+
+describe('bakers integration docs', () => {
+  const docs = read('docs/integrations/bakers.md');
+
+  it('declares three gates, with designbook:structure in plan', () => {
+    expect(docs).toContain('The recipe declares three gates.');
+    expect(docs).not.toMatch(/two (gates|confirmations)/);
+    expect(docs).toMatch(/^\| `designbook:structure` \| plan \| /m);
+  });
+
+  it('lists the build overview in the plan handoff', () => {
+    expect(docs).toMatch(/digest, the build overview and the unmodified \[`plan tree`\]/);
+  });
+
+  it('reports the structure instead of asking on a ticket labelled auto', () => {
+    expect(docs).toMatch(/labelled `auto`[^\n]*reported in the overview, not asked/);
+  });
+
+  it('skips structure and overview on a direct edit', () => {
+    expect(docs).toMatch(/skips reference, structure, overview and sealed plan/);
+  });
+});
