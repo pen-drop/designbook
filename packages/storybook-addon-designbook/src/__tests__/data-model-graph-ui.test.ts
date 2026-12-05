@@ -83,6 +83,18 @@ const typeToggle = (type: string) =>
   [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Entity types"] button')].find(
     (b) => b.textContent === type,
   )!;
+const search = () => container.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search entities"]')!;
+function type(value: string) {
+  act(() => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(search(), value);
+    search().dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+const bundleChip = (name: string) =>
+  [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Bundles"] button')].find(
+    (b) => b.textContent === name,
+  )!;
 const box = (id: string) => {
   const fo = node(id).parentElement!;
   return { x: Number(fo.getAttribute('x')), y: Number(fo.getAttribute('y')), opacity: fo.getAttribute('opacity') };
@@ -249,7 +261,6 @@ describe('DeboDataModel entity-type filter', () => {
 
     act(() => typeToggle('media').click());
     expect(typeToggle('media').getAttribute('aria-pressed')).toBe('false');
-    expect(container.textContent).not.toContain('Media');
     expect(container.textContent).not.toContain('Config Entities');
 
     act(() => button('Graph').click());
@@ -265,6 +276,7 @@ describe('DeboDataModel entity-type filter', () => {
     expect(nodeIds()).toEqual(['user.user']);
     expect(edgePaths()).toHaveLength(0);
     expect(container.textContent).toContain('Unresolved references');
+    expect(container.textContent).toContain('media.video');
 
     act(() => button('Cards').click());
     act(() => typeToggle('user').click());
@@ -287,6 +299,75 @@ describe('DeboDataModel entity-type filter', () => {
     click(node('node.article'));
     act(() => typeToggle('user').click());
     expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('DeboDataModel filter bar', () => {
+  const data = () => {
+    const m = model();
+    (m.content.media as Record<string, unknown>)['video'] = { title: 'Video' };
+    return m;
+  };
+
+  it('narrows cards and graph by search, bundle chip and type, case-insensitively', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn() });
+    type('ARTIC');
+    expect(container.textContent).toContain('Article');
+    expect(container.textContent).not.toContain('media.image');
+    act(() => button('Graph').click());
+    expect(nodeIds()).toEqual(['node.article']);
+
+    type('');
+    act(() => bundleChip('video').click());
+    expect(bundleChip('video').getAttribute('aria-pressed')).toBe('false');
+    expect(nodeIds()).not.toContain('media.video');
+    act(() => button('Cards').click());
+    expect(container.textContent).not.toContain('media.video');
+    act(() => typeToggle('media').click());
+    expect(container.textContent).not.toContain('media.image');
+    expect(container.textContent).toContain('node.article');
+  });
+
+  it('Reset filters restores types, bundles and search in one click', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    type('art');
+    act(() => bundleChip('article').click());
+    act(() => typeToggle('user').click());
+    act(() => button('Reset filters').click());
+    expect(search().value).toBe('');
+    expect(nodeIds()).toEqual(['node.article', 'media.image', 'media.video', 'user.user']);
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('true');
+    expect(bundleChip('article').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps a hidden bundle hidden when its type is toggled off and on', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    act(() => bundleChip('video').click());
+    act(() => typeToggle('media').click());
+    expect(bundleChip('video')).toBeUndefined();
+    act(() => typeToggle('media').click());
+    expect(bundleChip('video').getAttribute('aria-pressed')).toBe('false');
+    expect(nodeIds()).not.toContain('media.video');
+  });
+
+  it('shows "No bundles match the filters" with Reset when nothing matches', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn() });
+    type('zzz');
+    expect(container.textContent).toContain('No bundles match the filters');
+    act(() => button('Graph').click());
+    expect(container.textContent).toContain('No bundles match the filters');
+    act(() => button('Reset').click());
+    expect(nodeIds()).toHaveLength(4);
+    expect(search().value).toBe('');
+  });
+
+  it('lists every unresolved reference in cards and graph view, also when its source is filtered out', async () => {
+    await render({ data: model(), selectedEntity: null, onSelectEntity: vi.fn() });
+    act(() => typeToggle('node').click());
+    const text = 'node.article · video → media.video — undeclared target bundle';
+    expect(container.textContent).toContain(text);
+    act(() => button('Graph').click());
+    expect(container.textContent).toContain(text);
   });
 });
 
@@ -373,6 +454,19 @@ describe('DeboDataModel graph interaction', () => {
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
+  it('keeps search, bundles and types across detail and back and across remounts with equal data', async () => {
+    const session: Session = { current: null };
+    const props = { selectedEntity: null, onSelectEntity: vi.fn(), view: 'cards', session };
+    await render({ ...props, data: model() });
+    type('art');
+    act(() => typeToggle('user').click());
+    await render({ ...props, data: model(), selectedEntity: 'node.article' });
+    await render({ ...props, data: model() });
+    await remount({ ...props, data: structuredClone(model()) });
+    expect(search().value).toBe('art');
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('keeps filter, positions and focus across remounts of equal data, resets them on a model change', async () => {
     const session: Session = { current: null };
     const props = { selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph', session };
@@ -394,6 +488,16 @@ describe('DeboDataModel graph interaction', () => {
     act(() => typeToggle('media').click());
     expect(nodeIds()).not.toContain('media.image');
     expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
+    type('art');
+    act(() => bundleChip('article').click());
+    await remount({ ...props, data: structuredClone(model()) });
+    expect(search().value).toBe('art');
+    expect(bundleChip('article').getAttribute('aria-pressed')).toBe('false');
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
+    act(() => button('Reset filters').click());
+    act(() => typeToggle('user').click());
+    act(() => typeToggle('media').click());
+    act(() => typeToggle('media').click());
 
     const changed = model();
     changed.content.node.article.title = 'Story';

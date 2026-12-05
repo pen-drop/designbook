@@ -105,20 +105,6 @@ const DetailsButton = styled.button(({ theme }) => ({
 
 const Muted = styled.p(({ theme }) => ({ color: theme.textMutedColor, fontSize: 13 }));
 
-const UnresolvedHeading = styled.h4(({ theme }) => ({
-  fontSize: 13,
-  fontWeight: 600,
-  color: theme.textMutedColor,
-  margin: '16px 0 4px',
-}));
-
-const UnresolvedList = styled.ul(({ theme }) => ({
-  margin: 0,
-  paddingLeft: 20,
-  fontSize: 13,
-  color: theme.color.defaultText,
-}));
-
 /** Point where the segment from `from` towards the box centered at `to` crosses the box border. */
 function boxBorderPoint(to, from) {
   const dx = from.x - to.x;
@@ -210,7 +196,7 @@ function zoomBox(box, cx, cy, factor, fit) {
  * `session` (see DeboDataModel) so they survive remounts; the parent remounts this component
  * with a new key whenever the model or the type selection changes.
  */
-export function DeboDataModelGraph({ data, selectedTypes, session = {}, onSelect }) {
+export function DeboDataModelGraph({ data, filter, session = {}, onSelect }) {
   const markerId = `debo-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const svgRef = useRef(null);
   const gesture = useRef(null);
@@ -218,11 +204,10 @@ export function DeboDataModelGraph({ data, selectedTypes, session = {}, onSelect
   const full = useMemo(() => buildDataModelGraph(data), [data]);
   // Ghosts are not drawn yet (see the filter-bar task): keep only links between visible nodes.
   const graph = useMemo(() => {
-    if (!selectedTypes) return full;
-    const { nodes, links } = filterDataModelGraph(full, { types: selectedTypes, hiddenBundles: [], query: '' });
+    const { nodes, links } = filterDataModelGraph(full, filter);
     const ids = new Set(nodes.map((n) => n.id));
     return { nodes, links: links.filter((l) => ids.has(l.source) && ids.has(l.target)) };
-  }, [full, selectedTypes]);
+  }, [full, filter]);
   const [view] = useState(() => {
     if (!graph.nodes.length) return null;
     if (!session.layout) session.layout = layout(graph);
@@ -445,18 +430,6 @@ export function DeboDataModelGraph({ data, selectedTypes, session = {}, onSelect
           'Click a bundle to highlight its neighbors, double-click to open it.'
         )}
       </DetailsBar>
-      {full.unresolved.length > 0 && (
-        <>
-          <UnresolvedHeading>Unresolved references</UnresolvedHeading>
-          <UnresolvedList>
-            {full.unresolved.map((u) => (
-              <li key={`${u.source}:${u.field}:${u.target}`}>
-                {`${u.source} · ${u.field} → ${u.target || '(no target)'} — ${u.reason}`}
-              </li>
-            ))}
-          </UnresolvedList>
-        </>
-      )}
     </div>
   );
 }
