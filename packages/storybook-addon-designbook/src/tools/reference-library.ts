@@ -10,6 +10,7 @@ import { readPublishedCapture } from './reference-capture.js';
 import { toId, storyNameFromExport } from 'storybook/internal/csf';
 import { StoryMeta } from '../scene-model/story-entity.js';
 import { buildExportName } from '../scene-model/scene-metadata.js';
+import { groupByReference } from './reference-history.js';
 
 export type ReferenceEntryStatus = 'ok' | 'unpublished' | 'invalid';
 export type ReferenceApprovalState = 'approved' | 'pending' | 'rejected' | 'stale' | 'none';
@@ -48,6 +49,22 @@ export interface ReferenceLibraryEntry {
   captures: ReferenceCaptureEntry[];
   approval: ReferenceApprovalState;
   boundStories: string[];
+  /** Subjects with the locator that says which part of the screen they cover. */
+  subjects: Array<{ id: string; locator: { kind: string; value: string } }>;
+  /** Current (highest-numbered) revision of this id; set on every entry once any revision is published. */
+  latest?: ReferenceLatest;
+}
+
+export interface ReferenceLatest {
+  revision: string;
+  number: number;
+  /** First capture's story id, when the current revision is healthy. */
+  storyId?: string;
+}
+
+function latestOf(current: ReferenceLibraryEntry | null): ReferenceLatest | undefined {
+  if (current?.number === undefined) return undefined;
+  return { revision: current.revision, number: current.number, storyId: current.captures[0]?.storyId };
 }
 
 const EMPTY_SOURCE = { kind: 'unknown', identity: '', revision: null };
@@ -106,6 +123,7 @@ function entry(
     captures: [],
     approval: 'none' as const,
     boundStories,
+    subjects: [],
   };
   if (!existsSync(join(directory, 'publication.json'))) return { ...base, status: 'unpublished' };
   const publishedAt = statSync(join(directory, 'publication.json')).mtime.toISOString();
@@ -144,6 +162,7 @@ function entry(
       source: json.source,
       views: [...views.values()],
       captures,
+      subjects: json.elements.map((el) => ({ id: el.id, locator: el.locator })),
       approval: approvalState(directory, published.files),
     };
   } catch (error) {
@@ -181,6 +200,10 @@ export function listReferences(data: string): ReferenceLibraryEntry[] {
       if (item) entries.push(item);
     }
   }
+  for (const group of groupByReference(entries)) {
+    const latest = latestOf(group.current);
+    if (latest) for (const e of [group.current, ...group.history]) e.latest = latest;
+  }
   return entries.sort((a, b) => a.id.localeCompare(b.id) || (a.number ?? Infinity) - (b.number ?? Infinity));
 }
 
@@ -188,8 +211,18 @@ export function loadReferenceEntry(data: string, id: string, revision: string): 
   if (!isReferenceBinding(`${id}/${revision}`)) return null;
   const root = resolve(data, 'references');
   if (!existsSync(join(root, id, revision))) return null;
-  const number = revisionNumbers(root, id).get(revision);
-  return entry(data, id, revision, boundStoriesByBinding(data).get(`${id}/${revision}`) ?? [], number);
+  const numbers = revisionNumbers(root, id);
+  const found = entry(
+    data,
+    id,
+    revision,
+    boundStoriesByBinding(data).get(`${id}/${revision}`) ?? [],
+    numbers.get(revision),
+  );
+  if (!found) return null;
+  const [newest, count] = [...numbers].at(-1) ?? [];
+  if (newest !== undefined) found.latest = latestOf(newest === revision ? found : entry(data, id, newest, [], count));
+  return found;
 }
 
 /** A `publication.json` path → the healthy role-reference entry it publishes, or null. */

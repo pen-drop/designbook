@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capturesFor, menuModel, type VisualCompareStory } from '../addon/visual-compare-menu.js';
+import { capturesFor, menuModel, referenceLink, type VisualCompareStory } from '../addon/visual-compare-menu.js';
 
 const story: VisualCompareStory = {
   reference: 'aaaaaaaaaaaaaaaa/bbbbbbbbbbbbbbbb',
@@ -69,5 +69,51 @@ describe('capturesFor', () => {
   it('draws nothing without a state or for an uncaptured tuple', () => {
     expect(capturesFor(story, 'desktop', null)).toEqual([]);
     expect(capturesFor(story, 'mobile', 'rest')).toEqual([]);
+  });
+});
+
+describe('referenceLink', () => {
+  const capture = (view: string, state: string) => ({
+    subject: 'header',
+    view,
+    state,
+    storyId: `ref--header-${view}-${state}`,
+  });
+  const bound: VisualCompareStory = {
+    ...story,
+    referenceEntry: {
+      number: 3,
+      latest: { number: 3 },
+      captures: [capture('desktop', 'rest'), capture('desktop', 'open'), capture('mobile', 'open')],
+    },
+  };
+
+  it('opens the capture of the active selection', () => {
+    expect(referenceLink(bound, { view: 'desktop', state: 'open', region: 'header' })).toEqual({
+      storyId: 'ref--header-desktop-open',
+      label: 'Open reference — Revision 3',
+      outdated: false,
+    });
+  });
+
+  it('falls back to the view/state, then to the first capture', () => {
+    expect(referenceLink(bound, { view: 'desktop', state: 'open', region: 'footer' })!.storyId).toBe(
+      'ref--header-desktop-open',
+    );
+    expect(referenceLink(bound, {})!.storyId).toBe('ref--header-desktop-rest');
+  });
+
+  it('marks a binding to an older revision', () => {
+    const older = { ...bound, referenceEntry: { ...bound.referenceEntry!, number: 2 } };
+    expect(referenceLink(older, {})).toMatchObject({
+      label: 'Open reference — Revision 2 of 3 (newer revision exists)',
+      outdated: true,
+    });
+  });
+
+  it('shows no link without a binding or entry', () => {
+    expect(referenceLink({ reference: null }, {})).toBeNull();
+    expect(referenceLink({ ...bound, referenceEntry: null }, {})).toBeNull();
+    expect(referenceLink({ ...bound, reference: null }, {})).toBeNull();
   });
 });

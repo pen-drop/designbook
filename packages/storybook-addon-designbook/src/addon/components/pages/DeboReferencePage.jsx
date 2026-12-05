@@ -77,23 +77,52 @@ export function DeboReferencePage({ id, revision, subject, view, state }) {
     }
   };
 
+  const locator = ref.subjects.find((s) => s.id === capture.subject)?.locator;
+  const latest = ref.latest;
+  const outdated = latest && latest.number > ref.number;
+
   const facts = [
-    ['Revision', `Revision ${ref.number} — published ${formatPublished(ref.publishedAt)}`],
-    ['Capture plan', ref.label],
-    ['Reference', `${ref.id}/${ref.revision}`],
-    ['Source', `${ref.source.kind}: ${ref.source.identity}${ref.source.revision ? ` @ ${ref.source.revision}` : ''}`],
     ['Subject', capture.subject],
+    ['Covers', locator ? `${locator.kind}: ${locator.value}` : '—'],
     ['View', viewInfo ? `${view} (${viewInfo.width}×${viewInfo.height})` : view],
     ['State', `${capture.state}${capture.session ? ` (session: ${capture.session})` : ''}`],
-    ['Capture', `${capture.path} — ${capture.width}×${capture.height}px`],
+    ['Source', `${ref.source.kind}: ${ref.source.identity}${ref.source.revision ? ` @ ${ref.source.revision}` : ''}`],
+    ['Published', formatPublished(ref.publishedAt)],
+    ['Approval', ref.approval],
   ];
+  const identifiers = [
+    ['Reference', `${ref.id}/${ref.revision}`],
+    ['Capture', `${capture.path} — ${capture.width}×${capture.height}px`],
+    ['Capture plan', ref.label],
+  ];
+  const factRow = ([label, value]) => (
+    <tr key={label}>
+      <DeboTable.Th scope="row">{label}</DeboTable.Th>
+      <DeboTable.Td>{value}</DeboTable.Td>
+    </tr>
+  );
 
   return (
     <DeboPageLayout gap="6">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <Heading>{capture.name}</Heading>
         <DeboBadge color={APPROVAL_COLORS[ref.approval]}>approval: {ref.approval}</DeboBadge>
+        <DeboBadge color={outdated ? 'yellow' : 'gray'}>
+          Revision {ref.number}
+          {latest ? ` of ${latest.number}` : ''}
+        </DeboBadge>
       </div>
+
+      {outdated && (
+        <DeboAlert type="warning">
+          A newer revision exists:{' '}
+          {latest.storyId ? (
+            <DeboLink storyId={latest.storyId}>Revision {latest.number}</DeboLink>
+          ) : (
+            `Revision ${latest.number}`
+          )}
+        </DeboAlert>
+      )}
 
       <Frame>
         {/* Native size: a frozen capture is never stretched to fit. */}
@@ -113,17 +142,7 @@ export function DeboReferencePage({ id, revision, subject, view, state }) {
         {copied}
       </span>
 
-      <DeboTable
-        rows={facts}
-        renderRow={([label, value]) => (
-          <tr key={label}>
-            <DeboTable.Th scope="row">{label}</DeboTable.Th>
-            <DeboTable.Td>
-              <DeboTable.Mono>{value}</DeboTable.Mono>
-            </DeboTable.Td>
-          </tr>
-        )}
-      />
+      <DeboTable rows={facts} renderRow={factRow} />
 
       <DeboTable
         columns={['Capture matrix', '']}
@@ -145,11 +164,24 @@ export function DeboReferencePage({ id, revision, subject, view, state }) {
       />
 
       <DeboTable
-        columns={['Bound stories']}
+        columns={['Used by']}
         rows={ref.boundStories.length ? ref.boundStories : ['—']}
         renderRow={(storyId) => (
           <tr key={storyId}>
             <DeboTable.Td>{storyId === '—' ? '—' : <DeboLink storyId={storyId}>{storyId}</DeboLink>}</DeboTable.Td>
+          </tr>
+        )}
+      />
+
+      <DeboTable
+        columns={['Identifiers', '']}
+        rows={identifiers}
+        renderRow={([label, value]) => (
+          <tr key={label}>
+            <DeboTable.Th scope="row">{label}</DeboTable.Th>
+            <DeboTable.Td>
+              <DeboTable.Mono>{value}</DeboTable.Mono>
+            </DeboTable.Td>
           </tr>
         )}
       />
