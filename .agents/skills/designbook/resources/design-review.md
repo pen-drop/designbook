@@ -2,6 +2,7 @@
 
 Inputs: the executed sealed plan path(s) — the design plan, the `sync-to` plan, or both — and
 optionally the confirmed structure as text. A direct edit has no plan: the input is the edited file.
+The files the run changed come from the caller, else from version control since the plan was sealed.
 
 Every finding has a source: a plan entry, a rule file or a sync result. The review reports; the
 result, the plan and the scenes stay as they are.

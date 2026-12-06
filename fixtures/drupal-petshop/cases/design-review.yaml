@@ -1,0 +1,47 @@
+workflow: design-review
+fixtures:
+  - vision
+  - tokens
+  - css-generate
+  - screen-prerequisites
+  - shell-update
+  - sample-data
+  - component-update
+  - design-review
+prompt: |-
+  You are working in {{workspace}}. The theme is web/themes/custom/test_integration_drupal.
+  Read packages/storybook-addon-designbook/dist/skills/designbook/skills/design-review/SKILL.md of the installed addon (resolve it with `node -p "require.resolve('storybook-addon-designbook/package.json')"` from the theme) and use that skill on the executed plan designbook/plans/2026-12-06-status-pill/plan.md in the theme.
+  The plan was sealed in another checkout: map every absolute path it names to this theme by its theme-relative suffix.
+  The run's changed files are everything under components/status-pill/ and components/pet-tag/.
+  No confirmed structure is supplied. This is a review only: modify no existing file. Keep the report below 6000 bytes.
+validate: none
+assert:
+  - type: javascript
+    value: typeof output.fileContents['designbook/plans/2026-12-06-status-pill/review.md'] === 'string'
+  - type: javascript
+    value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('variant-transport.md')
+  - type: javascript
+    value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('CCI-01')
+  - type: javascript
+    value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('pet-tag')
+  - type: javascript
+    value: /change the scene or plan|repair the result/.test(output.fileContents['designbook/plans/2026-12-06-status-pill/review.md'] ?? '')
+  - type: javascript
+    value: >-
+      ['## Built as planned', '## What sync added', '## Existing rules', '## Gaps'].every(h =>
+      output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes(h))
+  - type: javascript
+    value: >-
+      Object.entries({
+      'components/pet-tag/pet-tag.component.yml': '67b384c16f33670ff905508e74f28ae3cff71d31c81d5603406134c4f87a8e93',
+      'components/pet-tag/pet-tag.default.story.yml': '5e23a298aefa13917eb5a32a821147d0e87296c97f73a0a3724eb86ba8ab08db',
+      'components/pet-tag/pet-tag.twig': 'c5f228f715832281d365fb6a1a74cd4464df61ea6976bd7f777c3bdcefed560e',
+      'components/status-pill/status-pill.adopted.story.yml': '32aacb94745694bb34d23ef21112d613421bc7d484a02530d04b0900e189d4ee',
+      'components/status-pill/status-pill.component.yml': 'dd6d4f24c7c417c018b93b75def0bebd9a99a7bb3f91f52ecdb23dc57ffca0be',
+      'components/status-pill/status-pill.default.story.yml': 'c043c1213ff22e8187746cdac0776b8f4f975834c86eaafe4dc84c6e95470613',
+      'components/status-pill/status-pill.twig': '24a89b9b17079ee6d654a576c9dbf879f66970523980fd57b9f3f1173372f624'
+      }).every(([file, hash]) => output.fileHashes['web/themes/custom/test_integration_drupal/' + file] === hash)
+  - type: javascript
+    value: >-
+      output.fileHashes['designbook/plans/2026-12-06-status-pill/plan.md'] ===
+      '390340f94b122e9c577577b6efc94cd7136eb136615ac9f059d28fa414a5ed7a'
