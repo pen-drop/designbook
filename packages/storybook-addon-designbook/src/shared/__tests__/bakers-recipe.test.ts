@@ -48,13 +48,16 @@ describe('bakers recipe for Designbook', () => {
     expect(section('bb-state-review')).toContain(term);
   });
 
-  it.each(['feature', 'bug', 'chore'])('declares default plus both recipe gates for type %s', (type) => {
+  it.each(['feature', 'bug', 'chore'])('declares default plus the three recipe gates for type %s', (type) => {
     expect(section('bb-gates')).toMatch(
-      new RegExp(`^\\| ${type} \\| default, designbook:direction, designbook:reference \\|$`, 'm'),
+      new RegExp(
+        `^\\| ${type} \\| default, designbook:direction, designbook:reference, designbook:structure \\|$`,
+        'm',
+      ),
     );
   });
 
-  it.each(['direction', 'reference'])('states recipe gate designbook:%s in the gate form', (gate) => {
+  it.each(['direction', 'reference', 'structure'])('states recipe gate designbook:%s in the gate form', (gate) => {
     expect(section('bb-gates')).toMatch(
       new RegExp(`^\`designbook:${gate}\`: a person confirms .+ in \\w+/work\\.$`, 'm'),
     );
@@ -62,6 +65,51 @@ describe('bakers recipe for Designbook', () => {
 
   it.each(['**design**', '**sync**', '**design, then sync**'])('offers direction %s in qualification', (name) => {
     expect(section('bb-state-qualification')).toContain(name);
+  });
+
+  it.each(['scenes', 'entities and view modes', 'views/lists', 'components', 'shell', 'tokens'])(
+    'names structure part %s before the intake step',
+    (part) => {
+      const plan = section('bb-state-plan');
+      const at = plan.indexOf(part);
+      expect(at).toBeGreaterThan(-1);
+      expect(at).toBeLessThan(plan.indexOf('Run the matching intake'));
+    },
+  );
+
+  it('has a person confirm or correct the structure under designbook:structure before intake', () => {
+    const plan = section('bb-state-plan');
+    const ask = plan.search(/confirms or\s+corrects the overview \(`designbook:structure`\)/);
+    expect(ask).toBeGreaterThan(-1);
+    expect(ask).toBeLessThan(plan.indexOf('Run the matching intake'));
+  });
+
+  it('requires a build overview in counts and names, marked new, reused or changed', () => {
+    const plan = section('bb-state-plan');
+    expect(plan).toMatch(/per part count, names and new, reused or changed/);
+    expect(plan).toContain('"1 scene with 1 entity detail and 3 views"');
+  });
+
+  it('carries workflows, targets, reference source per part and what is not built', () => {
+    expect(section('bb-state-plan')).toMatch(
+      /plus workflows, targets, reference source per\s+part or none, and what is not built/,
+    );
+  });
+
+  it('starts the intake from the confirmed structure and names every difference to the plan tree', () => {
+    const plan = section('bb-state-plan');
+    expect(plan).toMatch(/intake, or `sync-to`, from the confirmed structure/);
+    expect(plan).toMatch(/Name every difference between confirmed structure\s+and tree; never drop one\./);
+  });
+
+  it('hands the build overview off beside path, revision, digest and plan tree', () => {
+    expect(section('bb-state-plan')).toMatch(
+      /path, git revision, digest, the build overview\s+and the unmodified `plan tree <plan>` output/,
+    );
+  });
+
+  it('skips structure and overview on a direct edit', () => {
+    expect(section('bb-state-plan')).toMatch(/skips reference, structure, overview and sealed plan/);
   });
 
   it('passes the plan without a question when the ticket has no reference source', () => {
@@ -125,4 +173,26 @@ describe('bakers recipe for Designbook', () => {
       expect(read(path)).not.toMatch(/gaia/i);
     },
   );
+});
+
+describe('bakers integration docs', () => {
+  const docs = read('docs/integrations/bakers.md');
+
+  it('declares three gates, with designbook:structure in plan', () => {
+    expect(docs).toContain('The recipe declares three gates.');
+    expect(docs).not.toMatch(/two (gates|confirmations)/);
+    expect(docs).toMatch(/^\| `designbook:structure` \| plan \| /m);
+  });
+
+  it('lists the build overview in the plan handoff', () => {
+    expect(docs).toMatch(/digest, the build overview and the unmodified \[`plan tree`\]/);
+  });
+
+  it('reports the structure instead of asking on a ticket labelled auto', () => {
+    expect(docs).toMatch(/labelled `auto`[^\n]*reported in the overview, not asked/);
+  });
+
+  it('skips structure and overview on a direct edit', () => {
+    expect(docs).toMatch(/skips reference, structure, overview and sealed plan/);
+  });
 });
