@@ -4,7 +4,7 @@ Inputs: the executed sealed plan path(s) — the design plan, the `sync-to` plan
 optionally the confirmed structure as text. A direct edit has no plan: the input is the edited file.
 The files the run changed come from the caller, else from version control since the plan was sealed.
 
-Every finding has a source: a plan entry, a rule file or a sync result. The review reports; the
+Every finding has a source: a plan entry, a rule file, a schema or a sync result. The review reports; the
 result, the plan and the scenes stay as they are.
 
 1. Run `plan tree <plan>` and `plan summary <plan>` for each plan. A digest mismatch ends the
@@ -23,20 +23,22 @@ result, the plan and the scenes stay as they are.
    source: the data-model entry or scene part it follows from. An item without a source is a
    finding; so is every `uncovered_units` entry. Read the plan's results only, never the backend
    configuration. Completion: every recorded unit has a state and a source or is a finding.
-4. **Existing rules.** Per executed step, `plan instructions <plan> --step <id>` returns the rule
-   bodies the plan embedded when it was sealed, each with its source file. Apply each rule to the
-   files that step's tasks wrote. A rule of a step whose tasks wrote no file is "not applicable",
-   never passed. A violation names the rule file and, where the rule defines one, its ID (`CCI-03`).
-   Blueprints are starting points and are left out. Completion: every embedded rule of every
-   executed step is passed, violated or not applicable.
-5. **Gaps.** A review wish that no embedded rule covers is listed with the wish and "no rule"; it is not checked.
-   Completion: every wish is either a rule result or a gap.
+4. **Existing rules.** Per file the run changed, planned or not, `instructions --file <path>`
+   returns the rules of its file type, each with its source file, and its output schema;
+   `validate file <path>` checks the schema. A schema error is a finding. Apply each rule to that
+   file: passed, violated, or "not applicable" when its text does not bear on the file. A
+   violation names the rule file and, where the rule defines one, its ID (`CCI-03`). Blueprints
+   are starting points and are left out. A file no task output declares has no rules: a gap.
+   Completion: every changed file has a schema result, and every returned rule is passed,
+   violated or not applicable.
+5. **Gaps.** A review wish that no returned rule covers is listed with the wish and "no rule"; it is not checked.
+   Each returned rule without `trigger.paths` is listed once with its rule file and "no file type".
+   Completion: every wish is a rule result or a gap, and every such rule is listed.
 6. Print the report and write it as `review.md` beside the plan; with two plans, beside the design
    plan. Write no existing file. Completion: the report holds the four headings below, and
    `review.md` is the only file the review changed.
 
-A direct edit skips steps 1 to 3 by name in the report, runs step 4 from
-`instructions --file <path>` on the edited file, and prints the report without writing it.
+A direct edit runs step 4 alone on the edited file and prints the report without writing it.
 
 ## Report
 
@@ -54,7 +56,8 @@ A direct edit skips steps 1 to 3 by name in the report, runs step 4 from
 
 ## Gaps
 - <wish> — no rule
+- <rule file> — no file type
 ```
 
-`ID` numbers the finding (`R-1`); `Source` is the plan entry, the rule file with its ID, or the
+`ID` numbers the finding (`R-1`); `Source` is the plan entry, the rule file with its ID, the schema, or the
 sync result. A check without findings says "no findings"; a skipped check says why.

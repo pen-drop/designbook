@@ -31,7 +31,7 @@ its CLI intake, planning and execution.
 | `design-shell` | [skills/design-shell/](skills/design-shell/SKILL.md) | Create or change the application shell |
 | `design-verify` | [skills/design-verify/](skills/design-verify/SKILL.md) | Visual testing against the design reference |
 | `sync-verify` | [skills/sync-verify/](skills/sync-verify/SKILL.md) | Reconcile a backend render (config or scene) against Storybook |
-| `design-review` | [skills/design-review/](skills/design-review/SKILL.md) | Review a finished result against its executed plan and the rules that plan loaded (procedure, no workflow) |
+| `design-review` | [skills/design-review/](skills/design-review/SKILL.md) | Review a finished result against its executed plan and the rules and schema of each changed file (procedure, no workflow) |
 | `import` | [skills/import/](skills/import/SKILL.md) | Import a full design system from a reference |
 | `sync-to` | [skills/sync-to/](skills/sync-to/SKILL.md) | Generate the backend files for the data model and apply them |
 | `seed-content` | [skills/seed-content/](skills/seed-content/SKILL.md) | Create the sample records as content in the live backend |

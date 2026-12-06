@@ -111,3 +111,15 @@ it is not checked.
 
 Exact wording within the skill-creator and `writing-for-agents` rules; the fixture's concrete
 component and violation; how the test harness selects a case whose skill has no workflow.
+
+## Revision 1 — rules per file type (2026-12-06)
+
+Requested in the working session by the ticket's developer; supersedes *Check 3* and the direct-edit
+sentence above.
+
+- **Check 3** runs per file the run changed, planned or not: `instructions --file <path>` returns
+  the rules of its file type and its output schema, `validate file <path>` checks the schema. A
+  schema error is a finding. `plan instructions --step` is no longer read.
+- **Gaps** also lists each returned rule without `trigger.paths` as "no file type".
+- **Direct edit** is this rule and schema check alone.
+- Cost: rules are read as they are now, not as the plan embedded them when it was sealed.

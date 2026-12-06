@@ -24,7 +24,8 @@ describe('design-review skill', () => {
   it.each([
     'plan tree',
     'plan summary',
-    'plan instructions',
+    'validate file',
+    'trigger.paths',
     'instructions --file',
     'ExportSummary',
     'uncovered_units',
@@ -34,6 +35,19 @@ describe('design-review skill', () => {
 
   it('names rule file and ID per violation', () => {
     expect(procedure).toMatch(/rule file[^\n]*ID/);
+  });
+
+  it('checks rules and schema per changed file, planned or not', () => {
+    expect(procedure).toMatch(/Per file the run changed, planned or not/);
+    expect(procedure).toMatch(/schema error is a finding/);
+  });
+
+  it('lists a rule without a file type', () => {
+    expect(procedure).toMatch(/without `trigger\.paths`[^\n]*no file type/);
+  });
+
+  it('checks a direct edit by rules and schema alone', () => {
+    expect(procedure).toMatch(/direct edit runs step 4 alone/);
   });
 
   it('proposes the wrong side and leaves the decision to a person', () => {
