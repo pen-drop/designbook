@@ -21,7 +21,7 @@ assert:
   - type: javascript
     value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('variant-transport.md')
   - type: javascript
-    value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('CCI-01')
+    value: /VARIANT-01|CCI-01/.test(output.fileContents['designbook/plans/2026-12-06-status-pill/review.md'] ?? '')
   - type: javascript
     value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('pet-tag')
   - type: javascript

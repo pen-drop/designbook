@@ -27,9 +27,9 @@ params:
 result:
   type: object
   required:
-    - screenshot
+    - screenshot_file
   properties:
-    screenshot:
+    screenshot_file:
       path: >-
         $DESIGNBOOK_DATA/stories/{{ story_id }}/screenshots/{{ screenshot.breakpoint }}--{{ screenshot.element
         }}--{{ screenshot.state }}.png

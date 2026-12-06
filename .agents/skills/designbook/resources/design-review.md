@@ -24,7 +24,8 @@ result, the plan and the scenes stay as they are.
    finding; so is every `uncovered_units` entry. Read the plan's results only, never the backend
    configuration. Completion: every recorded unit has a state and a source or is a finding.
 4. **Existing rules.** Per file the run changed, planned or not, `instructions --file <path>`
-   returns the rules of its file type, each with its source file, and its output schema;
+   returns the rules of its file type — the rules of the step that writes it, less those whose
+   `trigger.outputs` names only other outputs — each with its source file, and its output schema;
    `validate file <path>` checks the schema. A schema error is a finding. Apply each rule to that
    file: passed, violated, or "not applicable" when its text does not bear on the file. A
    violation names the rule file and, where the rule defines one, its ID (`CCI-03`). Blueprints

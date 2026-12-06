@@ -37,6 +37,15 @@ describe('resolveFileContext', { timeout: 30_000 }, () => {
     expect(ctx.definitions[ref]).toBeDefined();
   });
 
+  it('keeps template rules off a component.yml', async () => {
+    const names = async (file: string) =>
+      (await resolveFileContext(join(workspace, file), opts())).context.map((c) => c.source.split('/').pop());
+    expect(await names('components/card/card.twig')).toContain('component-styling.md');
+    const definition = await names('components/card/card.component.yml');
+    expect(definition).toContain('sdc-components.md');
+    expect(definition).not.toContain('component-styling.md');
+  });
+
   it('accepts a path relative to the working directory', async () => {
     const file = relative(process.cwd(), join(workspace, 'components/card/card.component.yml'));
     const ctx = await resolveFileContext(file, opts());
@@ -106,11 +115,56 @@ describe('matchFileContext', () => {
   });
 });
 
-describe('file lookup equals plan step context (AC-6)', () => {
+describe('file lookup keeps the rules of the file type', () => {
+  const home = '/work/theme';
+  let dir: string;
+  let ctx: IntakeContext;
+
+  beforeAll(async () => {
+    dir = realpathSync(mkdtempSync(join(tmpdir(), 'file-resolve-type-')));
+    const write = (rel: string, body: string) => {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), body);
+    };
+    const out = (name: string) =>
+      `    ${name}:\n      path: \${DESIGNBOOK_HOME}/${name}/{{ n }}.yml\n      type: object\n`;
+    write('skills/w/workflows/demo.md', '---\nstages:\n  s:\n    steps: [one]\n---\n');
+    write(
+      'skills/w/tasks/one.md',
+      `---\ntrigger:\n  steps: [one]\nresult:\n  type: object\n  properties:\n${out('definition')}${out('template')}---\n`,
+    );
+    write('skills/w/rules/definition.md', '---\ntrigger:\n  outputs: [definition]\n---\n# definition\n');
+    write('skills/w/rules/template.md', '---\ntrigger:\n  steps: [one]\n  outputs: [template]\n---\n# template\n');
+    write('skills/w/rules/untyped.md', '---\ntrigger:\n  steps: [one]\n---\n# untyped\n');
+    const config = { data: `${home}/designbook`, 'designbook.home': home, extensions: [] };
+    ctx = await resolveIntakeContext('demo', { agentsDir: dir, config: config as never, sources: [] });
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  const rules = (file: string) =>
+    matchFileContext(file, [ctx])
+      .context.map((c) => c.source.split('/').pop())
+      .sort();
+
+  it('omits a rule typed for another output of the same step', () => {
+    expect(rules(`${home}/definition/a.yml`)).toEqual(['definition.md', 'untyped.md']);
+    expect(rules(`${home}/template/a.yml`)).toEqual(['template.md', 'untyped.md']);
+  });
+
+  it('the plan step still carries every rule of the step', () => {
+    expect(stepContextSources(ctx, 'one').map((s) => s.split('/').pop())).toEqual([
+      'definition.md',
+      'template.md',
+      'untyped.md',
+    ]);
+  });
+});
+
+describe('file lookup stays within the plan step context (AC-6)', () => {
   /** A concrete path a glob matches: `**` → two segments, `*` → one. */
   const sample = (glob: string) => glob.replace(/\*\*/g, 'x/y').replace(/\*/g, 'x');
 
-  it('returns, for every task output, the context the plan resolves for its step', async () => {
+  it('returns, for every task output, context the plan resolves for its step', async () => {
     const config = loadConfig(workspace);
     let checked = 0;
     for (const workflow of listWorkflowDefinitions(agentsDir)) {
@@ -123,7 +177,9 @@ describe('file lookup equals plan step context (AC-6)', () => {
           const id = `${workflow}/${task.step}/${task.name}:${key}`;
           try {
             const found = matchFileContext(file, [intake]);
-            expect(found.context.map((c) => c.source).sort(), id).toEqual(stepContextSources(intake, task.step));
+            expect(stepContextSources(intake, task.step), id).toEqual(
+              expect.arrayContaining(found.context.map((c) => c.source)),
+            );
             expect(`${found.task}:${found.output}`, id).toBe(`${task.name}:${key}`);
           } catch (e) {
             if (!(e instanceof FileResolveError)) throw e;

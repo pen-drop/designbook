@@ -17,7 +17,8 @@ a duplicated component, a hard-coded colour or something built outside the plan.
 
 ## Non-goals
 
-Changes to `design-verify`, `sync-verify`, the plan CLI or any rule. Repair in review.
+Changes to `design-verify`, `sync-verify`, the plan CLI or any rule body. Repair in review.
+Revisions 2 and 3 change rule frontmatter (`trigger.outputs`) and the addon's rule matching.
 
 ## Anti-goals
 
@@ -120,7 +121,7 @@ sentence above.
 - **Check 3** runs per file the run changed, planned or not: `instructions --file <path>` returns
   the rules of its file type and its output schema, `validate file <path>` checks the schema. A
   schema error is a finding. `plan instructions --step` is no longer read.
-- **Gaps** also lists each returned rule without `trigger.paths` as "no file type".
+- **Gaps** also lists each returned rule that declares no file type as "no file type".
 - **Direct edit** is this rule and schema check alone.
 - Cost: rules are read as they are now, not as the plan embedded them when it was sealed.
 
@@ -133,8 +134,20 @@ Requested in the working session by the ticket's developer; supersedes `trigger.
 - File outputs are named for what they are, hyphenated: `component-template` (was
   `component-twig`, `component-vue`), `component-definition` (was `component-yml`,
   `component-schema`), `component-script` (was `component-js`), `design-tokens` (was
-  `design_tokens`), `screenshot` (was `screenshot_file`).
+  `design_tokens`).
 - 34 rules and 1 blueprint declare `outputs`. A test requires every declared name to be a task
   output.
 - Cost: a scene rule typed `scene-file` now also loads at `create-scene-file`, whose output path
   is a placeholder that no glob matched.
+
+## Revision 3 — the file lookup filters by output (2026-12-06)
+
+Decided by the run after the review found that `instructions --file` returned every rule of the
+step that writes the file, so a rule typed `component-template` came back for a `.component.yml`.
+
+- `instructions --file <path>` returns the step's rules and blueprints less those whose
+  `trigger.outputs` names only other outputs. A rule without `outputs` is returned for every file
+  its step writes and stays listed as "no file type".
+- The plan is unchanged: a step still embeds every rule its tasks' outputs trigger.
+- `screenshot_file` keeps its name: no rule is typed by it, and `screenshot` is already a param
+  of the same tasks.

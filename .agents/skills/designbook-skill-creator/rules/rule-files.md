@@ -224,8 +224,9 @@ filter:
 `trigger.outputs` lists the names tasks give their outputs (`component-template`, `data-model`,
 `scene-file`). The name is the file type: the path stays in the task, and every framework that
 writes that kind of file uses the same name. A matching rule loads for each step whose tasks write
-a named output, in the plan and on the direct-edit path (`instructions --file`). Add `outputs`
-beside `steps`/`domain`; it replaces neither.
+a named output. On the file path (`instructions --file`) a rule with `outputs` is returned only
+for a file of a named output; a rule without `outputs` is returned for every file its step writes.
+Add `outputs` beside `steps`/`domain`; it replaces neither.
 
 ```markdown
 ---
