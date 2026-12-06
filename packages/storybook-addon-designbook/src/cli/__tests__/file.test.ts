@@ -71,7 +71,7 @@ describe('instructions --file', () => {
     const { stdout, exitCode } = await runCli(['instructions', '--file', file, ...ws()]);
     expect(exitCode).toBe(0);
     const out = JSON.parse(stdout);
-    expect(out).toMatchObject({ file, task: 'write-component', output: 'component-yml' });
+    expect(out).toMatchObject({ file, task: 'write-component', output: 'component-definition' });
     expect(out.schema).toHaveProperty('$ref');
     expect(Object.keys(out.definitions).length).toBeGreaterThan(0);
     expect(out.context.some((c: { source: string }) => c.source.endsWith('sdc-components.md'))).toBe(true);
@@ -111,7 +111,7 @@ describe('validate file', () => {
     expect(exitCode).toBe(1);
     const out = JSON.parse(stdout);
     expect(out.valid).toBe(false);
-    expect(out.errors.join('\n')).toContain('output "component-yml"');
+    expect(out.errors.join('\n')).toContain('output "component-definition"');
   });
 
   it('reports unparseable YAML without a stack trace', async () => {

@@ -1,7 +1,7 @@
 ---
 trigger:
   domain: data-model
-  paths: ['$DESIGNBOOK_DATA/data-model.yml']
+  outputs: [data-model]
 filter:
   backend: drupal
 ---

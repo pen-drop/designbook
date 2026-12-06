@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { loadConfig } from '../../shared/config.js';
 import { listWorkflowDefinitions } from '../../cli/workflow-discovery.js';
 import { globSync } from 'glob';
-import { expandPathGlob, parseFrontmatter, resolveFiles } from '../../shared/planning-sources.js';
-import { resolveIntakeContext, templateGlob, type IntakeContext } from '../intake-resolve.js';
+import { parseFrontmatter } from '../../shared/planning-sources.js';
+import { resolveIntakeContext, type IntakeContext } from '../intake-resolve.js';
 import { FileResolveError, matchFileContext, resolveFileContext, stepContextSources } from '../file-resolve.js';
 
 const agentsDir = resolve(process.cwd(), '../../.agents');
@@ -31,7 +31,7 @@ describe('resolveFileContext', { timeout: 30_000 }, () => {
     const file = join(workspace, 'components/card/card.component.yml');
     const ctx = await resolveFileContext(file, opts());
     expect(ctx.task).toBe('write-component');
-    expect(ctx.output).toBe('component-yml');
+    expect(ctx.output).toBe('component-definition');
     expect(ctx.contract.schema).toHaveProperty('$ref');
     const ref = String((ctx.contract.schema as { $ref: string }).$ref).replace('#/definitions/', '');
     expect(ctx.definitions[ref]).toBeDefined();
@@ -140,31 +140,19 @@ describe('file lookup equals plan step context (AC-6)', () => {
   }, 120_000);
 });
 
-describe('declared trigger.paths cover a task output', () => {
-  it('every paths glob in the skills tree matches some task output glob', async () => {
-    const home = '/work/theme';
-    const env = { DESIGNBOOK_HOME: home, DESIGNBOOK_DATA: `${home}/designbook` };
-    const outputGlobs: string[] = [];
-    for (const task of globSync('skills/**/tasks/*.md', { cwd: agentsDir, absolute: true })) {
-      const props = (parseFrontmatter(task)?.result as { properties?: Record<string, Record<string, unknown>> })
-        ?.properties;
-      for (const out of Object.values(props ?? {})) {
-        const raw = (out.glob ?? out.path) as string | undefined;
-        const glob = raw && templateGlob(expandPathGlob(raw, env));
-        if (glob) outputGlobs.push(glob);
-      }
-    }
-    // Only `paths` decides here: steps/domain defer without context, filters defer without config.
-    const config = { ...env, 'designbook.home': home };
-    const found = ['rules', 'blueprints'].flatMap((kind) =>
-      resolveFiles(`skills/**/${kind}/*.md`, { paths: outputGlobs }, config, agentsDir)
-        .filter((f) => (f.frontmatter?.trigger as Record<string, unknown> | undefined)?.paths)
-        .map((f) => relative(agentsDir, f.path)),
+describe('declared trigger.outputs name a task output', () => {
+  it('every outputs name in the skills tree is the name of some task output', () => {
+    const fm = (f: string) => parseFrontmatter(join(agentsDir, f)) as Record<string, Record<string, unknown>> | null;
+    const files = globSync('skills/**/{rules,blueprints}/*.md', { cwd: agentsDir });
+    const outputNames = new Set(
+      globSync('skills/**/tasks/*.md', { cwd: agentsDir }).flatMap((f) =>
+        Object.keys((fm(f)?.result?.properties as object | undefined) ?? {}),
+      ),
     );
-    const declared = globSync('skills/**/{rules,blueprints}/*.md', { cwd: agentsDir }).filter(
-      (f) => (parseFrontmatter(join(agentsDir, f))?.trigger as Record<string, unknown> | undefined)?.paths,
+    const declared = files.flatMap((f) =>
+      ((fm(f)?.trigger?.outputs as string[] | undefined) ?? []).map((name) => [f, name] as const),
     );
     expect(declared.length).toBeGreaterThanOrEqual(9);
-    expect(found.sort()).toEqual(declared.map((f) => relative(agentsDir, realpathSync(join(agentsDir, f)))).sort());
+    expect(declared.filter(([, name]) => !outputNames.has(name))).toEqual([]);
   });
 });

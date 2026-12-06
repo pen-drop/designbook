@@ -23,9 +23,9 @@ params:
       type: object
 result:
   type: object
-  required: [design_tokens]
+  required: [design-tokens]
   properties:
-    design_tokens:
+    design-tokens:
       path: $DESIGNBOOK_DATA/design-system/design-tokens.yml
       $ref: ../schemas.yml#/DesignTokens
 ---

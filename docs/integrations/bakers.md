@@ -43,7 +43,7 @@ Then `design-review` reads the executed plan and reports three checks:
 | What sync added | Each unit `sync-to` recorded, with its source in the design or data model; a unit without a source |
 | Existing rules | Per changed file, planned or not: each schema error and each violation of a rule of its file type, with the rule file and its ID, such as `CCI-03` |
 
-The skill adds no criterion of its own: a wish no rule covers is listed as a gap, and so is every rule that declares no file type (`trigger.paths`). A direct edit gets the rule and schema check alone. It writes `review.md` beside the plan and repairs nothing. Each deviation is a proposal, *repair the result* or *change the scene or plan*, that a person confirms.
+The skill adds no criterion of its own: a wish no rule covers is listed as a gap, and so is every rule that declares no file type (`trigger.outputs`). A direct edit gets the rule and schema check alone. It writes `review.md` beside the plan and repairs nothing. Each deviation is a proposal, *repair the result* or *change the scene or plan*, that a person confirms.
 
 ## Direct edit
 

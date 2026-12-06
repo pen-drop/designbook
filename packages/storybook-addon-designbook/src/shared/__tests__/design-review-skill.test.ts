@@ -25,7 +25,7 @@ describe('design-review skill', () => {
     'plan tree',
     'plan summary',
     'validate file',
-    'trigger.paths',
+    'trigger.outputs',
     'instructions --file',
     'ExportSummary',
     'uncovered_units',
@@ -43,7 +43,7 @@ describe('design-review skill', () => {
   });
 
   it('lists a rule without a file type', () => {
-    expect(procedure).toMatch(/without `trigger\.paths`[^\n]*no file type/);
+    expect(procedure).toMatch(/without `trigger\.outputs`[^\n]*no file type/);
   });
 
   it('checks a direct edit by rules and schema alone', () => {

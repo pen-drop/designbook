@@ -22,10 +22,10 @@ params:
 result:
   type: object
   required:
-    - component-vue
+    - component-template
     - component-story
   properties:
-    component-vue:
+    component-template:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.vue
       $ref: designbook-vue/components/schemas.yml#/VueComponent
     component-story:
@@ -37,7 +37,7 @@ result:
 
 Produce the complete artifacts for the selected component and requested delta. `component.props` and `component.slots` are the typed interface written into those artifacts. Existing content is the baseline for a change; blueprint defaults apply to new structure only.
 
-## Result: component-vue
+## Result: component-template
 
 Retain the component identity, unrelated props, slots and behavior. A requested prop or slot rename is complete only when every affected consumer declared by intake uses the new contract.
 

@@ -32,7 +32,7 @@ result, the plan and the scenes stay as they are.
    Completion: every changed file has a schema result, and every returned rule is passed,
    violated or not applicable.
 5. **Gaps.** A review wish that no returned rule covers is listed with the wish and "no rule"; it is not checked.
-   Each returned rule without `trigger.paths` is listed once with its rule file and "no file type".
+   Each returned rule without `trigger.outputs` is listed once with its rule file and "no file type".
    Completion: every wish is a rule result or a gap, and every such rule is listed.
 6. Print the report and write it as `review.md` beside the plan; with two plans, beside the design
    plan. Write no existing file. Completion: the report holds the four headings below, and

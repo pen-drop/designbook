@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [write-scene]
-  paths: ['$DESIGNBOOK_DATA/**/*.scenes.yml']
+  outputs: [scene-file]
 ---
 
 # Shell Scene Constraints

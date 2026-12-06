@@ -123,3 +123,18 @@ sentence above.
 - **Gaps** also lists each returned rule without `trigger.paths` as "no file type".
 - **Direct edit** is this rule and schema check alone.
 - Cost: rules are read as they are now, not as the plan embedded them when it was sealed.
+
+## Revision 2 — file type by output name (2026-12-06)
+
+Requested in the working session by the ticket's developer; supersedes `trigger.paths` in Revision 1.
+
+- A rule or blueprint names its file type with `trigger.outputs`: the names tasks give their
+  outputs. `trigger.paths` no longer exists; the engine matches names, not path globs.
+- File outputs are named for what they are, hyphenated: `component-template` (was
+  `component-twig`, `component-vue`), `component-definition` (was `component-yml`,
+  `component-schema`), `component-script` (was `component-js`), `design-tokens` (was
+  `design_tokens`), `screenshot` (was `screenshot_file`).
+- 34 rules and 1 blueprint declare `outputs`. A test requires every declared name to be a task
+  output.
+- Cost: a scene rule typed `scene-file` now also loads at `create-scene-file`, whose output path
+  is a placeholder that no glob matched.

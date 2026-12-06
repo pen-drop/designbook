@@ -24,9 +24,9 @@ params:
     component: { type: string }
 result:
   type: object
-  required: [component-yml]
+  required: [component-definition]
   properties:
-    component-yml:
+    component-definition:
       path: $DESIGNBOOK_DIRS_COMPONENTS/{{ component }}/{{ component }}.component.yml
       validators: [data]
 ---
@@ -58,9 +58,9 @@ Both support `$ref` to `schemas.yml` definitions (see [`resources/schemas.md`](.
 ```yaml
 result:
   type: object
-  required: [component-yml]
+  required: [component-definition]
   properties:
-    component-yml:                              # file result
+    component-definition:                              # file result
       path: $DESIGNBOOK_DIRS_COMPONENTS/{{ component }}/{{ component }}.component.yml
       validators: [data]
       $ref: ../schemas.yml#/ComponentYml

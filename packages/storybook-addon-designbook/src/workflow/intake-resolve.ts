@@ -290,13 +290,13 @@ export async function resolveIntakeContext(
   const matchFiles = (
     step: string,
     effectiveDomains?: string[],
-    paths?: string[],
+    outputs?: string[],
   ): Array<{ source: string; kind: 'rule' | 'blueprint' }> => [
-    ...matchRuleFiles(step, config, agentsDir, undefined, effectiveDomains, sources, paths).map((source) => ({
+    ...matchRuleFiles(step, config, agentsDir, undefined, effectiveDomains, sources, outputs).map((source) => ({
       source,
       kind: 'rule' as const,
     })),
-    ...matchBlueprintFiles(step, config, agentsDir, undefined, effectiveDomains, sources, paths).map((source) => ({
+    ...matchBlueprintFiles(step, config, agentsDir, undefined, effectiveDomains, sources, outputs).map((source) => ({
       source,
       kind: 'blueprint' as const,
     })),
@@ -319,8 +319,8 @@ export async function resolveIntakeContext(
       stages,
       step,
     );
-    const outputGlobs = tasks.flatMap((t) => Object.values(t.outputs).flatMap((o) => (o.glob ? [o.glob] : [])));
-    const files = matchFiles(step, domains.length > 0 ? domains : undefined, outputGlobs);
+    const outputNames = tasks.flatMap((t) => Object.keys(t.outputs));
+    const files = matchFiles(step, domains.length > 0 ? domains : undefined, outputNames);
 
     const gate = gateOf.get(step);
     if (gate) {

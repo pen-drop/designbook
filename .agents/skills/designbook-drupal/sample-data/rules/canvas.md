@@ -1,7 +1,7 @@
 ---
 trigger:
   domain: sample-data
-  paths: ['$DESIGNBOOK_DATA/data/*.yml']
+  outputs: [sample-data]
 filter:
   extensions: canvas
   backend: drupal

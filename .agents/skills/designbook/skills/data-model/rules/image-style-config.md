@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [create-data-model]
-  paths: ['$DESIGNBOOK_DATA/data-model.yml']
+  outputs: [data-model]
 constrains:
   data-model:
     properties:

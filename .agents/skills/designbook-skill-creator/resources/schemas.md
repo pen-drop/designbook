@@ -196,9 +196,9 @@ Task frontmatter declares all outputs in the `result:` field as a JSON Schema ob
 ```yaml
 result:
   type: object
-  required: [component-yml]
+  required: [component-definition]
   properties:
-    component-yml:
+    component-definition:
       ...
     issues:
       ...
@@ -211,9 +211,9 @@ Files written to disk. The engine auto-collects them from declared paths on `wor
 ```yaml
 result:
   type: object
-  required: [component-yml]
+  required: [component-definition]
   properties:
-    component-yml:
+    component-definition:
       path: $DESIGNBOOK_DIRS_COMPONENTS/{{ component }}/{{ component }}.component.yml
       validators: [data]
       $ref: ../schemas.yml#/ComponentYml

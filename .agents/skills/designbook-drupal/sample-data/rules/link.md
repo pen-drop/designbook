@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [create-sample-data]
-  paths: ['$DESIGNBOOK_DATA/data/*.yml']
+  outputs: [sample-data]
 filter:
   backend: drupal
 ---

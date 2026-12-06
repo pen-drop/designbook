@@ -22,14 +22,14 @@ params:
 result:
   type: object
   required:
-    - component-twig
-    - component-schema
+    - component-template
+    - component-definition
     - component-story
   properties:
-    component-twig:
+    component-template:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.twig
       $ref: designbook-wordpress/components/schemas.yml#/TwigComponent
-    component-schema:
+    component-definition:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.schema.yml
       $ref: designbook-wordpress/components/schemas.yml#/TwigComponentSchema
     component-story:
@@ -41,7 +41,7 @@ result:
 
 Produce the complete artifacts for the selected component and requested delta. `component.props` and `component.slots` are the typed interface written into those artifacts. Existing content is the baseline for a change; blueprint defaults apply to new structure only.
 
-## Result: component-schema
+## Result: component-definition
 
 The interface every renderer and editor adapter reads: exactly the props and slots the template consumes.
 

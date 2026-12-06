@@ -1,7 +1,7 @@
 ---
 trigger:
   domain: components
-  paths: ['$DESIGNBOOK_HOME/components/**/*.twig', '$DESIGNBOOK_HOME/components/**/*.vue']
+  outputs: [component-template]
 filter:
   frameworks.css: tailwind
 ---

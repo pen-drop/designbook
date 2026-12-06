@@ -22,20 +22,20 @@ params:
 result:
   type: object
   required:
-    - component-yml
-    - component-twig
+    - component-definition
+    - component-template
     - component-story
   properties:
-    component-yml:
+    component-definition:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.component.yml
       $ref: designbook-drupal/components/schemas.yml#/SdcComponent
-    component-twig:
+    component-template:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.twig
       $ref: designbook-drupal/components/schemas.yml#/SdcTemplate
     component-story:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.default.story.yml
       $ref: designbook-drupal/components/schemas.yml#/SdcStory
-    component-js:
+    component-script:
       path: ${DESIGNBOOK_HOME}/components/{{ component.component }}/{{ component.component }}.js
 ---
 
@@ -43,11 +43,11 @@ result:
 
 Produce the complete artifacts for the selected component and requested delta. `component.props` and `component.slots` are the typed interface written into those artifacts. Existing content is the baseline for a change; blueprint defaults apply to new structure only.
 
-## Result: component-yml
+## Result: component-definition
 
 Retain the component identity, unrelated variants, props, slots, dependencies and library declarations. A requested prop or slot rename is complete only when every affected consumer declared by intake uses the new contract.
 
-## Result: component-twig
+## Result: component-template
 
 Preserve unrelated rendering and interaction behavior while implementing the selected delta.
 
@@ -55,7 +55,7 @@ Preserve unrelated rendering and interaction behavior while implementing the sel
 
 Preserve the default story identity and unrelated examples. Every affected non-default story has its exact path and the shared story schema declared as an output in the saved definition, using the variant-story building block where appropriate. Preserve unaffected story files.
 
-## Result: component-js
+## Result: component-script
 
 Include scripting when the selected outcome requires a change or new behavior. Retain existing unrelated handlers and library wiring. Existing scripts that need no edit remain preserved inputs.
 

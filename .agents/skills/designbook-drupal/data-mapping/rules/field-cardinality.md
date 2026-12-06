@@ -1,7 +1,7 @@
 ---
 trigger:
   domain: data-mapping
-  paths: ['$DESIGNBOOK_DATA/*/*.jsonata']
+  outputs: [entity-mapping]
 filter:
   backend: drupal
 ---
