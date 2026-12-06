@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [create-tokens]
+  paths: ['$DESIGNBOOK_DATA/design-system/design-tokens.yml']
 ---
 
 # Reference-derived tokens

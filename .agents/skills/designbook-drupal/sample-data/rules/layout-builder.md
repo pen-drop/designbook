@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: sample-data
+  paths: ['$DESIGNBOOK_DATA/data/*.yml']
 filter:
   backend: drupal
   extensions: layout_builder

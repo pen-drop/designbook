@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: sample-data
+  paths: ['$DESIGNBOOK_DATA/data/*.yml']
 ---
 
 # Generate Sample Data From the Published Reference Record

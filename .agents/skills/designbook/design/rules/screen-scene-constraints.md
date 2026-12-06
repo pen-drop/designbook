@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [write-scene]
+  paths: ['$DESIGNBOOK_DATA/**/*.scenes.yml']
 ---
 
 # Screen Scene Constraints

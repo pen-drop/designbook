@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: data-model
+  paths: ['$DESIGNBOOK_DATA/data-model.yml']
 filter:
   backend: wordpress
 ---
