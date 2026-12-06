@@ -2,7 +2,7 @@
 
 A **skill** is a loadable unit of work for the agent. A **workflow** is a named sequence the skill owns. You invoke the workflow; the agent loads the matching skill and starts with `intake <workflow>`.
 
-The core skill is `debo` (plugin `designbook`). Its index lists workflows such as `install`, `vision`, `tokens`, `data-model`, `sections`, `shape-section`, `sample-data`, `css-generate`, `extract-reference`, `design-component`, `design-screen`, `design-entity`, `design-shell`, `design-verify`, `sync-verify`, `import`, `sync-to`, and `sb`.
+The core skill is `debo` (plugin `designbook`). Its index lists workflows such as `install`, `vision`, `tokens`, `data-model`, `sections`, `shape-section`, `sample-data`, `css-generate`, `extract-reference`, `design-component`, `design-screen`, `design-entity`, `design-shell`, `design-verify`, `sync-verify`, `import`, `sync-to`, and `sb`. `design-review` is a procedure skill without a workflow: it reviews a finished result against its executed plan.
 
 ## Four-level vocabulary
 
