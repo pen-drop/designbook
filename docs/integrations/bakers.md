@@ -10,8 +10,8 @@ The recipe adds no workflow. It names the Designbook skills each state runs.
 |---|---|
 | qualification | A person confirms the direction; the run names the Designbook workflow, its targets and the reference source, or none |
 | plan | Captures the reference, proposes the structure with a short build overview, a person confirms screenshots and structure in one message, then the intake runs from the confirmed structure to a sealed durable plan |
-| working | Runs `execute-workflow` on that saved plan, then the direction's verify skill once, and records its evidence: path, score, commit and reference revision |
-| review | Checks that the recorded verify evidence belongs to the submitted commit, then runs `design-review` and stops at findings |
+| working | Runs `execute-workflow` on that plan, then the direction's verify skill once; records commit and reference revision |
+| review | Checks that evidence, runs [`design-review`](/get-started/skills-and-workflows#review-a-finished-result) and stops at findings |
 
 The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest, the build overview and the unmodified [`plan tree`](/advanced/cli/plan) output, and names every difference between the confirmed structure and that tree; working executes exactly that file and never re-runs the intake.
 
@@ -30,20 +30,6 @@ A ticket that names a reference source captures it with `extract-reference`; see
 *Design, then sync* keeps a fixed order: design intake, execution and `design-verify` first; only then `sync-to` is planned, executed and checked with `sync-verify`, because it exports what the design leg produced.
 
 A bug ticket first reproduces the failure with the direction's verify skill and stops at its findings.
-
-## Review
-
-Verify runs once, in working. Review confirms that the recorded evidence names the submitted commit and the approved reference revision; when it is missing or stale, the run says so and re-runs the direction's verify skill once.
-
-Then `design-review` reads the executed plan and reports three checks:
-
-| Check | Reports |
-|---|---|
-| Built as planned | Every planned part that is missing or pending, and every changed artifact no planned task declares |
-| What sync added | Each unit `sync-to` recorded, with its source in the design or data model; a unit without a source |
-| Existing rules | Per changed file, planned or not: each schema error and each violation of a rule of its file type, with the rule file and its ID, such as `CCI-03` |
-
-The skill adds no criterion of its own: a wish no rule covers is listed as a gap, and so is every rule that declares no file type (`trigger.outputs`). A direct edit gets the rule and schema check alone. It writes `review.md` beside the plan and repairs nothing. Each deviation is a proposal, *repair the result* or *change the scene or plan*, that a person confirms.
 
 ## Direct edit
 

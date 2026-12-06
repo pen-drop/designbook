@@ -24,3 +24,15 @@ Integrations add tasks, blueprints, and rules that match `trigger` and `filter` 
 `--optimize` on the core skill asks for optimization suggestions after completion. Apply those changes only when you separately request them.
 
 Authoring new files under `.agents/skills/designbook/` or `designbook-*` requires [designbook-skill-creator](/advanced/development/skill-creator) first.
+
+## Review a finished result
+
+`design-review` is a procedure, not a workflow. It reads an executed plan and reports three checks:
+
+| Check | Reports |
+|---|---|
+| Built as planned | Every planned part that is missing or pending, and every changed artifact no planned task declares |
+| What sync added | Each unit `sync-to` recorded, with its source in the design or data model; a unit without a source |
+| Existing rules | Per changed file, planned or not: each schema error and each violation of a rule of its file type, with the rule file and its ID, such as `CCI-03` |
+
+It adds no criterion of its own: a wish no rule covers is listed as a gap, and so is every rule that declares no file type (`trigger.outputs`). A direct edit gets the rule and schema check alone. The skill writes `review.md` beside the plan and repairs nothing. Each deviation is a proposal, *repair the result* or *change the scene or plan*, that a person confirms.
