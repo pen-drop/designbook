@@ -12,6 +12,8 @@ Main skill at `.agents/skills/designbook/` — a thin index (`SKILL.md`) over on
 **Sub-skills (one per workflow):**
 `design-component`, `design-screen`, `design-entity`, `design-shell`, `design-verify`, `sync-verify`, `vision`, `tokens`, `data-model`, `sections`, `shape-section`, `sample-data`, `css-generate`, `install`, `import`, `sync-to`, `sb` — each at `skills/<workflow>/` with its own `SKILL.md`, `workflows/<id>.md`, and `tasks/`/`rules/`/`blueprints/`/`schemas.yml`.
 
+**Procedure sub-skills (no workflow):** `repair`, `design-review` — a thin `SKILL.md` following one file in `resources/`.
+
 **Shared content roots (workflow-less):**
 
 | Root | Shared by | Contents |
