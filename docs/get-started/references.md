@@ -29,7 +29,7 @@ Each capture has its own page in the sidebar under `Designbook/References/<sourc
 Capturing the same source again publishes a new revision. Revisions are numbered by publication time. The highest number is the **current** revision.
 
 - The overview row shows the current revision. Older revisions are listed under it in a collapsed **History (n)** block, each with its number, date, approval and the stories still using it (`still used`).
-- The sidebar keeps every published revision, so a story bound to an older revision can always open it.
+- The sidebar keeps every valid published revision, so a story bound to an older revision can always open it. A revision whose capture is invalid is not listed.
 - The detail page of an older revision shows `Revision 2 of 3` and a notice that links to the current revision.
 
 ## From a story to its reference
