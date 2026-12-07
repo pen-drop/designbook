@@ -54,6 +54,7 @@ describe('listReferences', () => {
     expect(one.label).toBe(first.location.revision);
     expect(entries.find((e) => e.binding === second.binding)!.label).toBe(second.location.revision);
     expect(one.boundStories).toEqual(['designbook-header--default']);
+    expect(one.subjects).toEqual([{ id: 'header', locator: { kind: 'css', value: 'header' } }]);
     expect(one.source.identity).toBe('https://example.test/header');
     expect(one.captures.map((c) => `${c.view}/${c.state}`).sort()).toEqual(
       ['desktop/open', 'desktop/rest', 'mobile/open', 'mobile/rest'].sort(),
@@ -159,5 +160,25 @@ describe('revision numbering', () => {
     expect(byBinding.get(newer.binding)!.captures[0]!.storyId).toMatch(
       new RegExp(`^designbook-references-${newer.location.id}-${newer.location.revision}--`),
     );
+  });
+
+  it('points every revision at the current one', async () => {
+    const data = root();
+    const older = await published(data, 'capture-two');
+    const newer = await published(data, 'capture-one');
+    const at = (folder: string, iso: string) =>
+      utimesSync(join(folder, 'publication.json'), new Date(iso), new Date(iso));
+    at(older.folder, '2026-09-28T09:00:00Z');
+    at(newer.folder, '2026-09-28T15:30:00Z');
+    const byBinding = new Map(listReferences(data).map((e) => [e.binding, e]));
+    const latest = {
+      revision: newer.location.revision,
+      number: 2,
+      storyId: byBinding.get(newer.binding)!.captures[0]!.storyId,
+    };
+    expect(byBinding.get(older.binding)!.latest).toEqual(latest);
+    expect(byBinding.get(newer.binding)!.latest).toEqual(latest);
+    expect(loadReferenceEntry(data, older.location.id, older.location.revision)!.latest).toEqual(latest);
+    expect(loadReferenceEntry(data, newer.location.id, newer.location.revision)!.latest).toEqual(latest);
   });
 });
