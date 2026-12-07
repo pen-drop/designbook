@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: sample-data
+  outputs: [sample-data]
 ---
 
 # Generate Sample Data From the Published Reference Record

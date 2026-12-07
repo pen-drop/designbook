@@ -44,8 +44,17 @@ describe('bakers recipe for Designbook', () => {
     expect(body).toContain('sync-to');
   });
 
-  it.each(['design-verify', 'sync-verify'])('gathers %s evidence in the review slot', (term) => {
-    expect(section('bb-state-review')).toContain(term);
+  it('reviews with design-review after checking the recorded verify evidence', () => {
+    const review = section('bb-state-review');
+    expect(review).toContain('`design-review`');
+    expect(review).toMatch(/evidence[^.]*submitted commit/);
+    expect(review).toMatch(/missing or stale/);
+    expect(review).toMatch(/repair nothing/);
+    expect(review).not.toMatch(/design-verify|sync-verify/);
+  });
+
+  it('records verify evidence with commit and reference revision in working', () => {
+    expect(section('bb-state-working')).toMatch(/record[^.]*commit[^.]*reference revision/);
   });
 
   it.each(['feature', 'bug', 'chore'])('declares default plus the three recipe gates for type %s', (type) => {
@@ -125,7 +134,7 @@ describe('bakers recipe for Designbook', () => {
     expect(working.indexOf('sync-verify')).toBeGreaterThan(syncTo);
   });
 
-  it.each(['extract-reference', 'sync-to', 'execute-workflow', 'design-verify', 'sync-verify'])(
+  it.each(['extract-reference', 'sync-to', 'execute-workflow', 'design-verify', 'sync-verify', 'design-review'])(
     'requires the Designbook skill %s',
     (name) => {
       expect((frontmatter.metadata?.requires ?? '').split(/\s+/)).toContain(name);
@@ -190,6 +199,12 @@ describe('bakers integration docs', () => {
 
   it('reports the structure instead of asking on a ticket labelled auto', () => {
     expect(docs).toMatch(/labelled `auto`[^\n]*reported in the overview, not asked/);
+  });
+
+  it('describes verify once and the review skill', () => {
+    expect(docs).toMatch(/^\| working \|[^\n]*commit and reference revision/m);
+    expect(docs).toMatch(/^\| review \|[^\n]*`design-review`/m);
+    expect(docs).not.toMatch(/^\| review \|[^\n]*Gathers/m);
   });
 
   it('skips structure and overview on a direct edit', () => {

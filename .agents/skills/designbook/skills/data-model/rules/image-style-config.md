@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [create-data-model]
+  outputs: [data-model]
 constrains:
   data-model:
     properties:

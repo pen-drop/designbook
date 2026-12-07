@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [write-component]
+  outputs: [component-template]
 filter:
   frameworks.css: tailwind
 ---

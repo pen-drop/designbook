@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [write-component, refresh-components, validate]
-  paths: ['$DESIGNBOOK_HOME/components/**/*.vue']
+  outputs: [component-template]
 filter:
   frameworks.component: vue
 ---

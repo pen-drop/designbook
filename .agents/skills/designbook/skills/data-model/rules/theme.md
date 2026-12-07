@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: [data-model]
+  outputs: [data-model]
 ---
 
 # Rule: Theme Builder vs Declarative Builder

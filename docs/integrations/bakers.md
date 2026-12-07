@@ -10,8 +10,8 @@ The recipe adds no workflow. It names the Designbook skills each state runs.
 |---|---|
 | qualification | A person confirms the direction; the run names the Designbook workflow, its targets and the reference source, or none |
 | plan | Captures the reference, proposes the structure with a short build overview, a person confirms screenshots and structure in one message, then the intake runs from the confirmed structure to a sealed durable plan |
-| working | Runs `execute-workflow` on that saved plan, then the direction's verify skill |
-| review | Gathers `design-verify` or `sync-verify` evidence and stops at findings |
+| working | Runs `execute-workflow` on that plan, then the direction's verify skill once; records commit and reference revision |
+| review | Checks that evidence, runs [`design-review`](/get-started/skills-and-workflows#review-a-finished-result) and stops at findings |
 
 The sealed plan is the ticket's plan. The plan state hands off its path, git revision, digest, the build overview and the unmodified [`plan tree`](/advanced/cli/plan) output, and names every difference between the confirmed structure and that tree; working executes exactly that file and never re-runs the intake.
 

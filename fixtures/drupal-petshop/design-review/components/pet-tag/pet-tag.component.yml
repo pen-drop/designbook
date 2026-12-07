@@ -1,0 +1,16 @@
+name: Pet tag
+status: experimental
+group: Data Display
+description: Small tag that shows a pet trait.
+provider: test_integration_drupal
+props:
+  type: object
+  properties:
+    label:
+      type: string
+      title: Label
+  required:
+    - label
+thirdPartySettings:
+  sdcStorybook:
+    disableBasicStory: true

@@ -206,7 +206,7 @@ The `RULE-01` check below flags body prose that should live in frontmatter inste
 Rules declare activation via two separate frontmatter blocks:
 
 - **`trigger:`** — WHEN the rule becomes active (OR-connected, **strict**: at least one key must explicitly match).
-  Supported keys: `steps`, `domain`, `paths`.
+  Supported keys: `steps`, `domain`, `outputs`.
 - **`filter:`** — WHERE (project config) the rule is applicable (AND-connected, deferring: undefined keys pass).
   Supported keys: `backend`, `frameworks.*`, `extensions`, `type`.
 
@@ -219,20 +219,20 @@ filter:
 ---
 ```
 
-### `paths:` — bind a rule to a file type
+### `outputs:` — bind a rule to a file type
 
-`trigger.paths` lists path globs (`$DESIGNBOOK_*` expanded; relative globs resolve against
-`$DESIGNBOOK_HOME`). Match the file path, never a bare extension: `.yml` is a story, a scene, the
-data model and config at once. The engine matches the globs against the output paths of a step's
-tasks (each `{{ … }}` placeholder is one segment, or the output's `glob:`), so a glob must cover a
-task output to load. A matching rule then loads for that step in the plan and on the direct-edit
-path (`instructions --file`). Add `paths` beside `steps`/`domain`; it replaces neither.
+`trigger.outputs` lists the names tasks give their outputs (`component-template`, `data-model`,
+`scene-file`). The name is the file type: the path stays in the task, and every framework that
+writes that kind of file uses the same name. A matching rule loads for each step whose tasks write
+a named output. On the file path (`instructions --file`) a rule with `outputs` is returned only
+for a file of a named output; a rule without `outputs` is returned for every file its step writes.
+Add `outputs` beside `steps`/`domain`; it replaces neither.
 
 ```markdown
 ---
 trigger:
   steps: [write-component]
-  paths: ['$DESIGNBOOK_HOME/components/**/*.vue']
+  outputs: [component-template]
 filter:
   frameworks.component: vue
 ---

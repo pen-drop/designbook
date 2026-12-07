@@ -1,7 +1,7 @@
 ---
 trigger:
   domain: scenes
-  paths: ['$DESIGNBOOK_DATA/**/*.scenes.yml']
+  outputs: [scene-file]
 filter:
   backend: drupal
 ---

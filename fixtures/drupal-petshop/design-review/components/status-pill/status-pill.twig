@@ -1,0 +1,2 @@
+{% set tones = {available: 'bg-primary text-primary-content', adopted: 'bg-neutral text-neutral-content'} %}
+<span{{ attributes.addClass(['inline-flex', 'items-center', 'rounded-full', 'px-3', 'py-1', 'text-sm', 'font-medium', tones[variant|default('available')]]) }}>{{ label }}</span>

@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: data-mapping
+  outputs: [entity-mapping]
 filter:
   backend: drupal
 ---

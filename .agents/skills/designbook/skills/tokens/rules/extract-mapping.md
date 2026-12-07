@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [create-tokens]
+  outputs: [design-tokens]
 ---
 
 # Reference-derived tokens

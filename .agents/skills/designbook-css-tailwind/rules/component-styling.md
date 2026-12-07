@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: components
+  outputs: [component-template]
 filter:
   frameworks.css: tailwind
 ---

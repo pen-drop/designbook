@@ -116,7 +116,7 @@ describe('resolveIntakeContext', () => {
   });
 });
 
-describe('output path globs (trigger.paths in the plan)', () => {
+describe('task outputs (globs and trigger.outputs in the plan)', () => {
   const home = '/work/theme';
   const pathConfig = {
     data: `${home}/designbook`,
@@ -141,7 +141,7 @@ describe('output path globs (trigger.paths in the plan)', () => {
       'skills/w/tasks/write-b.md',
       '---\ntrigger:\n  steps: [write-b]\nresult:\n  type: object\n  properties:\n    b:\n      path: $DESIGNBOOK_DATA/{{ p }}\n      glob: $DESIGNBOOK_DATA/**/*.scenes.yml\n      type: string\n---\n',
     );
-    write('skills/w/rules/vue.md', "---\ntrigger:\n  paths: ['$DESIGNBOOK_HOME/components/**/*.vue']\n---\n# vue\n");
+    write('skills/w/rules/vue.md', '---\ntrigger:\n  outputs: [a]\n---\n# vue\n');
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -168,7 +168,7 @@ describe('output path globs (trigger.paths in the plan)', () => {
     expect(b.schema).not.toHaveProperty('glob');
   });
 
-  it('a paths rule joins the step whose output matches', async () => {
+  it('an outputs rule joins the step that writes the named output', async () => {
     const ctx = await resolveIntakeContext('demo', { agentsDir: dir, config: pathConfig, sources: [] });
     const sources = (step: string) =>
       ctx.steps.find((s) => s.name === step)!.context.map((k) => ctx.context[k]!.source.split('/').pop());
