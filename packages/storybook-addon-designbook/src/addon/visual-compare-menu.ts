@@ -9,6 +9,12 @@ export interface VisualCompareStory {
   elements?: Array<{ id: string; selector: string }>;
   referenceElements?: Array<{ id: string; views: Array<{ id: string; width: number; height: number }> }>;
   referenceCaptures?: Array<{ subject: string; view: string; state: string; path: string }>;
+  /** Library entry of the bound revision: its number, the current revision's number and capture story ids. */
+  referenceEntry?: {
+    number?: number;
+    latest?: { number: number };
+    captures: Array<{ subject: string; view: string; state: string; storyId: string }>;
+  } | null;
 }
 
 export interface MenuView {
@@ -65,4 +71,27 @@ export function capturesFor(story: VisualCompareStory, view: string, state: stri
   return (story.referenceCaptures ?? [])
     .filter((capture) => capture.view === view && capture.state === state)
     .map((capture) => ({ name: capture.subject, selector: selectors.get(capture.subject) ?? '', path: capture.path }));
+}
+
+export interface ReferenceLink {
+  storyId: string;
+  label: string;
+  outdated: boolean;
+}
+
+/** Link from a bound story to its reference capture: active selection, else its view/state, else the first capture. */
+export function referenceLink(
+  story: VisualCompareStory,
+  selection: { view?: string | null; state?: string | null; region?: string | null },
+): ReferenceLink | null {
+  const entry = story.referenceEntry;
+  if (!story.reference || !entry?.captures.length) return null;
+  const inView = entry.captures.filter((c) => c.view === selection.view && c.state === selection.state);
+  const capture = inView.find((c) => c.subject === selection.region) ?? inView[0] ?? entry.captures[0]!;
+  const latest = entry.latest?.number;
+  const outdated = latest !== undefined && entry.number !== undefined && latest > entry.number;
+  const label = outdated
+    ? `Open reference — Revision ${entry.number} of ${latest} (newer revision exists)`
+    : `Open reference — Revision ${entry.number}`;
+  return { storyId: capture.storyId, label, outdated };
 }
