@@ -83,6 +83,18 @@ const typeToggle = (type: string) =>
   [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Entity types"] button')].find(
     (b) => b.textContent === type,
   )!;
+const search = () => container.querySelector<HTMLInputElement>('input[type="search"][aria-label="Search entities"]')!;
+function type(value: string) {
+  act(() => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(search(), value);
+    search().dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+const bundleChip = (name: string) =>
+  [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Bundles"] button')].find(
+    (b) => b.textContent === name,
+  )!;
 const box = (id: string) => {
   const fo = node(id).parentElement!;
   return { x: Number(fo.getAttribute('x')), y: Number(fo.getAttribute('y')), opacity: fo.getAttribute('opacity') };
@@ -249,22 +261,28 @@ describe('DeboDataModel entity-type filter', () => {
 
     act(() => typeToggle('media').click());
     expect(typeToggle('media').getAttribute('aria-pressed')).toBe('false');
-    expect(container.textContent).not.toContain('Media');
     expect(container.textContent).not.toContain('Config Entities');
 
     act(() => button('Graph').click());
     expect(nodeIds()).toEqual(['node.article', 'user.user']);
-    expect(edgePaths().map((p) => p.dataset['edgeId'])).toEqual(['node.article:related']);
-    // Hidden resolved targets never become unresolved; the genuinely missing one stays.
+    // Links to the hidden media bundles stay, ending in ghosts.
+    expect(edgePaths().map((p) => p.dataset['edgeId'])).toEqual([
+      'node.article:hero',
+      'node.article:teaser',
+      'node.article:related',
+      'media.image:used_in',
+    ]);
+    // The unresolved list is not filtered by the type selection; resolved targets never appear in it.
     expect(container.textContent).toContain('media.video');
-    expect(container.textContent).not.toContain('undeclared target — media.image');
+    expect(container.textContent).not.toContain('media.image —');
     expect(nodeIds()).not.toContain('view.recent');
     expect(nodeIds()).not.toContain('node.page');
 
     act(() => typeToggle('node').click());
     expect(nodeIds()).toEqual(['user.user']);
     expect(edgePaths()).toHaveLength(0);
-    expect(container.textContent).not.toContain('Unresolved references');
+    expect(container.textContent).toContain('Unresolved references');
+    expect(container.textContent).toContain('media.video');
 
     act(() => button('Cards').click());
     act(() => typeToggle('user').click());
@@ -287,6 +305,121 @@ describe('DeboDataModel entity-type filter', () => {
     click(node('node.article'));
     act(() => typeToggle('user').click());
     expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('DeboDataModel filter bar', () => {
+  const data = () => {
+    const m = model();
+    (m.content.media as Record<string, unknown>)['video'] = { title: 'Video' };
+    return m;
+  };
+
+  it('narrows cards and graph by search, bundle chip and type, case-insensitively', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn() });
+    type('ARTIC');
+    expect(container.textContent).toContain('Article');
+    expect(container.textContent).not.toContain('media.image');
+    act(() => button('Graph').click());
+    expect(nodeIds()).toEqual(['node.article']);
+
+    type('');
+    act(() => bundleChip('video').click());
+    expect(bundleChip('video').getAttribute('aria-pressed')).toBe('false');
+    expect(bundleChip('video').title).toBe('media.video');
+    expect(nodeIds()).not.toContain('media.video');
+    act(() => button('Cards').click());
+    expect(container.textContent).not.toContain('media.video');
+    act(() => typeToggle('media').click());
+    expect(container.textContent).not.toContain('media.image');
+    expect(container.textContent).toContain('node.article');
+  });
+
+  it('Reset filters restores types, bundles and search in one click', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    type('art');
+    act(() => bundleChip('article').click());
+    act(() => typeToggle('user').click());
+    act(() => button('Reset filters').click());
+    expect(search().value).toBe('');
+    expect(nodeIds()).toEqual(['node.article', 'media.image', 'media.video', 'user.user']);
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('true');
+    expect(bundleChip('article').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps a hidden bundle hidden when its type is toggled off and on', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    act(() => bundleChip('video').click());
+    act(() => typeToggle('media').click());
+    expect(bundleChip('video')).toBeUndefined();
+    act(() => typeToggle('media').click());
+    expect(bundleChip('video').getAttribute('aria-pressed')).toBe('false');
+    expect(nodeIds()).not.toContain('media.video');
+  });
+
+  it('shows "No bundles match the filters" with Reset when nothing matches', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn() });
+    type('zzz');
+    expect(container.textContent).toContain('No bundles match the filters');
+    act(() => button('Graph').click());
+    expect(container.textContent).toContain('No bundles match the filters');
+    act(() => button('Reset').click());
+    expect(nodeIds()).toHaveLength(4);
+    expect(search().value).toBe('');
+  });
+
+  it('lists every unresolved reference in cards and graph view, also when its source is filtered out', async () => {
+    await render({ data: model(), selectedEntity: null, onSelectEntity: vi.fn() });
+    act(() => typeToggle('node').click());
+    const text = 'node.article · video → media.video — undeclared target bundle';
+    expect(container.textContent).toContain(text);
+    act(() => button('Graph').click());
+    expect(container.textContent).toContain(text);
+  });
+});
+
+describe('DeboDataModel graph ghosts and fixed layout', () => {
+  const data = () => {
+    const m = model();
+    (m.content.media as Record<string, unknown>)['video'] = { title: 'Video' };
+    return m;
+  };
+  const ghost = (id: string) => container.querySelector<HTMLElement>(`[data-ghost-id="${id}"]`);
+
+  it('keeps node positions while filtering and searching', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    const before = box('node.article');
+    type('art');
+    expect(box('node.article')).toEqual(before);
+    type('');
+    act(() => typeToggle('user').click());
+    expect(box('node.article')).toEqual(before);
+  });
+
+  it('draws a filtered-out neighbour as a ghost and keeps the link', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    act(() => typeToggle('media').click());
+    const g = ghost('media.video');
+    expect(g).not.toBeNull();
+    expect(g!.tagName).not.toBe('BUTTON');
+    expect(g!.textContent).toContain('media.video');
+    expect(g!.getAttribute('title')).toBe('media.video (hidden by filter)');
+    expect(container.querySelector('path[data-edge-id="node.article:video"]')).not.toBeNull();
+    expect(container.querySelector('button[data-node-id="media.video"]')).toBeNull();
+  });
+
+  it('drops a focus hidden by search or bundle filter', async () => {
+    await render({ data: data(), selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph' });
+    click(node('node.article'));
+    type('image');
+    expect(nodeIds()).not.toContain('node.article');
+    type('');
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
+
+    click(node('node.article'));
+    act(() => bundleChip('article').click());
+    act(() => bundleChip('article').click());
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
   });
 });
 
@@ -373,6 +506,19 @@ describe('DeboDataModel graph interaction', () => {
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
+  it('keeps search, bundles and types across detail and back and across remounts with equal data', async () => {
+    const session: Session = { current: null };
+    const props = { selectedEntity: null, onSelectEntity: vi.fn(), view: 'cards', session };
+    await render({ ...props, data: model() });
+    type('art');
+    act(() => typeToggle('user').click());
+    await render({ ...props, data: model(), selectedEntity: 'node.article' });
+    await render({ ...props, data: model() });
+    await remount({ ...props, data: structuredClone(model()) });
+    expect(search().value).toBe('art');
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('keeps filter, positions and focus across remounts of equal data, resets them on a model change', async () => {
     const session: Session = { current: null };
     const props = { selectedEntity: null, onSelectEntity: vi.fn(), view: 'graph', session };
@@ -380,11 +526,11 @@ describe('DeboDataModel graph interaction', () => {
     const computed = box('node.article');
     drag('node.article', 10, 0);
     click(node('node.article'));
-    act(() => typeToggle('user').click()); // a filter change drops the dragged layout
-    expect(box('node.article')).not.toMatchObject({ x: computed.x + 20 });
-    drag('node.article', 10, 0);
+    act(() => typeToggle('user').click()); // a filter change keeps the dragged layout
+    expect(box('node.article').x).toBeCloseTo(computed.x + 20);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     const dragged = box('node.article');
-    click(node('node.article'));
+    expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
 
     await remount({ ...props, data: structuredClone(model()) });
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
@@ -394,13 +540,25 @@ describe('DeboDataModel graph interaction', () => {
     act(() => typeToggle('media').click());
     expect(nodeIds()).not.toContain('media.image');
     expect(node('node.article').getAttribute('aria-pressed')).toBe('true');
+    type('art');
+    act(() => bundleChip('article').click());
+    await remount({ ...props, data: structuredClone(model()) });
+    expect(search().value).toBe('art');
+    expect(bundleChip('article').getAttribute('aria-pressed')).toBe('false');
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
+    act(() => button('Reset filters').click());
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
+    act(() => typeToggle('user').click());
+    expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
 
     const changed = model();
     changed.content.node.article.title = 'Story';
     await remount({ ...props, data: changed });
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('true');
     expect(typeToggle('media').getAttribute('aria-pressed')).toBe('true');
-    expect(box('node.article')).toMatchObject({ x: computed.x, y: computed.y });
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
 
@@ -431,7 +589,8 @@ describe('DeboDataModel graph interaction', () => {
     expect(box('node.article')).not.toEqual(computed);
 
     await act(async () => button('Refresh').click());
-    expect(box('node.article')).toMatchObject({ x: computed.x, y: computed.y });
+    expect(box('node.article').x).toBeCloseTo(computed.x);
+    expect(box('node.article').y).toBeCloseTo(computed.y);
     expect(typeToggle('user').getAttribute('aria-pressed')).toBe('false');
     expect(node('node.article').getAttribute('aria-pressed')).toBe('false');
   });
@@ -511,5 +670,121 @@ describe('DeboDataModel graph zoom', () => {
 
     click(svg);
     expect(nodeButtons().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
+  });
+});
+
+describe('DeboDataModel config scope', () => {
+  const configModel = () => ({
+    content: {
+      node: { article: { title: 'Article', fields: { stream: ref('view', 'landing_teasers') } } },
+    },
+    config: {
+      view: { recent: { label: 'Recent articles', purpose: 'Lists the newest articles', display: { rows: 5 } } },
+      'view.landing_teasers': { label: 'Landing teasers', purpose: 'Teasers on the landing page', base_table: 'node' },
+      block: { hero: { label: 'Hero block' } },
+    },
+  });
+  const scope = (label: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Data model scope"] button')].find(
+      (b) => b.textContent === label,
+    )!;
+
+  it('switches to Config and shows nested and flat dotted entries grouped by type, never in the content graph', async () => {
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
+    expect(container.textContent).not.toContain('Recent articles');
+    expect(scope('Content').getAttribute('aria-pressed')).toBe('true');
+    click(scope('Config'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain('Recent articles');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).toContain('Hero block');
+    expect(container.textContent).not.toContain('Article');
+    expect(button('Cards')).toBeUndefined();
+    expect(container.querySelector('[aria-label="Bundles"]')).toBeNull();
+    expect(
+      [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Entity types"] button')].map(
+        (b) => b.textContent,
+      ),
+    ).toEqual(['view', 'block']);
+    click(scope('Content'));
+    click(button('Graph'));
+    expect(nodeIds()).toEqual(['node.article']);
+  });
+
+  it('filters config cards by type chip and search over label', async () => {
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity: vi.fn() });
+    click(scope('Config'));
+    type('teasers');
+    expect(container.textContent).not.toContain('Block');
+    type('');
+    click(typeToggle('block'));
+    expect(container.textContent).not.toContain('Hero block');
+    expect(container.textContent).toContain('Recent articles');
+    type('teasers');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Recent articles');
+    click(button('Reset filters'));
+    expect(search().value).toBe('');
+    expect(container.textContent).toContain('Hero block');
+    expect(container.textContent).toContain('Recent articles');
+  });
+
+  it('opens a reduced config detail with label, purpose and other properties, and back', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: 'config:view:landing_teasers', onSelectEntity });
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).toContain('Teasers on the landing page');
+    expect(container.textContent).toContain('base_table');
+    expect(container.textContent).not.toContain('Fields');
+    act(() => button('← Back to Data Model').click());
+    expect(onSelectEntity).toHaveBeenCalledWith(null);
+    await render({ data: configModel(), selectedEntity: 'config:view:recent', onSelectEntity });
+    expect(container.querySelector('pre')!.textContent).toBe(JSON.stringify({ rows: 5 }, null, 2));
+    await render({ data: configModel(), selectedEntity: 'config:view:nope', onSelectEntity });
+    expect(onSelectEntity).toHaveBeenLastCalledWith(null);
+  });
+
+  it('returns to the Config scope after Back from a config detail on a fresh load', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: 'config:view:landing_teasers', onSelectEntity });
+    act(() => button('← Back to Data Model').click());
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity });
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('opens the config entry from a "config target" row', async () => {
+    const onSelectEntity = vi.fn();
+    await render({ data: configModel(), selectedEntity: null, onSelectEntity });
+    click(scope('Config'));
+    click(typeToggle('view'));
+    click(scope('Content'));
+    click(button('Open config entry'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(search().value).toBe('landing_teasers');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Hero block');
+  });
+
+  it('opens a bundle-less config target showing only that type with an empty search', async () => {
+    const data = configModel();
+    data.content.node.article.fields = { stream: ref('view') } as never;
+    await render({ data, selectedEntity: null, onSelectEntity: vi.fn() });
+    click(button('Open config entry'));
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(search().value).toBe('');
+    expect(container.textContent).toContain('Recent articles');
+    expect(container.textContent).toContain('Landing teasers');
+    expect(container.textContent).not.toContain('Hero block');
+    expect(typeToggle('block').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps the scope across detail and back', async () => {
+    const props = { data: configModel(), onSelectEntity: vi.fn() };
+    await render({ ...props, selectedEntity: null });
+    click(scope('Config'));
+    await render({ ...props, selectedEntity: 'config:block:hero' });
+    await render({ ...props, selectedEntity: null });
+    expect(scope('Config').getAttribute('aria-pressed')).toBe('true');
+    expect(container.textContent).toContain('Hero block');
   });
 });
