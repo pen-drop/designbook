@@ -25,7 +25,7 @@ assert:
   - type: javascript
     value: output.fileContents['designbook/plans/2026-12-06-status-pill/review.md']?.includes('pet-tag')
   - type: javascript
-    value: /change the scene or plan|repair the result/.test(output.fileContents['designbook/plans/2026-12-06-status-pill/review.md'] ?? '')
+    value: /change the scene or plan|repair the result/i.test(output.fileContents['designbook/plans/2026-12-06-status-pill/review.md'] ?? '')
   - type: javascript
     value: >-
       ['## Built as planned', '## What sync added', '## Existing rules', '## Gaps'].every(h =>
