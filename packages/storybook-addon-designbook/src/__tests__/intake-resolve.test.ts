@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolveIntakeContext, templateGlob } from '../workflow/intake-resolve.js';
+import { relPath } from '../shared/config.js';
 import type { DesignbookConfig } from '../shared/config.js';
 
 const agents = resolve(process.cwd(), '../../.agents');
@@ -46,7 +47,7 @@ describe('resolveIntakeContext', () => {
 
   it('emits the plans_dir under DESIGNBOOK_DATA/plans', async () => {
     const ctx = await resolveIntakeContext('design-shell', { agentsDir: agents, config });
-    expect(ctx.plans_dir).toBe(`${config.data}/plans`);
+    expect(ctx.plans_dir).toBe(`${relPath(config.data)}/plans`);
   });
 
   it('marks source open and gates source-specific rules for extract-reference', async () => {
@@ -164,7 +165,7 @@ describe('task outputs (globs and trigger.outputs in the plan)', () => {
   it('an output glob replaces the derived pattern and stays out of the schema', async () => {
     const ctx = await resolveIntakeContext('demo', { agentsDir: dir, config: pathConfig, sources: [] });
     const b = ctx.steps.find((s) => s.name === 'write-b')!.tasks[0]!.outputs['b']!;
-    expect(b.glob).toBe(`${home}/designbook/**/*.scenes.yml`);
+    expect(b.glob).toBe(relPath(`${home}/designbook/**/*.scenes.yml`));
     expect(b.schema).not.toHaveProperty('glob');
   });
 

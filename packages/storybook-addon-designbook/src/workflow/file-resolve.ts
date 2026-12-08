@@ -9,7 +9,7 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { minimatch } from 'minimatch';
-import { findConfig, loadConfig, resolveSkillsRoot } from '../shared/config.js';
+import { findConfig, loadConfig, relPath, resolveSkillsRoot } from '../shared/config.js';
 import { parseFrontmatter } from '../shared/planning-sources.js';
 import { listWorkflowDefinitions } from '../cli/workflow-discovery.js';
 import { resolveSkillSources } from './skill-resolver.js';
@@ -65,9 +65,9 @@ export function stepContextSources(intake: IntakeContext, step: string): string[
     .sort();
 }
 
-/** Match an absolute file against the task outputs of already-resolved intake contexts. */
+/** Match a file against the (config-relative) task output globs of already-resolved intake contexts. */
 export function matchFileContext(file: string, intakes: IntakeContext[]): FileContext {
-  const variants = existsSync(file) ? [file, realpathSync(file)] : [file];
+  const variants = (existsSync(file) ? [file, realpathSync(file)] : [file]).map(relPath);
   const groups = new Map<string, { found: FileContext; ids: string[] }>();
   for (const intake of intakes) {
     const tasks = [...intake.steps.flatMap((s) => s.tasks), ...intake.gated.flatMap((g) => g.tasks)];
@@ -85,7 +85,7 @@ export function matchFileContext(file: string, intakes: IntakeContext[]): FileCo
         groups.set(key, {
           ids: [id],
           found: {
-            file,
+            file: relPath(file),
             workflow: intake.workflow,
             step: task.step,
             task: task.name,

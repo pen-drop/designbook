@@ -10,7 +10,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { resolve, dirname, parse as parsePath } from 'node:path';
+import { resolve, dirname, isAbsolute, relative, parse as parsePath } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
 
 const CONFIG_FILENAMES = ['designbook.config.yml', 'designbook.config.yaml'];
@@ -44,8 +44,24 @@ export interface DesignbookConfig {
    * credentials. `anonymous` is reserved and needs no entry.
    */
   sessions?: Record<string, string>;
+  /** Command prefix that reaches the CLI's side (ddev, container, …); read by the `designbook` launcher. Flattened from `cli: { exec }`. */
+  'cli.exec'?: string;
   /** Any additional keys from the config file. */
   [key: string]: unknown;
+}
+
+/**
+ * A path as the CLI prints or writes it: relative to cwd, which the CLI sets to the
+ * config dir (see cli.ts). Non-absolute values pass through unchanged.
+ */
+export function relPath(p: string): string {
+  return isAbsolute(p) ? relative(process.cwd(), p) || '.' : p;
+}
+
+/** The config with every absolute path value (and path entry of a list) made relative via `relPath`. */
+export function relConfig(config: DesignbookConfig): DesignbookConfig {
+  const rel = (v: unknown): unknown => (typeof v === 'string' ? relPath(v) : Array.isArray(v) ? v.map(rel) : v);
+  return Object.fromEntries(Object.entries(config).map(([k, v]) => [k, rel(v)])) as DesignbookConfig;
 }
 
 /**
@@ -181,8 +197,8 @@ function assertNotRepoRoot(dataDir: string): void {
   const hasGit = existsSync(resolve(parent, '.git'));
   if (hasPnpmWorkspace && hasGit) {
     throw new Error(
-      `designbook CLI cannot write runtime data to the repo root (resolved DESIGNBOOK_DATA=${dataDir}). ` +
-        `Run from a workspace theme dir (cd workspaces/<suite>/web/themes/custom/<theme>) or set DESIGNBOOK_DATA explicitly.`,
+      `designbook CLI cannot write runtime data to the repo root (data dir ${dataDir}). ` +
+        `Run it via \`designbook …\` from the project, which finds its designbook.config.yml.`,
     );
   }
 }

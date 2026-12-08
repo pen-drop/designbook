@@ -1,7 +1,7 @@
 /** Bounded, read-only observations from one published capture revision. */
 import Ajv from 'ajv';
 import { createHash } from 'node:crypto';
-import { isAbsolute, resolve, relative } from 'node:path';
+import { resolve, relative } from 'node:path';
 import {
   readPublishedCapture,
   type CaptureBinding,
@@ -133,7 +133,6 @@ export function publishedReferenceContract(reference: string): ReferenceQueryCon
   };
 }
 function loadReference(reference: string, suppliedContract: ReferenceQueryContract) {
-  if (!isAbsolute(reference)) fail('reference: expected absolute revision directory');
   const binding = readPublishedCapture(reference);
   const contract = scopedContract(suppliedContract);
   const ajv = new Ajv({ allErrors: true, strict: false });

@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { resolve } from 'node:path';
 import { buildPlan } from '../workflow/plan-build.js';
 import { parsePlan, serializePlan, planDigest, validatePlanCompleteness } from '../workflow/plan-document.js';
-import type { DesignbookConfig } from '../shared/config.js';
+import { relPath, type DesignbookConfig } from '../shared/config.js';
 
 const agents = resolve(process.cwd(), '../../.agents');
 const config = {
@@ -36,7 +36,7 @@ describe('buildPlan', () => {
     // would report a digest mismatch (embedded bodies are trimmed on parse).
     expect(planDigest(parsePlan(serializePlan(plan!)))).toBe(plan!.digest);
     expect(validatePlanCompleteness(plan!).ok).toBe(true);
-    expect(plans_dir).toBe(`${config.data}/plans`);
+    expect(plans_dir).toBe(`${relPath(config.data)}/plans`);
   });
 
   it('rejects a truly unknown task but imposes no fixed-set completeness', async () => {

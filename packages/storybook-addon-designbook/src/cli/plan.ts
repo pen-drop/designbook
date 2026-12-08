@@ -16,7 +16,8 @@ import { buildPlan, type TaskList } from '../workflow/plan-build.js';
 import { deriveComposition, renderCompositionTree, type CompositionTree } from '../workflow/plan-composition.js';
 import { compilePlannedMapping, validateCompositionResult } from '../workflow/plan-composition-result.js';
 import { validateByKeys } from '../validation/validation-registry.js';
-import type { DesignbookConfig } from '../shared/config.js';
+import { loadConfig, relPath, type DesignbookConfig } from '../shared/config.js';
+import { buildEnvMap } from '../shared/planning-sources.js';
 
 function print(value: unknown): void {
   process.stdout.write(JSON.stringify(value, null, 2));
@@ -170,7 +171,7 @@ export function register(program: Command): void {
         }
         let target: string;
         try {
-          target = resolveTarget(plans_dir, opts);
+          target = relPath(resolveTarget(plans_dir, opts));
         } catch (err: unknown) {
           return fail(err instanceof Error ? err.message : String(err));
         }
@@ -315,12 +316,23 @@ export function register(program: Command): void {
       const parsed = parsePlan(readFileSync(path, 'utf8'));
       const step = parsed.steps.find((s) => s.name === opts.step);
       if (!step) return fail(`unknown step "${opts.step}"`);
+      // Bodies are stored raw; `$DESIGNBOOK_*` is expanded on delivery, unknown names stay as written.
+      const envMap = buildEnvMap(loadConfig());
+      const expand = (body: string) =>
+        body.replace(/\$\{(DESIGNBOOK_\w+)\}|\$(DESIGNBOOK_\w+)/g, (m, a?: string, b?: string) => {
+          const value = envMap[(a ?? b)!];
+          return value === undefined ? m : relPath(value);
+        });
       print({
         step: step.name,
-        context: step.context.map((key) => parsed.context[key]).filter(Boolean),
+        context: step.context
+          .map((key) => parsed.context[key])
+          .filter((e) => e !== undefined)
+          .map((e) => ({ ...e, content: expand(e.content) })),
         tasks: step.tasks.map((t) => ({
           ...t,
-          instruction_body: t.instruction ? (parsed.context[t.instruction]?.content ?? null) : null,
+          instruction_body:
+            t.instruction && parsed.context[t.instruction] ? expand(parsed.context[t.instruction]!.content) : null,
           ...(t.name.includes('map-entity') && (t.params.component || t.params.nodes)
             ? { expected_mapping: compilePlannedMapping(t, parsed) }
             : {}),

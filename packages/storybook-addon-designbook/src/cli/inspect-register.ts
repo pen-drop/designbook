@@ -7,7 +7,7 @@ import type { Command } from 'commander';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
-import { loadConfig } from '../shared/config.js';
+import { loadConfig, relPath } from '../shared/config.js';
 import {
   assertUnpublishedTarget,
   captureLocation,
@@ -87,10 +87,7 @@ export function register(program: Command): void {
   reference
     .command('validate')
     .description('Validate a published capture revision and its bounded observation queries.')
-    .requiredOption(
-      '--reference <folder>',
-      'Absolute published revision directory containing shared metadata and observations',
-    )
+    .requiredOption('--reference <folder>', 'Published revision directory containing shared metadata and observations')
     .option('--contract <json>', 'Optional effective schema contract; defaults to published capture workflow')
     .action(async (opts: { reference: string; contract?: string }) => {
       const { validateReferenceIntake, publishedReferenceContract, ReferenceQueryError } =
@@ -121,7 +118,8 @@ export function register(program: Command): void {
       const capture = JSON.parse(readFileSync(opts.capture, 'utf8')) as CaptureDefinition;
       if (!capture?.source?.kind || !capture.source.identity || !Array.isArray(capture.scope) || !capture.scope.length)
         throw new Error('--capture: expected a capture block with source.kind, source.identity and a non-empty scope');
-      console.log(JSON.stringify(captureLocation(loadConfig().data, capture, opts.workflowId)));
+      const location = captureLocation(loadConfig().data, capture, opts.workflowId);
+      console.log(JSON.stringify({ ...location, directory: relPath(location.directory) }));
     });
   reference
     .command('publish')
@@ -203,7 +201,7 @@ export function register(program: Command): void {
   reference
     .command('save')
     .description('Browser pass: write the source dump to the revision and print the catalogue JSON.')
-    .requiredOption('--reference <folder>', 'Absolute capture revision directory')
+    .requiredOption('--reference <folder>', 'Capture revision directory')
     .requiredOption('--url <url>', 'Source URL to observe')
     .requiredOption('--state <name>', 'Observed state this dump records; writes extract--<state>.json')
     .option('--session <name>', 'Named session to observe as (see config sessions:)', 'anonymous')
@@ -226,7 +224,6 @@ export function register(program: Command): void {
         const { runExtractPage, parseBreakpointNames } = await import('./extract-page.js');
         const { parseStepsArg } = await import('./capture-screenshot.js');
         try {
-          if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
           assertUnpublishedTarget(join(opts.reference, sourceDumpName(opts.state)));
           const result = await runExtractPage(
             opts.url,
@@ -253,7 +250,7 @@ export function register(program: Command): void {
     .description(
       'Store translated source observations (format designbook-observations) as extract--<state>.json and print a bounded native catalogue. The source integration acquires and translates; this command only validates and stores.',
     )
-    .requiredOption('--reference <folder>', 'Absolute capture revision directory')
+    .requiredOption('--reference <folder>', 'Capture revision directory')
     .requiredOption('--input <json>', 'Observation document: { format, capture, state, captured_at, extract }')
     .requiredOption('--contract <json>', 'Effective workflow contract { referenceSchema, definitions }')
     .action(async (opts: { reference: string; input: string; contract: string }) => {
@@ -273,7 +270,7 @@ export function register(program: Command): void {
   reference
     .command('capture-image')
     .description('Capture one PNG into the revision directory.')
-    .requiredOption('--reference <folder>', 'Absolute capture revision or screenshot directory')
+    .requiredOption('--reference <folder>', 'Capture revision or screenshot directory')
     .requiredOption('--path <rel>', 'PNG path relative to --reference')
     .option('--url <url>', 'Browser mode: URL (source page or story iframe)')
     .option('--width <px>', 'Browser mode: viewport width in pixels', (v) => Number.parseInt(v, 10))
@@ -326,7 +323,6 @@ export function register(program: Command): void {
             throw new Error('Browser mode requires --url and --width (or use --input)');
           const config = loadConfig();
           const { runCaptureScreenshot, parseStepsArg } = await import('./capture-screenshot.js');
-          if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute directory');
           if (isAbsolute(opts.path)) throw new Error('path: expected a path relative to --reference');
           const outPath = join(opts.reference, opts.path);
           assertUnpublishedTarget(outPath);
@@ -357,7 +353,7 @@ export function register(program: Command): void {
   reference
     .command('capture-file')
     .description('Download one source asset into the revision directory as served.')
-    .requiredOption('--reference <folder>', 'Absolute capture revision directory')
+    .requiredOption('--reference <folder>', 'Capture revision directory')
     .requiredOption('--path <rel>', 'Asset path relative to --reference')
     .option('--url <url>', 'Browser mode: absolute http(s) URL of the source asset')
     .option('--session <name>', 'Named session to observe as (see config sessions:)', 'anonymous')
@@ -382,7 +378,6 @@ export function register(program: Command): void {
           if (!opts.url) throw new Error('Browser mode requires --url (or use --input)');
           const config = loadConfig();
           const { runCaptureFile } = await import('./capture-file.js');
-          if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
           if (isAbsolute(opts.path)) throw new Error('path: expected a path relative to --reference');
           const outPath = join(opts.reference, opts.path);
           const rel = relative(resolve(opts.reference), resolve(outPath));
@@ -418,7 +413,7 @@ export function register(program: Command): void {
     .description(
       'Read an unpublished revision during intake: does a locator resolve, what hangs under it, which images and fonts its subtree carries.',
     )
-    .requiredOption('--reference <folder>', 'Absolute capture revision directory')
+    .requiredOption('--reference <folder>', 'Capture revision directory')
     .option('--state <name>', 'Which state dump to read', 'rest')
     .option('--locator <css>', 'Native locator to resolve; omit for dump totals only')
     .option('--depth <n>', 'Subtree depth to report', (v) => Number.parseInt(v, 10))
@@ -467,11 +462,10 @@ export function register(program: Command): void {
   reference
     .command('image')
     .description('Read PNG dimensions from a revision-relative path. No pixel payload.')
-    .requiredOption('--reference <folder>', 'Absolute capture revision or screenshot directory')
+    .requiredOption('--reference <folder>', 'Capture revision or screenshot directory')
     .requiredOption('--path <rel>', 'PNG path relative to --reference')
     .action((opts: { reference: string; path: string }) => {
       try {
-        if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute directory');
         if (isAbsolute(opts.path)) throw new Error('path: expected a path relative to --reference');
         const bytes = readFileSync(join(opts.reference, opts.path));
         const size = pngSize(bytes);
@@ -486,13 +480,12 @@ export function register(program: Command): void {
     .description(
       'Write or update approval.yml beside a published revision. Fingerprint is sealed from publication.json files.',
     )
-    .requiredOption('--reference <folder>', 'Absolute published revision directory')
+    .requiredOption('--reference <folder>', 'Published revision directory')
     .requiredOption('--status <status>', 'pending | approved | rejected')
     .requiredOption('--scope <json>', 'JSON { subjects, states, views? and/or breakpoints? }')
     .option('--note <text>', 'Optional decision note')
     .action((opts: { reference: string; status: string; scope: string; note?: string }) => {
       try {
-        if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
         const status = opts.status as 'pending' | 'approved' | 'rejected';
         if (status !== 'pending' && status !== 'approved' && status !== 'rejected')
           throw new Error('--status: expected pending|approved|rejected');
@@ -513,11 +506,10 @@ export function register(program: Command): void {
     .description(
       'Check approval.yml against the publication files seal and whether approval.scope covers the need scope.',
     )
-    .requiredOption('--reference <folder>', 'Absolute published revision directory')
+    .requiredOption('--reference <folder>', 'Published revision directory')
     .requiredOption('--need <json>', 'JSON need scope { subjects, states, views? and/or breakpoints? }')
     .action((opts: { reference: string; need: string }) => {
       try {
-        if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
         const result = checkApproval(
           opts.reference,
           readJsonArg(opts.need, '--need') as Parameters<typeof checkApproval>[1],
@@ -549,7 +541,7 @@ export function register(program: Command): void {
         const cells = matrixCellsFromMeta(meta);
         ensureCellsPlanned(cells, metaPath);
         const widths = resolveBreakpointWidths(config, [...new Set(cells.map((c) => c.breakpoint))]);
-        const jobs = planCaptureMatrix(cells, widths, opts.outDir);
+        const jobs = planCaptureMatrix(cells, widths, relPath(opts.outDir));
         const { jobs: done, warnings } = await runCaptureMatrix(
           jobs,
           { url: opts.url, ...(opts.prelude ? { prelude: opts.prelude } : {}) },

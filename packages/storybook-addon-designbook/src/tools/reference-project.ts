@@ -1,6 +1,6 @@
 /** Project a stored source dump plus meta.yml and PNGs into query observations. */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { load } from 'js-yaml';
 import { cssFontFamilies } from './css-font-families.js';
 import type { CapturedSource, CapturedSourceStyle, PropertyNode } from './inspect/element-walker.js';
@@ -335,7 +335,6 @@ export function projectPublishedObservations(
   meta: ObservationMeta;
   extract: ObservationExtract;
 } {
-  if (!isAbsolute(directory)) throw new Error('reference: expected absolute revision directory');
   const meta = load(readFileSync(join(directory, 'meta.yml'), 'utf8')) as ObservationMeta;
   const states = declaredStates(meta);
   const stored = states.map((state) => readStoredExtract(directory, state));

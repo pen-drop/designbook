@@ -38,7 +38,6 @@ export function importCaptureInput(opts: CaptureInputOptions): {
   width?: number;
   height?: number;
 } {
-  if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
   if (isAbsolute(opts.path) || !inside(resolve(opts.reference), resolve(opts.reference, opts.path)))
     throw new Error('path: expected a path inside --reference');
   if (!existsSync(join(opts.reference, sourceDumpName(opts.state))))

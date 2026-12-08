@@ -121,7 +121,6 @@ describe('reference inspect', () => {
     expect(() => inspectReference({ reference: revision(tree), state: 'menu-open' })).toThrow(
       /No dump for state "menu-open"/,
     );
-    expect(() => inspectReference({ reference: 'relative/path', state: 'rest' })).toThrow(/absolute/);
   });
 });
 
