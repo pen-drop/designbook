@@ -30,8 +30,8 @@ precisely.
 
 | Invocation | Plan location | Notes |
 |---|---|---|
-| `designbook plan build <wf> --tasks … --name <text>` | `$DESIGNBOOK_DATA/plans/<date>-<slug>/plan.md` | Default; use for **persist** (stop before execute). `--name` is required unless `--output`/`--ephemeral` is given; a same-day slug collision auto-suffixes (`-2`, `-3`, …), never overwrites |
-| `designbook plan build <wf> --tasks … --ephemeral` | `$DESIGNBOOK_DATA/plans/.ephemeral/<uuid>.md` | Same seal; `--format json` stdout includes `ephemeral: true` and `plan`; `--name` is ignored; does not write a durable folder |
+| `designbook plan build <wf> --tasks … --name <text>` | `<data dir>/plans/<date>-<slug>/plan.md` | Default; use for **persist** (stop before execute). `--name` is required unless `--output`/`--ephemeral` is given; a same-day slug collision auto-suffixes (`-2`, `-3`, …), never overwrites |
+| `designbook plan build <wf> --tasks … --ephemeral` | `<data dir>/plans/.ephemeral/<uuid>.md` | Same seal; `--format json` stdout includes `ephemeral: true` and `plan`; `--name` is ignored; does not write a durable folder |
 | `designbook plan build <wf> --tasks … --output <path>` | Caller path | Kept; `--output` wins over both `--name` and `--ephemeral` |
 
 `--format text|json` applies to `plan build` and `plan tree`. Text is the
@@ -63,7 +63,7 @@ abandon is the builder/executor's responsibility (see
 
 Execution (against the saved MD plan): `designbook plan steps <path>` for the routing
 overview, `designbook plan instructions <path> --step <id>` for a step's referenced context
-and task contracts (`map-entity` tasks include `expected_mapping`), `plan done
+and task contracts (`map-entity` tasks include `expected_mapping`), `designbook plan done
 <path> --task <name> --data-file <json>` to validate one task result against its
 frozen in-plan contract and record it, and `designbook plan validate <path>` to report
 obligations whose required task is absent.

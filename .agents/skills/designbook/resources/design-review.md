@@ -23,7 +23,7 @@ result, the plan and the scenes stay as they are.
    source: the data-model entry or scene part it follows from. An item without a source is a
    finding; so is every `uncovered_units` entry. Read the plan's results only, never the backend
    configuration. Completion: every recorded unit has a state and a source or is a finding.
-4. **Existing rules.** Per file the run changed, planned or not, `instructions --file <path>`
+4. **Existing rules.** Per file the run changed, planned or not, `designbook instructions --file <path>`
    returns the rules of its file type — the rules of the step that writes it, less those whose
    `trigger.outputs` names only other outputs — each with its source file, and its output schema;
    `designbook validate file <path>` checks the schema. A schema error is a finding. Apply each rule to that

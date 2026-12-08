@@ -109,7 +109,7 @@ Each `.jsonata` file is self-contained with an embedded config block:
 ( /* Your JSONata expression */ )
 ```
 
-Place `.jsonata` files under `$DESIGNBOOK_DATA/[skill-name]/` — not in the skill directory.
+Place `.jsonata` files under `<data dir>/[skill-name]/` (`designbook.data` from `designbook config`) — not in the skill directory.
 
 ## Referencing Skill Resources
 

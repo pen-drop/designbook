@@ -46,7 +46,7 @@ export const componentsIndexResolver: ParamResolver = {
         resolved: false,
         input: '',
         error:
-          'Storybook is not running — start it with "npx storybook-addon-designbook storybook start" before resolving components_index',
+          'Storybook is not running — start it with "designbook storybook start" before resolving components_index',
       };
     }
 

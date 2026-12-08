@@ -77,8 +77,9 @@ by sync and data-mapping tasks. Core runs the resulting command strings opaquely
 Drupal knowledge lives in core.
 
 Container variant: when Node runs in the ddev web container (`cli.exec: "ddev exec -d
-/var/www/html/<theme path>"`), the CLI already runs inside that container, so every
-`backend_cmd` value calls `drush` where the host variant above calls `ddev drush`.
+/var/www/html/<theme path>"`), values the CLI itself runs inside that container (`cmd:`
+validators and prepare commands, e.g. `schema_cmd`) call `drush`. Values the agent runs in its
+host shell (`import`, `exists_cmd`, `page_url_cmd`, `ui_pattern_cmd`) keep `ddev drush`.
 
 sync-to task params declare `resolve: backend_cmd` so intake freezes this block from
 config into the plan automatically — drivers do not re-pass `backend_cmd` in params unless overriding.

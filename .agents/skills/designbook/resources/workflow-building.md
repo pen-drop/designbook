@@ -9,7 +9,7 @@ sealing. Every mode uses the same sealed-plan assembly and the same
 `execute-workflow` / `plan done` validation.
 
 **Direct edit** — the one plan-free path. It applies when the request changes one existing
-file and leaves its component's props and slots unchanged. Run `instructions --file <path>`,
+file and leaves its component's props and slots unchanged. Run `designbook instructions --file <path>`,
 apply its rules, blueprints and output schema, edit the file, then run
 `designbook validate file <path>` until it exits 0. When several workflows declare the file (scene
 files do), pass the request's workflow with `--workflow <id>` to both commands. A lookup that

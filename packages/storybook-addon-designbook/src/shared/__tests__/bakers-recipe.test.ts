@@ -113,7 +113,7 @@ describe('bakers recipe for Designbook', () => {
 
   it('hands the build overview off beside path, revision, digest and plan tree', () => {
     expect(section('bb-state-plan')).toMatch(
-      /path, git revision, digest, the build overview\s+and the unmodified `plan tree <plan>` output/,
+      /path, git revision, digest, the build overview\s+and the unmodified `designbook plan tree <plan>` output/,
     );
   });
 

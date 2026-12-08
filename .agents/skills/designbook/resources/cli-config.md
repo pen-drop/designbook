@@ -27,4 +27,7 @@ bakers `provision_exec` key `designbook` routes `designbook <args>` to
 When the CLI cannot be reached, the launcher prints
 `designbook: cannot reach the Designbook CLI; expected …` and exits 127.
 
+`cmd:` validators (e.g. `backend_cmd.validate_cmd`) run inside the CLI's runtime, where no
+launcher is guaranteed, so they call `npx storybook-addon-designbook` directly.
+
 `designbook.cmd` starts the Storybook dev server; it is not the CLI.

@@ -217,7 +217,7 @@ class CliProvider {
             maxBuffer: 50 * 1024 * 1024,
             env: {
               ...process.env,
-              // setup-workspace.sh links the worktree launcher as <workspace>/.bin/designbook.
+              // The workspace is expected to provide the launcher as <workspace>/.bin/designbook.
               PATH: `${join(cwd, ".bin")}${delimiter}${process.env.PATH}`,
               DESIGNBOOK_HOME: cwd,
               DESIGNBOOK_PROMPTFOO_DRIVER: "1",

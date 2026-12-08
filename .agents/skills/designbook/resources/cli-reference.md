@@ -5,7 +5,8 @@ The global `designbook` launcher (`npm i -g designbook`) finds `designbook.confi
 and runs the project's CLI through the [`cli.exec` transport](cli-config.md).
 
 - **Paths** the CLI prints, writes into plans, or reads as input are relative to the
-  config dir. `designbook --where` prints that dir on the host.
+  config dir. `designbook --where` prints that dir on the host. `<data dir>` in these docs is
+  `designbook.data` from `designbook config`; `<home>` is `designbook.home`.
 - **`@<file>`** — `--steps`, `--scope`, `--need` and `--behavior` take inline JSON or
   `@<file>` (JSON read from that file).
 - **`--out <file>`** — global option: writes stdout to `<file>` and prints only its path.

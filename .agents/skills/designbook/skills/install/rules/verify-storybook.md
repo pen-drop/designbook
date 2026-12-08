@@ -8,7 +8,7 @@ trigger:
 The verify procedure has a fixed shape regardless of backend or CSS framework. Run it
 from the resolved `designbook.home` directory. When `cli.exec` is set in the written
 `designbook.config.yml`, Node runs behind that prefix: run the dependency install and
-the reachability check through it too.
+the `curl` check through it; `designbook` commands reach it on their own.
 
 ## Resolve the run directory
 

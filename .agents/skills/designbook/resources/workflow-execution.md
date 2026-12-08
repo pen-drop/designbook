@@ -79,7 +79,7 @@ task pending.
 ## Ephemeral plans
 
 An ephemeral plan path is a full sealed plan under
-`$DESIGNBOOK_DATA/plans/.ephemeral/` — a bare flat file, no per-initiative folder
+`<data dir>/plans/.ephemeral/` — a bare flat file, no per-initiative folder
 and no `problems.md` sidecar. Execute it with the same loop as a durable plan.
 After successful completion or explicit abandon, delete the ephemeral plan file
 after caller/tester inspection when scoring needs the sealed plan; result

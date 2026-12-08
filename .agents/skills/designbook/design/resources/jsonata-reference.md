@@ -11,19 +11,19 @@ Each `.jsonata` file is a pure JSONata expression. Input is a single entity reco
  */
 [
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:figure",
+    "component": "<namespace>:figure",
     "props": {
       "src": image.url,
       "alt": image.alt ? image.alt : title
     }
   },
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:heading",
+    "component": "<namespace>:heading",
     "props": { "level": "h3" },
     "slots": { "text": title }
   },
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:text-block",
+    "component": "<namespace>:text-block",
     "slots": {
       "content": teaser ? teaser : $substring(body, 0, 200) & "..."
     }
@@ -37,11 +37,11 @@ Each item in the output array:
 
 | Key | Required | Type | Description |
 |-----|----------|------|-------------|
-| `component` | ✅ | string | Component name with provider prefix (`$DESIGNBOOK_COMPONENT_NAMESPACE:name`) — resolved at generation time |
+| `component` | ✅ | string | Component name with provider prefix (`<namespace>:name`) — resolved at generation time |
 | `props` | ❌ | object | Data/configuration values passed to the component |
 | `slots` | ❌ | object | Rendered content slots (strings, arrays, or nested nodes) |
 
-> ⛔ **Provider prefix is required.** Always use `$DESIGNBOOK_COMPONENT_NAMESPACE:component-name` in JSONata output — never bare component names. The prefix is resolved at generation time, not at render time.
+> ⛔ **Provider prefix is required.** Always use `<namespace>:component-name` in JSONata output — never bare component names. `<namespace>` is `component.namespace` from `designbook config`, written literally at generation time, not at render time.
 
 ### Entity Reference Nodes
 
@@ -80,19 +80,19 @@ Use JSONata's ternary to conditionally include components. `null` values are aut
 ```jsonata
 [
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:heading",
+    "component": "<namespace>:heading",
     "props": { "level": "h1" },
     "slots": { "text": title }
   },
   image ? {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:figure",
+    "component": "<namespace>:figure",
     "props": {
       "src": image.url,
       "alt": image.alt
     }
   },
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:text-block",
+    "component": "<namespace>:text-block",
     "slots": { "content": body }
   }
 ]
@@ -105,7 +105,7 @@ Embedding a contact card from another entity type:
 ```jsonata
 [
   {
-    "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:heading",
+    "component": "<namespace>:heading",
     "props": { "level": "h1" },
     "slots": { "text": title }
   },
@@ -122,7 +122,7 @@ A landing page that delegates to child paragraph entities:
   $page := $;
   [
     $page.field_banner_enabled ? {
-      "component": "$DESIGNBOOK_COMPONENT_NAMESPACE:hero-banner",
+      "component": "<namespace>:hero-banner",
       "props": { "gradient": "green-to-yellow" }
     },
     { "entity": "paragraph.icon_link_boxes", "view_mode": "default", "record": 0 },
