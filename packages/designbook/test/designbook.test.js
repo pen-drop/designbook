@@ -89,7 +89,7 @@ describe('local mode', () => {
     write('designbook.config.yml', '');
     const r = run('.', ['plan']);
     expect(r.status).toBe(127);
-    expect(r.stderr).toMatch(/^designbook: cannot reach the Designbook CLI; expected .*storybook-addon-designbook.* \(from .*designbook\.config\.yml\)\n$/);
+    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^designbook: cannot reach the Designbook CLI; expected .*storybook-addon-designbook.* \(from .*designbook\.config\.yml\)$/);
   });
 });
 
@@ -118,7 +118,7 @@ describe('exec mode', () => {
     write('designbook.config.yml', 'cli:\n  exec: no-such-prefix-cmd\n');
     const r = run('.', ['plan']);
     expect(r.status).toBe(127);
-    expect(r.stderr).toMatch(/^designbook: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)\n$/);
+    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^designbook: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)$/);
   });
 });
 

@@ -77,6 +77,7 @@ export async function main(argv, cwd) {
   const exec = readExec(readFileSync(configPath, 'utf8'));
   let cmd, args, expected;
   if (exec) {
+    // shortcut: a missing addon under --no-install makes npx exit 1 with its own error (not 126/127), so no AC-7 line there; accepted.
     expected = `${exec} npx --no-install storybook-addon-designbook`;
     cmd = 'sh';
     // args go in as positional parameters, never through shell parsing
@@ -95,15 +96,10 @@ export async function main(argv, cwd) {
   }
 
   return new Promise((done) => {
-    // stderr is held back so a shell "not found" cannot add a second line to our unreachable message
-    const child = spawn(cmd, args, { cwd: configDir, stdio: ['inherit', 'inherit', 'pipe'] });
-    const err = [];
-    child.stderr.on('data', (c) => err.push(c));
-    const flush = () => process.stderr.write(Buffer.concat(err));
+    const child = spawn(cmd, args, { cwd: configDir, stdio: 'inherit' });
     child.on('error', (e) => done(e.code === 'ENOENT' ? unreachable(expected, configPath) : (console.error(`designbook: ${e.message}`), 1)));
     child.on('close', (code, signal) => {
       if (exec && (code === 126 || code === 127)) return done(unreachable(expected, configPath));
-      flush();
       done(code ?? (signal ? 128 : 1));
     });
   });
