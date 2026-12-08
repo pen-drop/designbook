@@ -58,5 +58,5 @@ backend's own target-finding rule must not assume its own default component fram
 | `node_runtime` | `cli.exec` |
 |---|---|
 | `host` | unset |
-| `ddev` | `ddev exec -d /var/www/html/<target_dir relative to project_root>` |
+| `ddev` | `ddev exec --raw -d /var/www/html/<target_dir relative to project_root>` |
 | `other` | `cli_exec` |

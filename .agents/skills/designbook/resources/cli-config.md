@@ -20,9 +20,13 @@ runs. The `designbook` launcher reads it:
 | `"<prefix>"` | `<prefix> npx --no-install storybook-addon-designbook <command> …`, cwd = config dir |
 
 A ddev project whose Node runs in the web container sets
-`cli.exec: "ddev exec -d /var/www/html/<theme path>"`. A project served through a
+`cli.exec: "ddev exec --raw -d /var/www/html/<theme path>"` (`--raw` keeps ddev from
+re-parsing arguments through bash). A project served through a
 bakers `provision_exec` key `designbook` routes `designbook <args>` to
 `provision_exec('designbook', [args])`.
+
+Install runs on the host from the project dir until `write-config` has written
+the config; `cli.exec` applies afterwards.
 
 When the CLI cannot be reached, the launcher prints
 `designbook: cannot reach the Designbook CLI; expected …` and exits 127.

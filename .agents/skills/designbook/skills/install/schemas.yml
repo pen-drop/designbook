@@ -110,7 +110,7 @@ DesignbookConfig:
         exec:
           type: string
           description: Command prefix that runs `npx --no-install storybook-addon-designbook …` where Node runs, landing in the config dir.
-          examples: ["ddev exec -d /var/www/html/web/themes/custom/acme"]
+          examples: ["ddev exec --raw -d /var/www/html/web/themes/custom/acme"]
     component:
       type: object
       description: Component source location and namespace.

@@ -12,7 +12,7 @@ The CLI walks up from the current directory looking for `designbook.config.yml` 
 
 ## `designbook: command not found` or `cannot reach the Designbook CLI`
 
-Install the launcher once: `npm i -g designbook`. If it prints `designbook: cannot reach the Designbook CLI; expected … (from …)` (exit 127), the addon is missing at that path or `cli.exec` points at the wrong side. Run `designbook --where` to see which config it found, install `storybook-addon-designbook` in that project, and check `cli.exec` in `designbook.config.yml`. Exit 2 means zero or several `designbook.config.yml` were found; the message lists them. Run from the intended project. See [CLI overview](/advanced/cli/).
+Install the launcher once: `npm i -g designbook`. If it prints `designbook: cannot reach the Designbook CLI; expected … (from …)` (exit 127), the addon is missing at that path or `cli.exec` points at the wrong side. Run `designbook --where` to see which config it found, install `storybook-addon-designbook` in that project, and check `cli.exec` in `designbook.config.yml`. Exit 2 means several `designbook.config.yml` were found (the message lists them), or none was found and `storybook-addon-designbook` is not installed in the current directory either. Run from the intended project. See [CLI overview](/advanced/cli/).
 
 ## CLI refuses to write data at the repo root
 

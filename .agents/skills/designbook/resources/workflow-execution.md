@@ -4,7 +4,9 @@ Input: a path to a complete MD plan (durable persisted-plan path — the exact
 `plan` field `designbook plan build --format json` returned — or an ephemeral path from
 `designbook plan build --ephemeral --format json`). This is the sole owner of the task loop. The executor
 reads only the plan — no discovery, no rule selection, no added tasks, no widened
-scope.
+scope. Paths from the CLI (plan instructions, outputs) are relative to the config
+dir that `designbook --where` prints; run file writes and shell commands from that
+directory.
 
 1. Run `designbook plan steps <path>`. It validates the
    plan's digest and returns the steps with each task's checkbox state. Choose a
