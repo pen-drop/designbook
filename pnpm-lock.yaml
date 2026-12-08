@@ -44,6 +44,12 @@ importers:
         specifier: 1.8.3
         version: 1.8.3
 
+  packages/designbook:
+    devDependencies:
+      vitest:
+        specifier: ^4.0.18
+        version: 4.0.18(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(@vitest/browser-playwright@4.0.18)(jiti@2.7.0)(jsdom@29.1.1)(lightningcss@1.32.0)(tsx@4.21.0)(yaml@2.8.2)
+
   packages/integrations/test-integration-drupal:
     dependencies:
       '@egjs/flicking':
