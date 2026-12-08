@@ -31,7 +31,7 @@ A string form is legal: `extensions: [website, storybook, stitch]`. `normalizeEx
 designbook config
 ```
 
-Expect `DESIGNBOOK_EXTENSIONS` to include `stitch`.
+Expect `extensions` to include `stitch`.
 
 3. Confirm the contribution:
 

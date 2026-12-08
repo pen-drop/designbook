@@ -12,7 +12,7 @@ Confirm the resolved backend before you start:
 designbook config
 ```
 
-`config` must print `DESIGNBOOK_BACKEND='drupal'` and `DESIGNBOOK_FRAMEWORK_COMPONENT='sdc'`.
+`config` must print `backend` as `drupal` and `frameworks.component` as `sdc`.
 
 1. Ask the agent to build a small article model and the SDC pieces that display it.
 
