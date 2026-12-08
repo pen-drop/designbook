@@ -9,7 +9,7 @@ Confirm the resolved backend before you start:
 **Shell**
 
 ```bash
-npx storybook-addon-designbook config
+designbook config
 ```
 
 `config` must print `DESIGNBOOK_BACKEND='drupal'` and `DESIGNBOOK_FRAMEWORK_COMPONENT='sdc'`.
@@ -25,22 +25,22 @@ and one image. Map a teaser view mode to SDC components. Generate sample data.
 Start every workflow with intake. Do not invent a sync-to CLI command.
 ```
 
-The agent runs `npx storybook-addon-designbook intake <workflow>` for `data-model`, `sample-data`, `design-entity`, and `design-component` as needed. Those are agent workflows.
+The agent runs `designbook intake <workflow>` for `data-model`, `sample-data`, `design-entity`, and `design-component` as needed. Those are agent workflows.
 
 2. Inspect the result in Storybook.
 
 **AI prompt**
 
 ```text
-Start Designbook Storybook with npx storybook-addon-designbook storybook start.
+Start Designbook Storybook with designbook storybook start.
 Then run storybook status and open the article teaser story.
 ```
 
 **Shell**
 
 ```bash
-npx storybook-addon-designbook storybook start
-npx storybook-addon-designbook storybook status
+designbook storybook start
+designbook storybook status
 ```
 
 3. Export the selected configuration and import it in Drupal.

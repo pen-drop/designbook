@@ -14,8 +14,8 @@ designbook config
 designbook config --out config.json
 ```
 
-Walk-up discovery and path resolution are implemented in `packages/storybook-addon-designbook/src/shared/config.ts`. Keys in the JSON include `DESIGNBOOK_BACKEND`, `DESIGNBOOK_EXTENSIONS`, `DESIGNBOOK_EXTENSION_SKILLS`, `DESIGNBOOK_FRAMEWORK_COMPONENT`, `DESIGNBOOK_FRAMEWORK_CSS`, `DESIGNBOOK_HOME`, `DESIGNBOOK_DATA`, `DESIGNBOOK_DIRS_*`, `DESIGNBOOK_CSS_APP`, `DESIGNBOOK_CSS_DIR`, `DESIGNBOOK_COMPONENT_NAMESPACE`, `DESIGNBOOK_COMPONENT_SRC`, `DESIGNBOOK_TECHNOLOGY` and `DESIGNBOOK_CMD`. `plan instructions` expands `$DESIGNBOOK_*` in task and rule bodies itself.
+Walk-up discovery and path resolution are implemented in `packages/storybook-addon-designbook/src/shared/config.ts`. The JSON is the loaded config object. Top-level keys include `data`, `technology`, `workspace`, `skills`, `features`, `sessions` and `cli.exec`, plus the flattened dotted keys from the file such as `designbook.home`, `designbook.data`, `dirs.*`, `frameworks.component`, `frameworks.css`, `backend` and `extensions`. The `DESIGNBOOK_*` names come from `buildEnvMap` and are expanded only inside task and rule bodies by `plan instructions`.
 
-There are no extra flags. Working directory selects the config file. `DESIGNBOOK_EXTENSION_SKILLS` is empty unless extension objects declare `skill`. `frameworks` becomes `DESIGNBOOK_FRAMEWORK_*` (singular FRAMEWORK) in `buildEnvMap`.
+There are no extra flags. Working directory selects the config file. `extensions` entries are strings or objects; only objects may declare `skill`.
 
 Use this command to confirm an extension or framework is selected before debugging intake. See [project configuration](/extend/configuration).

@@ -16,7 +16,7 @@ Install the launcher once: `npm i -g designbook`. If it prints `designbook: cann
 
 ## CLI refuses to write data at the repo root
 
-`loadConfig` rejects a `DESIGNBOOK_DATA` directory whose parent is both a git root and a pnpm workspace. That protects this Designbook repository. Run from a workspace theme directory (`workspaces/<name>/web/themes/custom/<theme>`) or set `designbook.data` explicitly in a project that is not this monorepo.
+`loadConfig` rejects a `designbook.data` directory whose parent is both a git root and a pnpm workspace. That protects this Designbook repository. Run from a workspace theme directory (`workspaces/<name>/web/themes/custom/<theme>`) or set `designbook.data` explicitly in a project that is not this monorepo.
 
 ## Storybook does not start
 
@@ -30,7 +30,7 @@ Confirm `designbook.cmd` in config (often `npx storybook dev`) and that you are 
 
 ## A contribution you expected is missing
 
-Installing a skill file is not enough. The project config must select it: `backend`, `frameworks.*`, and `extensions` IDs. `designbook config` prints `DESIGNBOOK_EXTENSIONS` and `DESIGNBOOK_FRAMEWORK_*`. Compare with [configuration](/extend/configuration).
+Installing a skill file is not enough. The project config must select it: `backend`, `frameworks.*`, and `extensions` IDs. `designbook config` prints `extensions` and `frameworks.*`. Compare with [configuration](/extend/configuration).
 
 ## The agent typed a `/debo-*` shell command
 

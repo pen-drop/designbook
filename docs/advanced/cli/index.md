@@ -8,7 +8,7 @@ The Designbook CLI is one notation: `designbook <command> …`. There are no `/d
 npm i -g designbook
 ```
 
-`designbook` is a zero-dependency launcher. It finds `designbook.config.yml` by walking up from the current directory, otherwise searching down (skips `node_modules`, `.git`, `vendor` and dot-directories, depth up to 6). With none or several candidates it exits 2 and lists them. It then runs `<configDir>/node_modules/storybook-addon-designbook/dist/cli.js` with the config directory as working directory. `designbook --where` prints that config directory.
+`designbook` is a zero-dependency launcher. It finds `designbook.config.yml` by walking up from the current directory, otherwise searching down (skips `node_modules`, `.git`, `vendor` and dot-directories, depth up to 6). With none or several candidates it exits 2 and lists them. It then resolves `storybook-addon-designbook` from the config directory with Node resolution and runs that package's `dist/cli.js` with the config directory as working directory. `designbook --where` prints that config directory.
 
 If the CLI cannot be reached it prints `designbook: cannot reach the Designbook CLI; expected … (from …)` and exits 127. See [troubleshooting](/get-started/troubleshooting).
 

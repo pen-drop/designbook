@@ -24,7 +24,7 @@ Nested YAML is flattened to dotted keys (`dirs: { css: { tokens } }` → `dirs.c
 | `sessions.*` | Playwright storage-state JSON, `~` expanded. Capture takes `--session <name>`, never a path. `anonymous` needs no entry |
 | `features.<name>: false` | Disables a feature; default is on |
 
-`extensions` entries are strings or `{id, url?, skill?}`. `config` / `buildEnvMap` emit `DESIGNBOOK_EXTENSIONS` (comma-separated ids) and `DESIGNBOOK_EXTENSION_SKILLS` (declared `skill` values). `frameworks.css` becomes `DESIGNBOOK_FRAMEWORK_CSS`.
+`extensions` entries are strings or `{id, url?, skill?}`. `config` prints `extensions` as written. `buildEnvMap` derives `DESIGNBOOK_EXTENSIONS` (comma-separated ids) and `DESIGNBOOK_EXTENSION_SKILLS` (declared `skill` values) for `plan instructions`; `frameworks.css` becomes `DESIGNBOOK_FRAMEWORK_CSS` there.
 
 Skills lookup (`resolveSkillsRoot`) walks up from the config directory trying `.claude`, `.agents`, then a `skills/` directory on the folder itself.
 
@@ -59,6 +59,6 @@ designbook config
 designbook intake extract-reference --palette
 ```
 
-From `fixtures/drupal-stitch`, `config` prints `DESIGNBOOK_EXTENSIONS='website,storybook,canvas,stitch,google-fonts'`. The extract-reference palette includes `ctx:stitch-import` and `ctx:provide-stitch-url` sourced from `designbook-stitch`. From `fixtures/drupal-petshop` (`extensions` is only `website` and `storybook`), the same intake has neither file. Disabling `stitch` removes the contribution; the skill files can remain installed.
+From `fixtures/drupal-stitch`, `config` prints `extensions` listing `website`, `storybook`, `canvas`, `stitch`, `google-fonts`. The extract-reference palette includes `ctx:stitch-import` and `ctx:provide-stitch-url` sourced from `designbook-stitch`. From `fixtures/drupal-petshop` (`extensions` is only `website` and `storybook`), the same intake has neither file. Disabling `stitch` removes the contribution; the skill files can remain installed.
 
-`frameworks.css: tailwind` similarly sets `DESIGNBOOK_FRAMEWORK_CSS='tailwind'` (vue-storybook and stitch fixtures) and selects Tailwind CSS generation rules. That selector is independent of the `extensions` array.
+`frameworks.css: tailwind` similarly shows as `frameworks.css` in `config` (vue-storybook and stitch fixtures) and selects Tailwind CSS generation rules. That selector is independent of the `extensions` array.
