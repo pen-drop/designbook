@@ -79,7 +79,9 @@ describe('installOut', () => {
 });
 
 describe('--out through a real process.exit', () => {
-  it('writes the file and prints only the path', () => {
+  // --experimental-strip-types needs Node >= 22.6; the Node 22 CI job covers this.
+  const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
+  it.skipIf(major < 22 || (major === 22 && minor < 6))('writes the file and prints only the path', () => {
     const dir = mkdtempSync(join(tmpdir(), 'exit-'));
     const script = join(dir, 'cli.ts');
     writeFileSync(

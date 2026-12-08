@@ -54,8 +54,14 @@ export interface DesignbookConfig {
  * A path as the CLI prints or writes it: relative to cwd, which the CLI sets to the
  * config dir (see cli.ts). Non-absolute values pass through unchanged.
  */
+let keepAbsolute = false;
+/** The CLI found no config (install bootstrap, no chdir): printed paths stay absolute so they survive the later switch to the new config dir. */
+export function keepPathsAbsolute(): void {
+  keepAbsolute = true;
+}
+
 export function relPath(p: string): string {
-  return isAbsolute(p) ? relative(process.cwd(), p) || '.' : p;
+  return isAbsolute(p) && !keepAbsolute ? relative(process.cwd(), p) || '.' : p;
 }
 
 /** The config with every absolute path value (and path entry of a list) made relative via `relPath`. */

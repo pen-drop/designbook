@@ -67,10 +67,15 @@ describe('config discovery', () => {
     expect(r.stderr.trim().split('\n')).toHaveLength(1);
   });
 
+  it('finds designbook.config.yaml too', () => {
+    write('sub/designbook.config.yaml', '');
+    expect(run('.', ['--where']).stdout.trim()).toBe(join(root, 'sub'));
+  });
+
   it('errors when none is found', () => {
     const r = run('.');
     expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(/^designbook: /);
+    expect(r.stderr).toMatch(/^designbook: no designbook\.config\.yml found.*addon/);
     expect(r.stderr.trim().split('\n')).toHaveLength(1);
   });
 });
@@ -91,6 +96,23 @@ describe('local mode', () => {
     expect(r.status).toBe(127);
     expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^designbook: cannot reach the Designbook CLI; expected .*storybook-addon-designbook.* \(from .*designbook\.config\.yml\)$/);
   });
+});
+
+describe('bootstrap (no config)', () => {
+  it('runs the addon resolved from cwd with cwd unchanged', () => {
+    fakeAddon('proj');
+    mkdirSync(join(root, 'proj/web'), { recursive: true });
+    const r = run('proj', ['intake', 'install', '--config', 'x.json']);
+    expect(r.status).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual({ argv: ['intake', 'install', '--config', 'x.json'], cwd: join(root, 'proj') });
+  });
+});
+
+it('a child killed by a signal exits 128 + signal number', () => {
+  write('designbook.config.yml', '');
+  fakeAddon();
+  write('node_modules/storybook-addon-designbook/dist/cli.js', "process.kill(process.pid, 'SIGTERM');");
+  expect(run('.', ['x']).status).toBe(128 + 15);
 });
 
 describe('exec mode', () => {

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Command } from 'commander';
-import { findConfig, loadConfig, relConfig } from './shared/config.js';
+import { findConfig, keepPathsAbsolute, loadConfig, relConfig } from './shared/config.js';
 import { validateData } from './validation/data.js';
 import { validateEntityMapping } from './validation/entity-mapping.js';
 import { installOut } from './cli/io.js';
@@ -32,6 +32,7 @@ function printJson(label: string, valid: boolean, errors?: string[], warnings?: 
 // Every path the CLI reads or prints is relative to the config dir, wherever it is called from.
 const configPath = findConfig();
 if (configPath) process.chdir(dirname(configPath));
+else keepPathsAbsolute();
 
 const program = new Command();
 
