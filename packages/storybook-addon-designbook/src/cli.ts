@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import { loadConfig, normalizeExtensions, getExtensionIds, getExtensionSkillIds } from './shared/config.js';
 import { validateData } from './validation/data.js';
 import { validateEntityMapping } from './validation/entity-mapping.js';
+import { installOut } from './cli/io.js';
 import { register as registerIntake } from './cli/intake.js';
 import { register as registerPlan } from './cli/plan.js';
 import { register as registerFile } from './cli/file.js';
@@ -146,6 +147,8 @@ program
       console.log(JSON.stringify({ ok: true, vars: [], fonts: [], skipped: (e as Error).message }));
     }
   });
+
+installOut(program);
 
 // Register submodules
 registerIntake(program);

@@ -7,6 +7,7 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { DesignbookConfig } from '../shared/config.js';
+import { readJsonArg } from './io.js';
 import {
   CAPTURE_HEIGHT,
   isolateAndCapture,
@@ -19,12 +20,7 @@ import { ANONYMOUS_SESSION, prepareCapturePass, runPrelude, sessionContextOption
 /** Parse the `--steps` JSON argument into a CaptureStep array (empty when absent). */
 export function parseStepsArg(raw: string | undefined): CaptureStep[] {
   if (!raw || raw.trim() === '') return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (err) {
-    throw new Error(`--steps is not valid JSON: ${(err as Error).message}`);
-  }
+  const parsed = readJsonArg(raw, '--steps');
   if (!Array.isArray(parsed)) {
     throw new Error('--steps must be a JSON array of capture steps');
   }

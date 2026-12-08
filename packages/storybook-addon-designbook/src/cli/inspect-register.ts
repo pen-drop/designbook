@@ -17,6 +17,7 @@ import {
   type CaptureDefinition,
   type ReferenceContract,
 } from '../tools/reference-capture.js';
+import { readJsonArg } from './io.js';
 import { checkApproval, writeApproval } from '../tools/reference-approval.js';
 import { pngSize, sourceDumpName } from '../tools/reference-project.js';
 
@@ -495,7 +496,7 @@ export function register(program: Command): void {
         const status = opts.status as 'pending' | 'approved' | 'rejected';
         if (status !== 'pending' && status !== 'approved' && status !== 'rejected')
           throw new Error('--status: expected pending|approved|rejected');
-        const scope = JSON.parse(opts.scope);
+        const scope = readJsonArg(opts.scope, '--scope') as Parameters<typeof writeApproval>[1]['scope'];
         const record = writeApproval(opts.reference, {
           status,
           scope,
@@ -517,7 +518,10 @@ export function register(program: Command): void {
     .action((opts: { reference: string; need: string }) => {
       try {
         if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
-        const result = checkApproval(opts.reference, JSON.parse(opts.need));
+        const result = checkApproval(
+          opts.reference,
+          readJsonArg(opts.need, '--need') as Parameters<typeof checkApproval>[1],
+        );
         console.log(JSON.stringify(result));
         if (!result.ok) process.exitCode = 1;
       } catch (err) {
