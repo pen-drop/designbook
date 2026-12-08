@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: sample-data
+  outputs: [sample-data]
 ---
 
 # Rule: Component-Tree Sample Fields

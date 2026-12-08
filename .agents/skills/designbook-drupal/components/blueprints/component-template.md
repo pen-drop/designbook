@@ -3,7 +3,7 @@ type: blueprint
 name: component-template
 trigger:
   steps: [write-component]
-  paths: ['$DESIGNBOOK_HOME/components/**/*.twig']
+  outputs: [component-template]
 filter:
   frameworks.component: sdc
 ---

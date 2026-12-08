@@ -29,6 +29,7 @@ Designbook's skills ship inside the `storybook-addon-designbook` npm package; th
 | `design-shell` | Create or change the application shell |
 | `design-verify` | Visual testing against the design reference |
 | `sync-verify` | Reconcile a backend render (config or scene) against Storybook |
+| `design-review` | Review a finished result against its executed plan and the rules and schema of each changed file |
 | `import` | Import a full design system from a reference |
 | `sync-to` | Generate the backend files for the data model and apply them |
 | `seed-content` | Create the sample records as content in the live backend |

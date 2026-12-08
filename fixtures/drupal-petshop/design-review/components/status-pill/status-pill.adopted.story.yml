@@ -1,0 +1,5 @@
+title: Status pill adopted
+component: test_integration_drupal:status-pill
+variant: adopted
+props:
+  label: Adopted

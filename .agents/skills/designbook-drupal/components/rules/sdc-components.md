@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [write-component, refresh-components, validate]
-  paths: ['$DESIGNBOOK_HOME/components/**/*.component.yml']
+  outputs: [component-definition]
 filter:
   frameworks.component: sdc
 ---

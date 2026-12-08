@@ -1,7 +1,7 @@
 ---
 trigger:
   steps: [create-scene-file, write-scene, map-entity]
-  paths: ['$DESIGNBOOK_DATA/**/*.scenes.yml']
+  outputs: [scene-file]
 ---
 
 # Scenes Critical Constraints

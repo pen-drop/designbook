@@ -1,6 +1,7 @@
 ---
 trigger:
   domain: sample-data
+  outputs: [sample-data]
 filter:
   backend: drupal
 ---

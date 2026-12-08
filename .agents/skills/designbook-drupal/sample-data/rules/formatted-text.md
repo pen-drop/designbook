@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [create-sample-data]
+  outputs: [sample-data]
 filter:
   backend: drupal
 ---

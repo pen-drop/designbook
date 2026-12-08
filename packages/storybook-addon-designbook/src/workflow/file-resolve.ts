@@ -2,14 +2,15 @@
  * File lookup for plan-free edits.
  *
  * Reverses the plan's own intake resolution: a file matches the output globs the
- * intake freezes per task, and the lookup returns that step's frozen context. Plan and
- * file lookup therefore load the same rules/blueprints by construction.
+ * intake freezes per task, and the lookup returns that step's frozen context, less the
+ * rules/blueprints typed (`trigger.outputs`) for another output of the step.
  */
 
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { minimatch } from 'minimatch';
 import { findConfig, loadConfig, resolveSkillsRoot } from '../shared/config.js';
+import { parseFrontmatter } from '../shared/planning-sources.js';
 import { listWorkflowDefinitions } from '../cli/workflow-discovery.js';
 import { resolveSkillSources } from './skill-resolver.js';
 import {
@@ -51,6 +52,12 @@ function stepContext(intake: IntakeContext, step: string): ContextEntry[] {
   return [...bySource.values()];
 }
 
+/** A rule/blueprint bears on an output unless its `trigger.outputs` names only other outputs. */
+function bearsOn(entry: ContextEntry, output: string): boolean {
+  const outputs = (parseFrontmatter(entry.source)?.trigger as { outputs?: unknown } | undefined)?.outputs;
+  return outputs === undefined || [outputs].flat().map(String).includes(output);
+}
+
 /** Sorted context sources of a step, as the plan embeds them. */
 export function stepContextSources(intake: IntakeContext, step: string): string[] {
   return stepContext(intake, step)
@@ -67,7 +74,7 @@ export function matchFileContext(file: string, intakes: IntakeContext[]): FileCo
     for (const task of tasks) {
       for (const [output, contract] of Object.entries(task.outputs)) {
         if (!contract.glob || !variants.some((v) => minimatch(v, contract.glob!))) continue;
-        const context = stepContext(intake, task.step);
+        const context = stepContext(intake, task.step).filter((e) => bearsOn(e, output));
         const key = [task.source, output, ...context.map((c) => c.source).sort()].join('\n');
         const id = `${intake.workflow}/${task.step}/${task.name}:${output}`;
         const group = groups.get(key);

@@ -1,0 +1,4 @@
+title: Pet tag
+component: test_integration_drupal:pet-tag
+props:
+  label: Playful

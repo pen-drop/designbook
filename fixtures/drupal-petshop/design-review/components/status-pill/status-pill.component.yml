@@ -1,0 +1,27 @@
+name: Status pill
+status: experimental
+group: Data Display
+description: Small pill that shows an adoption status label.
+provider: test_integration_drupal
+props:
+  type: object
+  properties:
+    label:
+      type: string
+      title: Label
+    variant:
+      type: string
+      title: Variant
+      enum:
+        - available
+        - adopted
+  required:
+    - label
+variants:
+  available:
+    title: Available
+  adopted:
+    title: Adopted
+thirdPartySettings:
+  sdcStorybook:
+    disableBasicStory: true

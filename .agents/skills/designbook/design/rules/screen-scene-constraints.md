@@ -1,6 +1,7 @@
 ---
 trigger:
   steps: [write-scene]
+  outputs: [scene-file]
 ---
 
 # Screen Scene Constraints
