@@ -4,11 +4,18 @@ import type { Command } from 'commander';
 
 /** Parse a JSON option value: inline JSON, or `@<path>` read from a file (resolved against cwd). */
 export function readJsonArg(value: string, option: string): unknown {
-  const fromFile = value.startsWith('@');
+  let text = value;
+  if (value.startsWith('@')) {
+    try {
+      text = readFileSync(resolve(value.slice(1)), 'utf8');
+    } catch (err) {
+      throw new Error(`${option}: cannot read ${value.slice(1)}: ${(err as Error).message}`);
+    }
+  }
   try {
-    return JSON.parse(fromFile ? readFileSync(resolve(value.slice(1)), 'utf8') : value);
+    return JSON.parse(text);
   } catch (err) {
-    throw new Error(`${option} is not valid JSON${fromFile ? ` (${value})` : ''}: ${(err as Error).message}`);
+    throw new Error(`${option} is not valid JSON: ${(err as Error).message}`);
   }
 }
 
@@ -27,8 +34,15 @@ export function installOut(program: Command): void {
     // 'exit' (not command end) so it also runs after the process.exit calls in `storybook *`.
     process.once('exit', () => {
       process.stdout.write = realWrite;
-      writeFileSync(file, chunks.join(''));
-      process.stdout.write(`${relative(process.cwd(), resolve(file))}\n`);
+      const body = chunks.join('');
+      try {
+        writeFileSync(file, body);
+        process.stdout.write(`${relative(process.cwd(), resolve(file))}\n`);
+      } catch (err) {
+        process.stderr.write(`designbook: cannot write --out ${file}: ${(err as Error).message}\n`);
+        process.stdout.write(body); // do not lose the output
+        if (!process.exitCode) process.exitCode = 1;
+      }
     });
   });
 }

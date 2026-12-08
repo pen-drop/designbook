@@ -1,6 +1,8 @@
 import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { Command } from 'commander';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { installOut, readJsonArg } from '../io.js';
@@ -20,18 +22,18 @@ describe('readJsonArg', () => {
       process.chdir(prev);
     }
   });
-  it('names the option on bad JSON or a missing file', () => {
-    expect(() => readJsonArg('{no', '--steps')).toThrow(/--steps/);
-    expect(() => readJsonArg('@/nope/none.json', '--need')).toThrow(/--need/);
+  it('names the option on bad JSON, and separates a read error', () => {
+    expect(() => readJsonArg('{no', '--steps')).toThrow(/--steps is not valid JSON/);
+    expect(() => readJsonArg('@/nope/none.json', '--need')).toThrow(/--need: cannot read/);
   });
 });
 
 describe('installOut', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  async function run(action: () => void) {
+  async function run(action: () => void, target?: string) {
     const dir = mkdtempSync(join(tmpdir(), 'out-'));
-    const file = join(dir, 'o.txt');
+    const file = target ?? join(dir, 'o.txt');
     let exitHandler: (() => void) | undefined;
     vi.spyOn(process, 'once').mockImplementation(((ev: string, fn: () => void) => {
       if (ev === 'exit') exitHandler = fn;
@@ -60,9 +62,44 @@ describe('installOut', () => {
   it('survives a command that would process.exit (flush happens on exit)', async () => {
     const r = await run(() => {
       process.stdout.write('before-exit\n');
-      process.exitCode = 1;
     });
     expect(readFileSync(r.file, 'utf8')).toBe('before-exit\n');
+  });
+
+  it('falls back to stderr + stdout and exit code 1 when the file cannot be written', async () => {
+    const err: string[] = [];
+    vi.spyOn(process.stderr, 'write').mockImplementation(((s: string) => (err.push(s), true)) as never);
+    const code = process.exitCode;
+    const r = await run(() => process.stdout.write('keep-me\n'), '/nonexistent-dir-xyz/o.txt');
+    expect(err.join('')).toContain('designbook: cannot write --out /nonexistent-dir-xyz/o.txt');
+    expect(r.echoed.join('')).toBe('keep-me\n');
+    expect(process.exitCode).toBe(1);
+    process.exitCode = code;
+  });
+});
+
+describe('--out through a real process.exit', () => {
+  it('writes the file and prints only the path', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'exit-'));
+    const script = join(dir, 'cli.ts');
+    writeFileSync(
+      script,
+      `import { createRequire } from 'node:module';
+const { Command } = createRequire(import.meta.url)(${JSON.stringify(createRequire(__filename).resolve('commander'))});
+import { installOut } from '${join(__dirname, '..', 'io.ts')}';
+const p = new Command();
+installOut(p);
+p.command('go').action(() => { console.log('payload'); process.exit(0); });
+p.parseAsync(process.argv);
+`,
+    );
+    const res = spawnSync(process.execPath, ['--experimental-strip-types', script, '--out', 'o.txt', 'go'], {
+      cwd: dir,
+      encoding: 'utf8',
+    });
+    expect(res.status).toBe(0);
+    expect(res.stdout).toBe('o.txt\n');
+    expect(readFileSync(join(dir, 'o.txt'), 'utf8')).toBe('payload\n');
   });
 });
 

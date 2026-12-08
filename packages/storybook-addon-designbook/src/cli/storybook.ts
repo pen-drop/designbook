@@ -1,6 +1,7 @@
 import type { Command } from 'commander';
 import { loadConfig } from '../shared/config.js';
 import { readJsonArg } from './io.js';
+import type { StoryBehaviorProbe } from './check-story.js';
 import { findFreePort, StorybookDaemon } from '../tools/storybook.js';
 
 export function register(program: Command): void {
@@ -126,7 +127,7 @@ export function register(program: Command): void {
             .map((s) => s.trim())
             .filter(Boolean);
         const stale = isStorybookStale(componentMtimes(list(opts.files)), sb.status().started_at);
-        const behavior = opts.behavior ? (readJsonArg(opts.behavior, '--behavior') as never) : undefined;
+        const behavior = opts.behavior ? (readJsonArg(opts.behavior, '--behavior') as StoryBehaviorProbe) : undefined;
         const result = await runCheckStory(storyUrl, { fonts: list(opts.fonts), behavior, stale }, config);
         console.log(`CHECK_RESULT: ${JSON.stringify(result)}`);
         if (!result.ok) process.exitCode = 1;

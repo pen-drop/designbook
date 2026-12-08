@@ -305,6 +305,9 @@ describe('reference CLI surface', () => {
     );
     const capture = program.commands.find((command) => command.name() === 'capture')!;
     expect(capture.commands.map((command) => command.name())).toEqual(['matrix']);
+    const matrix = capture.commands[0]!;
+    expect(matrix.options.map((o) => o.long)).toContain('--out-dir');
+    expect(matrix.options.map((o) => o.long)).not.toContain('--out');
   });
 
   it('reference image prints PNG dimensions without pixel bytes', async () => {

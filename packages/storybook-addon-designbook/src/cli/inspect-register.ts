@@ -536,10 +536,10 @@ export function register(program: Command): void {
     .description(
       'Capture the element × state × breakpoint matrix from an extract-reference meta.yml in one browser session.',
     )
-    .requiredOption('--out <dir>', 'Output directory for PNGs')
+    .requiredOption('--out-dir <dir>', 'Output directory for PNGs')
     .requiredOption('--url <url>', 'Base URL to capture')
     .option('--prelude <file>', 'Prelude module run after navigation on every pass')
-    .action(async (metaPath: string, opts: { out: string; url: string; prelude?: string }) => {
+    .action(async (metaPath: string, opts: { outDir: string; url: string; prelude?: string }) => {
       const config = loadConfig();
       const { matrixCellsFromMeta, planCaptureMatrix, runCaptureMatrix, ensureCellsPlanned } =
         await import('./capture-matrix.js');
@@ -549,7 +549,7 @@ export function register(program: Command): void {
         const cells = matrixCellsFromMeta(meta);
         ensureCellsPlanned(cells, metaPath);
         const widths = resolveBreakpointWidths(config, [...new Set(cells.map((c) => c.breakpoint))]);
-        const jobs = planCaptureMatrix(cells, widths, opts.out);
+        const jobs = planCaptureMatrix(cells, widths, opts.outDir);
         const { jobs: done, warnings } = await runCaptureMatrix(
           jobs,
           { url: opts.url, ...(opts.prelude ? { prelude: opts.prelude } : {}) },
