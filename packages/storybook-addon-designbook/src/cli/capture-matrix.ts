@@ -15,7 +15,7 @@
 
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { BreakpointWidth } from '../tools/inspect/breakpoint-widths.js';
 import type { DesignbookConfig } from '../shared/config.js';
 import {
@@ -122,7 +122,7 @@ export function planCaptureMatrix(
   for (const cell of cells) {
     const width = widthByName.get(cell.breakpoint);
     if (typeof width !== 'number') continue;
-    const outPath = resolve(outDir, `${cell.breakpoint}--${cell.element}--${cell.state}.png`);
+    const outPath = join(outDir, `${cell.breakpoint}--${cell.element}--${cell.state}.png`);
     jobs.push({ ...cell, width, outPath, frozen: exists(outPath) });
   }
   return jobs;

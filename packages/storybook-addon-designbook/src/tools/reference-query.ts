@@ -9,6 +9,7 @@ import {
   type ObservationSample,
 } from './reference-capture.js';
 import { projectPublishedObservations, sourceDumpName } from './reference-project.js';
+import { relPath } from '../shared/config.js';
 
 export type ReferencePackageKind = 'component' | 'composition' | 'tokens' | 'assets';
 export interface ReferenceQueryRequest {
@@ -220,7 +221,7 @@ function evaluate(request: ReferenceQueryRequest, suppliedContract: ReferenceQue
           for (const id of sample.dependencies.parent_ids) parent(id, sample);
         const capture = extract.captures.find((c) => c.subject === id && c.state === state && c.view === view);
         if (!capture) fail(`Missing screenshot ${id}/${view}/${state}`);
-        captures.push({ ...capture, path: resolve(request.reference, capture.path) });
+        captures.push({ ...capture, path: relPath(resolve(request.reference, capture.path)) });
         // The source owns observed facts only. Target markup and design decisions stay in the plan.
         const material =
           request.package === 'component'

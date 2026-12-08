@@ -1,5 +1,5 @@
 import type { Command } from 'commander';
-import { loadConfig } from '../shared/config.js';
+import { loadConfig, relPath } from '../shared/config.js';
 import { readJsonArg } from './io.js';
 import type { StoryBehaviorProbe } from './check-story.js';
 import { findFreePort, StorybookDaemon } from '../tools/storybook.js';
@@ -30,7 +30,7 @@ export function register(program: Command): void {
         force: opts.force,
       });
 
-      console.log(JSON.stringify(result));
+      console.log(JSON.stringify({ ...result, log: relPath(result.log) }));
       process.exit(result.ready ? 0 : 1);
     });
 
@@ -52,7 +52,8 @@ export function register(program: Command): void {
       const sb = new StorybookDaemon(config.data, 'http://localhost', config['designbook.home'] as string | undefined);
       const st = sb.status();
       const url = st.running ? sb.url : undefined;
-      console.log(JSON.stringify({ ...st, ...(url ? { url } : {}) }));
+      const paths = st.running ? { log: relPath(st.log!), cwd: relPath(st.cwd!) } : {};
+      console.log(JSON.stringify({ ...st, ...paths, ...(url ? { url } : {}) }));
     });
 
   storybookCmd
@@ -102,7 +103,7 @@ export function register(program: Command): void {
         cwd: config['designbook.home'] as string | undefined,
       });
 
-      console.log(JSON.stringify(result));
+      console.log(JSON.stringify({ ...result, log: relPath(result.log) }));
       process.exit(result.ready ? 0 : 1);
     });
 

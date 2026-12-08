@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { captureFixture, png, type FixtureIdentity } from './capture-fixture.js';
 import { readPublishedCapture, reserveCapture, assertUnpublishedTarget } from '../tools/reference-capture.js';
 import { prepareReferenceQuery, queryReference } from '../tools/reference-query.js';
+import { relPath } from '../shared/config.js';
 const dirs: string[] = [];
 afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 function fixture(kind = 'website', id = 'capture-one', root?: string, identity?: FixtureIdentity) {
@@ -104,7 +105,7 @@ describe('capture publication onto the MD plan result', () => {
     expect(source.captures[0]).toMatchObject({ subject: 'header', view: 'mobile', state: 'open' });
     expect(actual.captures[0]).toMatchObject({ subject: 'backend-entity', view: 'narrow', state: 'expanded' });
     expect(actual.subjects[0]!.locator).toEqual(locator);
-    expect(actual.captures[0]!.path).toBe(join(backend.folder, 'narrow--backend-entity--expanded.png'));
+    expect(actual.captures[0]!.path).toBe(relPath(join(backend.folder, 'narrow--backend-entity--expanded.png')));
     expect([story, backend].map((f) => readFileSync(join(f.folder, 'meta.yml')))).toEqual(before);
   });
   it('accepts an image-validated PNG asset separately from observed screenshots', async () => {

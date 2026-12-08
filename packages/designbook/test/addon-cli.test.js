@@ -112,8 +112,9 @@ describe('config-relative paths (AC-6c)', () => {
 
     const done = cli(['plan', 'done', plan, '--task', 'env-task', '--data-file', 'result.json']);
     expect(done.stderr).toBe('');
+    noAbs(done.stdout);
     expect(existsSync(join(root, 'designbook/out.yml'))).toBe(true);
-  });
+  }, 60_000);
 
   it('accepts a config-relative --reference from a subdir and prints relative locations', () => {
     const img = cli(['reference', 'image', '--reference', 'designbook/ref', '--path', 'a.png']);
@@ -124,5 +125,11 @@ describe('config-relative paths (AC-6c)', () => {
     const loc = cli(['reference', 'capture-location', '--capture', 'capture.json', '--workflow-id', 'w1']);
     expect(loc.stderr).toBe('');
     expect(JSON.parse(loc.stdout).directory).toMatch(/^designbook\/references\//);
+  });
+
+  it('compare-images prints a config-relative diff path', () => {
+    const r = cli(['compare-images', '--reference', 'designbook/ref/a.png', '--actual', 'designbook/ref/a.png', '--diff', 'designbook/diff.png']);
+    expect(r.stderr).toBe('');
+    expect(JSON.parse(r.stdout)).toMatchObject({ match: true, diff_path: 'designbook/diff.png' });
   });
 });

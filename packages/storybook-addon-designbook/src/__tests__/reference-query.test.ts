@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { Command } from 'commander';
 import {
   prepareReferenceQuery,
@@ -42,6 +42,8 @@ describe('published observation queries', () => {
     expect(result.dependencies.assets).toHaveLength(1);
     expect(result.dependencies.fonts).toHaveLength(1);
     expect(result.captures[0]!.view).toBe('mobile');
+    expect(existsSync(result.captures[0]!.path)).toBe(true);
+    expect(isAbsolute(result.captures[0]!.path)).toBe(false);
     expect(result.provenance.binding.id).toBe(f.location.id);
     expect(readFileSync(join(f.folder, 'extract--rest.json'))).toEqual(before);
     expect(queryReference(frozen, f.contract)).toEqual(result);
