@@ -3,7 +3,7 @@
 Validate Designbook artifacts against schemas.
 
 ```text
-Usage: storybook-addon-designbook validate [options] [command]
+Usage: designbook validate [options] [command]
 
 Validate Designbook artifacts against schemas
 
@@ -20,7 +20,7 @@ Commands:
 ## validate data
 
 ```text
-Usage: storybook-addon-designbook validate data [options]
+Usage: designbook validate data [options]
 
 Validate data/ pool against data-model.yml
 
@@ -29,7 +29,7 @@ Options:
 ```
 
 ```bash
-npx storybook-addon-designbook validate data
+designbook validate data
 ```
 
 Compares the sample-data pool with `data-model.yml`. Run from `designbook.home` so `DESIGNBOOK_DATA` resolves.
@@ -37,7 +37,7 @@ Compares the sample-data pool with `data-model.yml`. Run from `designbook.home` 
 ## validate entity-mapping
 
 ```bash
-npx storybook-addon-designbook validate entity-mapping <name>
+designbook validate entity-mapping <name>
 ```
 
 `<name>` is a `.jsonata` entity mapping. The command checks that mapping against sample data for the bundle.

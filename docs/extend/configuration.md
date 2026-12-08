@@ -19,6 +19,7 @@ Nested YAML is flattened to dotted keys (`dirs: { css: { tokens } }` → `dirs.c
 | `designbook.data` | `home/<name>`; default `home/designbook` (`DESIGNBOOK_DATA`) |
 | `dirs.*` | Absolute, relative to config dir |
 | `css.app` | Absolute; `css.dir` is its parent |
+| `cli.exec` | Command prefix that reaches the CLI's side (`ddev exec -d /var/www/html/<theme path>`, a compose or microVM prefix). Unset = host. See [CLI overview](/advanced/cli/) |
 | `skills` | List of npm package names and paths. Paths: `~` expanded, then relative to config dir. See [skill packages](/extend/skill-packages) |
 | `sessions.*` | Playwright storage-state JSON, `~` expanded. Capture takes `--session <name>`, never a path. `anonymous` needs no entry |
 | `features.<name>: false` | Disables a feature; default is on |
@@ -51,11 +52,11 @@ extensions:
   - id: google-fonts
 ```
 
-Observed against those fixtures with the built CLI (`npx storybook-addon-designbook`; local binary `packages/storybook-addon-designbook/dist/cli.js`):
+Observed against those fixtures with the built CLI (`designbook`; local binary `packages/storybook-addon-designbook/dist/cli.js`):
 
 ```bash
-npx storybook-addon-designbook config
-npx storybook-addon-designbook intake extract-reference --palette
+designbook config
+designbook intake extract-reference --palette
 ```
 
 From `fixtures/drupal-stitch`, `config` prints `DESIGNBOOK_EXTENSIONS='website,storybook,canvas,stitch,google-fonts'`. The extract-reference palette includes `ctx:stitch-import` and `ctx:provide-stitch-url` sourced from `designbook-stitch`. From `fixtures/drupal-petshop` (`extensions` is only `website` and `storybook`), the same intake has neither file. Disabling `stitch` removes the contribution; the skill files can remain installed.

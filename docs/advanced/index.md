@@ -6,7 +6,7 @@ Maintainer material: the addon CLI, building from source, `pnpm check`, standalo
 
 [CLI overview](/advanced/cli/) and one page per registered family: [config](/advanced/cli/config), [validate](/advanced/cli/validate), [guard-css](/advanced/cli/guard-css), [intake](/advanced/cli/intake), [plan](/advanced/cli/plan), [storybook](/advanced/cli/storybook), [verify](/advanced/cli/verify), [compare-images](/advanced/cli/compare-images), [reference](/advanced/cli/reference), [capture](/advanced/cli/capture).
 
-Syntax comes from the locally built binary `packages/storybook-addon-designbook/dist/cli.js --help`. Public examples use `npx storybook-addon-designbook`.
+Syntax comes from the locally built binary `packages/storybook-addon-designbook/dist/cli.js --help`. Public examples use `designbook`.
 
 ## Development
 

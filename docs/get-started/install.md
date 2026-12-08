@@ -27,7 +27,7 @@ npx skills add pen-drop/designbook --skill designbook
 
 3. Restart the agent so it loads the entry skill.
 
-4. Confirm the CLI finds the workflows: `npx storybook-addon-designbook intake install` prints the install workflow's intake context.
+4. Confirm the CLI finds the workflows: `designbook intake install` prints the install workflow's intake context.
 
 **Done when:** the agent lists the `designbook` skill and the intake command above succeeds. `designbook.config.yml` is created later, during project initialization.
 

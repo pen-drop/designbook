@@ -3,7 +3,7 @@
 Storybook process management. The `sb` skill is a passthrough to this family.
 
 ```text
-Usage: storybook-addon-designbook storybook [options] [command]
+Usage: designbook storybook [options] [command]
 
 Storybook process management
 
@@ -26,7 +26,7 @@ Commands:
 ## start / restart
 
 ```text
-Usage: storybook-addon-designbook storybook start [options]
+Usage: designbook storybook start [options]
 
 Start Storybook dev server and exit when ready (Storybook continues as daemon)
 
@@ -36,9 +36,9 @@ Options:
 ```
 
 ```bash
-npx storybook-addon-designbook storybook start
-npx storybook-addon-designbook storybook start --force
-npx storybook-addon-designbook storybook restart
+designbook storybook start
+designbook storybook start --force
+designbook storybook restart
 ```
 
 There is no static `DESIGNBOOK_URL` in config. Read the live URL back from `storybook status`.
@@ -46,9 +46,9 @@ There is no static `DESIGNBOOK_URL` in config. Read the live URL back from `stor
 ## status, stop, logs
 
 ```bash
-npx storybook-addon-designbook storybook status
-npx storybook-addon-designbook storybook logs
-npx storybook-addon-designbook storybook stop
+designbook storybook status
+designbook storybook logs
+designbook storybook stop
 ```
 
 `status` has no options besides `-h`. `logs` accepts `-f, --follow` to tail with polling.
@@ -56,7 +56,7 @@ npx storybook-addon-designbook storybook stop
 ## check
 
 ```text
-Usage: storybook-addon-designbook storybook check [options] <story-url>
+Usage: designbook storybook check [options] <story-url>
 
 Options:
   --files <list>     Comma-separated component files whose mtime gates staleness

@@ -3,7 +3,7 @@
 Build and execute a saved Markdown workflow plan.
 
 ```text
-Usage: storybook-addon-designbook plan [options] [command]
+Usage: designbook plan [options] [command]
 
 Build and execute a saved MD workflow plan
 
@@ -30,7 +30,7 @@ Commands:
 ## plan build
 
 ```text
-Usage: storybook-addon-designbook plan build [options] <workflow>
+Usage: designbook plan build [options] <workflow>
 
 Options:
   --tasks <path>       JSON task list: { workflow, selectors?, tasks: [{ step,

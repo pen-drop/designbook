@@ -3,7 +3,7 @@
 Resolve the config-filtered planning context for a workflow. This is the first command of every Designbook skill intake.
 
 ```text
-Usage: storybook-addon-designbook intake [options] <workflow>
+Usage: designbook intake [options] <workflow>
 
 Resolve the config-filtered intake planning context for a workflow
 
@@ -17,9 +17,9 @@ Options:
 ```
 
 ```bash
-npx storybook-addon-designbook intake tokens
-npx storybook-addon-designbook intake extract-reference --palette
-npx storybook-addon-designbook intake install --config /tmp/install-draft.json
+designbook intake tokens
+designbook intake extract-reference --palette
+designbook intake install --config install-draft.json
 ```
 
 `<workflow>` is a registered workflow id (`install`, `vision`, `tokens`, `css-generate`, `extract-reference`, …). The agent must run this CLI and read stdout. A nonzero exit ends the work with that message.
