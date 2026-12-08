@@ -63,6 +63,7 @@ export const SIDEBAR = {
     group('Advanced', [['Overview', '/advanced/']]),
     group('CLI', [
       ['CLI overview', '/advanced/cli/'],
+      ['Launcher and transport', '/advanced/cli/transport'],
       ['config', '/advanced/cli/config'],
       ['validate', '/advanced/cli/validate'],
       ['guard-css', '/advanced/cli/guard-css'],
