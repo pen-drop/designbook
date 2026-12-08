@@ -341,6 +341,10 @@ ADD_FLAGS=()
 [ "$BACKEND" = "none" ] && ADD_FLAGS+=(-w)
 pnpm add -D "${ADD_FLAGS[@]}" "link:$REPO_ROOT/packages/storybook-addon-designbook"
 
+# Skills call `designbook <command>`; the debo-test provider puts <workspace>/.bin on PATH.
+mkdir -p "$WORKSPACE_DIR/.bin"
+ln -sfn "$REPO_ROOT/packages/designbook/bin/designbook.js" "$WORKSPACE_DIR/.bin/designbook"
+
 if [ "$BACKEND" = "none" ]; then
   # backend: none has no separate driver/theme split — the workspace root IS
   # the Storybook app, so its own package.json (already installed above) is
@@ -353,7 +357,7 @@ if [ "$BACKEND" = "none" ]; then
   echo "designbook.config.yml is written by setup-test.sh once a suite/case is"
   echo "layered on top. Run designbook CLI commands and Storybook both from:"
   echo "  cd $WORKSPACE_DIR"
-  echo "  npx storybook-addon-designbook <command>"
+  echo "  designbook <command>   (or $WORKSPACE_DIR/.bin/designbook)"
   echo "  npx storybook dev"
   exit 0
 fi
