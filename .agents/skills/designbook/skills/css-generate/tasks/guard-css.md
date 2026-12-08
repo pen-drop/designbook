@@ -46,7 +46,7 @@ frontend. Framework-independent: checks `:root` custom properties and
    `<!doctype html><html><head><link rel="stylesheet" href="./app.css"></head><body></body></html>`
 5. **Inspect** — run the addon to capture the style env of the probe and diff
    against expected (uses `captureStyleEnv` + `collectMissing`):
-   `npx storybook-addon-designbook guard-css --probe "$DESIGNBOOK_CSS_DIR/_token-probe.html" --tokens "$DESIGNBOOK_DIRS_CSS_TOKENS" --fonts <comma-list>`
+   `designbook guard-css --probe "$DESIGNBOOK_CSS_DIR/_token-probe.html" --tokens "$DESIGNBOOK_DIRS_CSS_TOKENS" --fonts <comma-list>`
    (CLI prints JSON `{ ok, vars, fonts }`.)
 6. **Verdict** — submit `{"guard-passed": true}` only when `ok` AND
    `unresolved-placeholders` is empty. Otherwise FAIL the task; do not mark

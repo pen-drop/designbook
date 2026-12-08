@@ -56,9 +56,9 @@ backend_cmd:
   page_url_cmd: "ddev drush eval \"\\$ids=\\Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type','{scene}')->range(0,1)->execute(); print \\$ids ? \\Drupal::entityTypeManager()->getStorage('node')->load(reset(\\$ids))->toUrl('canonical',['absolute'=>TRUE])->toString() : '';\""  # config-derived canonical URL of the synced Layout-Builder page; prints empty when no canonical entity exists yet.
 ```
 
-There is no `designbook.url`. Storybook is always started via `storybook start`,
+There is no `designbook.url`. Storybook is always started via `designbook storybook start`,
 which assigns a free port and records it in `$DESIGNBOOK_DATA/storybook.json`; every
-consumer reads the live URL from `storybook status`. The `storybook` script in
+consumer reads the live URL from `designbook storybook status`. The `storybook` script in
 `package.json` needs no fixed `-p` port.
 
 The chosen CSS framework's rules may update `frameworks.css` and append to
@@ -75,6 +75,10 @@ The `backend_cmd` block is **data only** — its values are consumed as
 , `{{ backend_cmd.import }}`, and `{{ backend_cmd.exists_cmd }}`
 by sync and data-mapping tasks. Core runs the resulting command strings opaquely: no drush or
 Drupal knowledge lives in core.
+
+Container variant: when Node runs in the ddev web container (`cli.exec: "ddev exec -d
+/var/www/html/<theme path>"`), the CLI already runs inside that container, so every
+`backend_cmd` value calls `drush` where the host variant above calls `ddev drush`.
 
 sync-to task params declare `resolve: backend_cmd` so intake freezes this block from
 config into the plan automatically — drivers do not re-pass `backend_cmd` in params unless overriding.

@@ -4,10 +4,20 @@ trigger:
   steps: [write-config]
 params:
   type: object
-  required: [target_dir, css_framework]
+  required: [target_dir, css_framework, node_runtime]
   properties:
     target_dir:
       $ref: ../schemas.yml#/TargetDir
+    project_root:
+      $ref: ../schemas.yml#/ProjectRoot
+    node_runtime:
+      type: string
+      description: Where Node runs for this project. Ask the user to choose; host is the default.
+      enum: [host, ddev, other]
+    cli_exec:
+      type: string
+      description: The user's command prefix that runs a command where Node runs and lands in the install target. Required when node_runtime is other.
+      examples: ["docker compose exec -w /app/theme node"]
     namespace:
       $ref: ../schemas.yml#/Namespace
     css_framework:
@@ -42,3 +52,11 @@ framework. When the installed component-framework integration skill (e.g.
 `designbook-vue`) offers a target-finding rule for the detected backend, use it; a
 backend's own target-finding rule must not assume its own default component framework
 (e.g. a Drupal theme directory) when a different `frameworks.component` was chosen.
+
+`cli.exec` follows `node_runtime`:
+
+| `node_runtime` | `cli.exec` |
+|---|---|
+| `host` | unset |
+| `ddev` | `ddev exec -d /var/www/html/<target_dir relative to project_root>` |
+| `other` | `cli_exec` |

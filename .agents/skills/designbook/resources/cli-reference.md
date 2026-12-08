@@ -1,15 +1,19 @@
 # CLI Reference
 
-All commands are invoked via `_debo` (alias for `npx storybook-addon-designbook`).
+Run every CLI command as `designbook <command> …` from any directory in the project.
+The global `designbook` launcher (`npm i -g designbook`) finds `designbook.config.yml`
+and runs the project's CLI through the [`cli.exec` transport](cli-config.md).
 
-```bash
-_debo() { npx storybook-addon-designbook "$@"; }
-eval "$(_debo config)"
-```
+- **Paths** the CLI prints, writes into plans, or reads as input are relative to the
+  config dir. `designbook --where` prints that dir on the host.
+- **`@<file>`** — `--steps`, `--scope`, `--need` and `--behavior` take inline JSON or
+  `@<file>` (JSON read from that file).
+- **`--out <file>`** — global option: writes stdout to `<file>` and prints only its path.
+- **`$DESIGNBOOK_*`** in task and rule bodies arrive expanded through `designbook plan instructions`.
 
 ## Skill content discovery
 
-`_debo` loads skill content (workflows, tasks, rules, blueprints, schemas) by
+`designbook` loads skill content (workflows, tasks, rules, blueprints, schemas) by
 skill name, first source wins:
 
 1. project-local `.agents/skills/<name>/`
@@ -27,7 +31,7 @@ Set `DESIGNBOOK_DEBUG=1` to print each package root on stderr.
 
 ## Command Groups
 
-- [cli-config.md](cli-config.md) — `config` — Shell exports for `$DESIGNBOOK_*` variables
+- [cli-config.md](cli-config.md) — `config` — Resolved config as JSON; the `cli.exec` transport
 - [cli-storybook.md](cli-storybook.md) — `storybook` — Storybook daemon lifecycle (start, stop, status, logs, restart)
 - [cli-workflow.md](cli-workflow.md) — `intake` + `plan` — Resolve the planning context; `plan build` (durable, `--ephemeral`, or `--output`; `--format text|json`); `plan tree` (sealed plan or task-list preview); execution against the sealed MD plan; `reference approval-write` / `approval-check`
 - [cli-validate.md](cli-validate.md) — `validate` — Schema validation for data, tokens, components, data-model, entity-mapping

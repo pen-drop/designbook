@@ -21,7 +21,7 @@ produces the complete issue list for the verification handoff.
 Follow the [shared builder](../../../resources/workflow-building.md) for sealing and execution modes.
 
 After the verify plan has been executed, write the deterministic score to a file with
-`_debo verify score --result <compare-result.json> --output $DESIGNBOOK_DATA/verify-score.json`
+`designbook verify score --result <compare-result.json> --output $DESIGNBOOK_DATA/verify-score.json`
 (severity sum over the issues; 0 = perfect), then follow
 [verification handoff](../../../resources/verification-handoff.md) with its complete
 issue list. The score file is the run's machine-readable result.

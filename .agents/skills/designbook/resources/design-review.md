@@ -7,7 +7,7 @@ The files the run changed come from the caller, else from version control since 
 Every finding has a source: a plan entry, a rule file, a schema or a sync result. The review reports; the
 result, the plan and the scenes stay as they are.
 
-1. Run `plan tree <plan>` and `plan summary <plan>` for each plan. A digest mismatch ends the
+1. Run `designbook plan tree <plan>` and `designbook plan summary <plan>` for each plan. A digest mismatch ends the
    review: report the CLI's exact message. Completion: every planned part and its state
    (done or pending) is listed, or the review has ended on the CLI message.
 2. **Built as planned.** Every planned part exists and is done; a pending task and every entry of
@@ -26,7 +26,7 @@ result, the plan and the scenes stay as they are.
 4. **Existing rules.** Per file the run changed, planned or not, `instructions --file <path>`
    returns the rules of its file type — the rules of the step that writes it, less those whose
    `trigger.outputs` names only other outputs — each with its source file, and its output schema;
-   `validate file <path>` checks the schema. A schema error is a finding. Apply each rule to that
+   `designbook validate file <path>` checks the schema. A schema error is a finding. Apply each rule to that
    file: passed, violated, or "not applicable" when its text does not bear on the file. A
    violation names the rule file and, where the rule defines one, its ID (`CCI-03`). Blueprints
    are starting points and are left out. A file no task output declares has no rules: a gap.

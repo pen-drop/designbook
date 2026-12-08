@@ -13,7 +13,7 @@ Schema validation for Designbook artifacts. All commands output JSON and set exi
 Validate a section's `data.yml` against `data-model.yml`.
 
 ```bash
- validate data <section-id>
+designbook validate data <section-id>
 ```
 
 Resolves paths: `$DESIGNBOOK_DATA/data-model.yml` and `$DESIGNBOOK_DATA/sections/<section-id>/data.yml`.
@@ -23,7 +23,7 @@ Resolves paths: `$DESIGNBOOK_DATA/data-model.yml` and `$DESIGNBOOK_DATA/sections
 Validate design tokens against the W3C schema.
 
 ```bash
- validate tokens
+designbook validate tokens
 ```
 
 Resolves path: `$DESIGNBOOK_DATA/design-system/design-tokens.yml`.
@@ -33,7 +33,7 @@ Resolves path: `$DESIGNBOOK_DATA/design-system/design-tokens.yml`.
 Validate a component YAML against the SDC component schema.
 
 ```bash
- validate component <name>
+designbook validate component <name>
 ```
 
 Resolves path: `$DESIGNBOOK_HOME/components/<name>/<name>.component.yml`.
@@ -45,7 +45,7 @@ Requires `designbook.home` in config.
 Validate `data-model.yml` against its schema.
 
 ```bash
- validate data-model
+designbook validate data-model
 ```
 
 Resolves path: `$DESIGNBOOK_DATA/data-model.yml`.
@@ -55,7 +55,7 @@ Resolves path: `$DESIGNBOOK_DATA/data-model.yml`.
 Validate a `.jsonata` entity mapping file against sample data.
 
 ```bash
- validate entity-mapping <name>
+designbook validate entity-mapping <name>
 ```
 
 Resolves path: `$DESIGNBOOK_DATA/entity-mapping/<name>.jsonata`.
