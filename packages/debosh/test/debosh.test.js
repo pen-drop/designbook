@@ -166,6 +166,14 @@ describe('exec mode', () => {
     expect(r.status).toBe(3);
     expect(r.stderr).toBe('storybook-addon-designbook: bad step\n');
   });
+
+  it("keeps a reachable CLI's error that only quotes npx's message", () => {
+    write('designbook.config.yml', 'cli:\n  exec: env\n');
+    const env = npxScript('echo "step failed: npx canceled due to missing packages" >&2\nexit 1');
+    const r = run('.', ['plan'], env);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toBe('step failed: npx canceled due to missing packages\n');
+  });
 });
 
 it('--where prints the config dir', () => {

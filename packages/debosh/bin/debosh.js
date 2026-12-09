@@ -110,8 +110,9 @@ export async function main(argv, cwd) {
   return run(cmd, args, configDir, !!exec, () => unreachable(expected, configPath));
 }
 
-// The shell's or npx's own error when the prefix or the addon is missing; replaced by the one debosh line.
-const NOT_REACHED = /npx canceled due to missing packages/;
+// npx's own first line when the addon is missing; replaced by the one debosh line.
+// shortcut: exit 126/127 also counts as unreachable, so a CLI that itself exits 127 is misreported; the addon CLI never does.
+const NOT_REACHED = /^npm error npx canceled due to missing packages/;
 
 function run(cmd, args, cwd, viaExec, onUnreachable = () => 127) {
   return new Promise((done) => {
