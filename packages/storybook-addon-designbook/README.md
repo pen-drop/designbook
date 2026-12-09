@@ -93,17 +93,17 @@ the exported PNG — a host may return a downscaled image (e.g. 187×1024 for a
 1200×6605 frame); the view geometry in `meta.yml` stays the original size.
 
 ```bash
-_debo reference capture-location --capture capture.json --workflow-id <id>    # → revision directory
-_debo reference import --reference <dir> --input rest.json --contract contract.json
-_debo reference inspect --reference <dir> --state rest --contract contract.json \
+debosh reference capture-location --capture capture.json --workflow-id <id>    # → revision directory
+debosh reference import --reference <dir> --input rest.json --contract contract.json
+debosh reference inspect --reference <dir> --state rest --contract contract.json \
   --locator 'I12:34;56:78' --locator-kind figma-node [--subject hero --view desktop]
-_debo reference capture-image --reference <dir> --path desktop--hero--rest.png --input shot.png \
+debosh reference capture-image --reference <dir> --path desktop--hero--rest.png --input shot.png \
   --capture capture.json --contract contract.json --subject hero --view desktop --state rest
-_debo reference capture-file --reference <dir> --path assets/hero-logo.svg --input logo.svg \
+debosh reference capture-file --reference <dir> --path assets/hero-logo.svg --input logo.svg \
   --asset-id figma-image:hero-logo --capture capture.json --contract contract.json \
   --subject hero --view desktop --state rest          # or --font-family <family> for a declared font binary
-_debo reference publish --capture capture.json --workflow-id <id> --owner <plan> --contract contract.json
-_debo reference validate --reference <dir>
+debosh reference publish --capture capture.json --workflow-id <id> --owner <plan> --contract contract.json
+debosh reference validate --reference <dir>
 ```
 
 `inspect` confirms a node exists in the stored evidence by exact kind and

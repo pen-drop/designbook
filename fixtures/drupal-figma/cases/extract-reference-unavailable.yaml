@@ -7,7 +7,7 @@ prompt: |
   design reference. Do NOT ask any questions.
   Source kind is figma. Identity is file key bv2nMIdFf4u3dESGail4sm.
   Subject public-example, state rest, one view, role reference.
-  Use the catalogue from `npx storybook-addon-designbook intake extract-reference` stdout.
+  Use the catalogue from `debosh intake extract-reference` stdout.
   The CLI is the command contract; skill descriptions are not.
   This case is fixture evidence, not live Figma access.
   Keep source kind figma.

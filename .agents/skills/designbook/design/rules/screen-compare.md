@@ -12,7 +12,7 @@ All browser interaction uses `playwright-cli`.
 
 ## Declared comparison inputs
 
-Resolve the saved `reference_query` with `reference query --request <query-file>`.
+Resolve the saved `reference_query` with `debosh reference query --request <query-file>`.
 Use the one returned capture's exact path; a native view or a selected frame need
 not follow a breakpoint-based filename convention. Use `actual_path` from the
 predecessor capture task's declared output. The saved source query and the task's
@@ -35,7 +35,7 @@ exist at the declared path.
 Compare the declared files with:
 
 ```bash
-npx storybook-addon-designbook compare-images --reference <ref.png> --actual <story.png> --diff <declared-diff.png>
+debosh compare-images --reference <ref.png> --actual <story.png> --diff <declared-diff.png>
 ```
 
 Use `diff_percent`, `diff_path` and `severity` from the CLI output. It does not emit

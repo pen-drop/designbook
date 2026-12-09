@@ -7,4 +7,4 @@ description: >
   behavior, props, slots, variants or stories.
 ---
 
-First command: `intake design-component`. Follow the resolved intake context in its output.
+First command: `debosh intake design-component`. Follow the resolved intake context in its output.

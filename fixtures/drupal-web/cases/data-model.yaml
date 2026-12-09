@@ -5,7 +5,7 @@ fixtures:
 prompt: >
   You are working in the directory {{workspace}}.
   Run the /debo data-model workflow. Do NOT ask any questions.
-  The product is "LEANDO". Read the product overview at designbook/vision.md.
+  The product is "LEANDO". Read the product overview at designbook/vision.yml.
   A data model already exists at designbook/data-model.yml — it was extracted from the existing Drupal installation.
   Review and validate the existing data model. Ensure it is complete and consistent with the vision.
   Do not remove existing entity types or fields — only add missing ones if needed.
@@ -31,7 +31,9 @@ assert:
       const key = Object.keys(output.fileContents || {}).find((p) => p.endsWith('designbook/data-model.yml'));
       if (!key) return true;
       const c = output.fileContents[key]?.content ?? output.fileContents[key];
-      return c?.node?.landing_page != null && c?.node?.event != null && c?.node?.topic != null;
+      // The vision names topic only as a navigation facet: a node bundle or a taxonomy vocabulary both satisfy it.
+      const topic = c?.node?.topic ?? c?.taxonomy_term?.topic ?? c?.taxonomy_term?.topics;
+      return c?.node?.landing_page != null && c?.node?.event != null && topic != null;
   - type: javascript
     value: |
       const loaded = output.completedWorkflows['data-model']?.definition?.context || {};

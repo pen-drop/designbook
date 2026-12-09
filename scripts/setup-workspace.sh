@@ -341,6 +341,10 @@ ADD_FLAGS=()
 [ "$BACKEND" = "none" ] && ADD_FLAGS+=(-w)
 pnpm add -D "${ADD_FLAGS[@]}" "link:$REPO_ROOT/packages/storybook-addon-designbook"
 
+# Skills call `debosh <command>`; the debo-test provider puts <workspace>/.bin on PATH.
+mkdir -p "$WORKSPACE_DIR/.bin"
+ln -sfn "$REPO_ROOT/packages/debosh/bin/debosh.js" "$WORKSPACE_DIR/.bin/debosh"
+
 if [ "$BACKEND" = "none" ]; then
   # backend: none has no separate driver/theme split — the workspace root IS
   # the Storybook app, so its own package.json (already installed above) is
@@ -351,9 +355,9 @@ if [ "$BACKEND" = "none" ]; then
   echo "  Workspace root : $WORKSPACE_DIR"
   echo ""
   echo "designbook.config.yml is written by setup-test.sh once a suite/case is"
-  echo "layered on top. Run designbook CLI commands and Storybook both from:"
+  echo "layered on top. Run debosh CLI commands and Storybook both from:"
   echo "  cd $WORKSPACE_DIR"
-  echo "  npx storybook-addon-designbook <command>"
+  echo "  debosh <command>   (or $WORKSPACE_DIR/.bin/debosh)"
   echo "  npx storybook dev"
   exit 0
 fi
@@ -388,10 +392,10 @@ echo ""
 echo "  Workspace root : $WORKSPACE_DIR"
 echo "  Theme dir      : $THEME_DIR"
 echo ""
-echo "designbook.config.yml lives at the workspace root — run designbook CLI"
+echo "designbook.config.yml lives at the workspace root — run debosh CLI"
 echo "commands (including sync-to) from there:"
 echo "  cd $WORKSPACE_DIR"
-echo "  npx storybook-addon-designbook <command>"
+echo "  debosh <command>"
 echo "  # or directly: node $REPO_ROOT/packages/storybook-addon-designbook/dist/cli.js <command>"
 echo ""
 echo "Storybook itself still runs from the theme dir:"

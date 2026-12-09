@@ -14,19 +14,19 @@ prompt: |
 
   1. Copy that entire directory to {{workspace}}/relocated/2d68a6b29fe38980/a24d1d35adf78406/
      so the folder names stay <id>/<revision> and the absolute path differs.
-  2. Run `_debo reference validate --reference <absolute relocated dir>`.
+  2. Run `debosh reference validate --reference <absolute relocated dir>`.
      Write {{workspace}}/relocated/validate.yml with only:
        pass: <boolean from stdout>
        reference: <absolute relocated dir>
   3. Write {{workspace}}/relocated/query-request.json:
        {"reference":"<absolute relocated dir>","package":"component","subjects":["header"],"states":["rest"],"views":["sm"]}
-     Run `_debo reference prepare --request <absolute query-request.json>`.
+     Run `debosh reference prepare --request <absolute query-request.json>`.
      Write that CLI stdout unchanged to {{workspace}}/relocated/query-prepared.json.
-     Run `_debo reference query --request <absolute query-prepared.json>` using the
+     Run `debosh reference query --request <absolute query-prepared.json>` using the
      frozen prepare stdout as the request file (it includes fingerprint).
      Write {{workspace}}/relocated/query.yml with only:
        checks_scope: <boolean from stdout.checks.scope>
-  4. Run `_debo reference approval-check --reference <absolute relocated dir> --need {"subjects":["header","footer"],"states":["rest"]}`.
+  4. Run `debosh reference approval-check --reference <absolute relocated dir> --need {"subjects":["header","footer"],"states":["rest"]}`.
      Write {{workspace}}/relocated/approval.yml with only:
        ok: <boolean from stdout>
      Do not overwrite the revision directory's approval.yml.

@@ -7,7 +7,7 @@ fixtures:
 prompt: |-
   You are working in {{workspace}}. Invoke /debo design-shell.
   Update canonical design-system:shell in designbook/design-system/design-system.scenes.yml, file id debo-design-system. Change adoption navigation label from Adopt to Find a pet and destination from /pets to /adopt, in both desktop and mobile navigation. Change accessible mobile toggle label from Menu to Browse pets while preserving working initially closed/open/close behavior. Update the header default story to match. Keep the shell identity, docs, footer, one $content injection, consuming homepage scene, mappings and data unchanged. Render the consuming homepage at 1280x800 and 390x844; confirm main heading/content remains intact and navigation works in both viewports.
-  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `npx storybook-addon-designbook storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
+  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `debosh storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
   After execution save evidence JSON from actual command outputs and browser observations, as specified by debo-test run's evidence contract. The required observation keys and exact expected values are:
     - desktop.adoptLink: '/adopt'
     - desktop.adoptLabel: 'Find a pet'

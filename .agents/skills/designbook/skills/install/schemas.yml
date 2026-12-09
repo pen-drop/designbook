@@ -99,10 +99,18 @@ DesignbookConfig:
           examples: [css, tailwind]
     designbook:
       type: object
-      description: Run configuration. `home` is the directory (relative to the config file) commands run from; `cmd` is the Storybook dev command. The live server is always started via `storybook start` (auto-assigned free port), so there is no static URL.
+      description: Run configuration. `home` is the directory (relative to the config file) commands run from; `cmd` is the Storybook dev command. The live server is always started via `debosh storybook start` (auto-assigned free port), so there is no static URL.
       properties:
         cmd: { type: string, description: Storybook dev command. }
         home: { type: string, description: Directory commands run from, relative to the config file. }
+    cli:
+      type: object
+      description: How the `debosh` launcher reaches the CLI. Absent when Node runs on the host.
+      properties:
+        exec:
+          type: string
+          description: Command prefix that runs `npx --no-install storybook-addon-designbook …` where Node runs, landing in the config dir.
+          examples: ["ddev exec --raw -d /var/www/html/web/themes/custom/acme"]
     component:
       type: object
       description: Component source location and namespace.

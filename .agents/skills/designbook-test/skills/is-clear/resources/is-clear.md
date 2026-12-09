@@ -8,7 +8,7 @@ Storybook, create a workflow document, or modify files.
 If `<workflow>` is missing, run:
 
 ```bash
-npx storybook-addon-designbook workflow definitions
+designbook workflow definitions
 ```
 
 Print the returned ids and stop. Otherwise verify the requested id is present. If
@@ -19,7 +19,7 @@ it is not, print `Unknown workflow: <id>` and the available ids, then stop.
 Run:
 
 ```bash
-npx storybook-addon-designbook workflow discover <workflow>
+debosh workflow discover <workflow>
 ```
 
 The response contains the template and the matched planning blocks. It is a
@@ -78,5 +78,5 @@ For an unclear answer:
 **Suggestion:** <the smallest rule, schema, or instruction change that would make the answer explicit>.
 ```
 
-Emit no prose outside that block. Do not call `workflow create`, `workflow
+Emit no prose outside that block. Do not call `debosh workflow create`, `workflow
 validate`, `workflow start`, `workflow done`, or `execute-workflow`.

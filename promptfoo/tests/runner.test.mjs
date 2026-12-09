@@ -511,7 +511,7 @@ test("generated main/verify configs isolate setup and preserve paths", async (t)
   };
   const main = await generate([]);
   assert.match(main.prompts[0], /Read .*SKILL\.md/);
-  assert.doesNotMatch(main.prompts[0], /MD-plan engine|_debo plan build/);
+  assert.doesNotMatch(main.prompts[0], /MD-plan engine|debosh plan build/);
   assert.match(main.prompts[0], /Preserve saved plans until scoring/);
   const mainIntake = yaml.load(await readFile(main.tags.intake_config, "utf8"));
   assert.equal(mainIntake.tests[0].vars.case, "design-shell");

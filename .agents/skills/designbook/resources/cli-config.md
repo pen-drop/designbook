@@ -1,36 +1,37 @@
 # CLI: config
 
-Output shell export statements for `designbook.config.yml` values. Used to bootstrap every Bash block.
+Print the resolved `designbook.config.yml` as JSON.
 
 ```bash
- config
+debosh config
 ```
 
-No options. Reads `designbook.config.yml` from the current directory (or `$DESIGNBOOK_HOME`).
+No options. Every path value is relative to the config dir (`debosh --where`
+prints that dir on the host).
 
-**Output:** Shell export statements, one per line:
+## `cli.exec` — the transport
 
-```bash
-export DESIGNBOOK_HOME='/abs/path/to/theme'
-export DESIGNBOOK_DATA='/abs/path/to/.designbook'
-export DESIGNBOOK_EXTENSIONS='designbook-css-tailwind,designbook-drupal'
-export DESIGNBOOK_EXTENSION_SKILLS='designbook-css-tailwind,designbook-drupal'
-designbook() { (cd '/abs/path/to/theme' && npx storybook dev "$@"); }
-export DESIGNBOOK_CMD='designbook'
-```
+`cli.exec` in `designbook.config.yml` is the one place that says where the CLI
+runs. The `debosh` launcher reads it:
 
-Key variables:
-- `DESIGNBOOK_HOME` — theme/Storybook app directory
-- `DESIGNBOOK_DATA` — `.designbook` data directory (tokens, sections, workflows)
-- `DESIGNBOOK_CMD` — shell function that starts the Storybook dev server (not the CLI)
-- `DESIGNBOOK_EXTENSIONS` — comma-separated extension IDs
-- `DESIGNBOOK_EXTENSION_SKILLS` — comma-separated skill IDs from extensions
+| `cli.exec` | `debosh <command> …` runs |
+|---|---|
+| unset | the project's `storybook-addon-designbook` CLI with host Node, cwd = config dir |
+| `"<prefix>"` | `<prefix> npx --no-install storybook-addon-designbook <command> …`, cwd = config dir |
 
-**Usage:** Always `eval` at the top of every Bash block:
+A ddev project whose Node runs in the web container sets
+`cli.exec: "ddev exec --raw -d /var/www/html/<theme path>"` (`--raw` keeps ddev from
+re-parsing arguments through bash). A project served through a
+bakers `provision_exec` key `designbook` routes `debosh <args>` to
+`provision_exec('designbook', [args])`.
 
-```bash
-_debo() { npx storybook-addon-designbook "$@"; }
-eval "$(_debo config)"
-```
+Install runs on the host from the project dir until `write-config` has written
+the config; `cli.exec` applies afterwards.
 
-> **Important:** `DESIGNBOOK_CMD` / `designbook()` starts the Storybook dev server — it is **not** the CLI entry point. Always use `_debo` for CLI commands.
+When the CLI cannot be reached, the launcher prints
+`debosh: cannot reach the Designbook CLI; expected …` and exits 127.
+
+`cmd:` validators (e.g. `backend_cmd.validate_cmd`) run inside the CLI's runtime, where no
+launcher is guaranteed, so they call `npx storybook-addon-designbook` directly.
+
+`designbook.cmd` starts the Storybook dev server; it is not the CLI.

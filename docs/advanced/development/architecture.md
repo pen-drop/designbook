@@ -8,7 +8,7 @@ Designbook has three product parts plus a private documentation site.
 
 ## Part 2 — Storybook addon
 
-`packages/storybook-addon-designbook/`. TypeScript CLI, Storybook preset, config loader (`src/shared/config.ts`), planning sources (`src/shared/planning-sources.ts`). Public command surface: `npx storybook-addon-designbook` / `_debo`.
+`packages/storybook-addon-designbook/`. TypeScript CLI, Storybook preset, config loader (`src/shared/config.ts`), planning sources (`src/shared/planning-sources.ts`). Public command surface: `designbook` (the `packages/designbook/` launcher, which runs the project's own `storybook-addon-designbook`).
 
 ## Part 3 — Integration skills
 

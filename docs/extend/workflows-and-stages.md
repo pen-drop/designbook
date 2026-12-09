@@ -4,7 +4,7 @@ A workflow is a Markdown plan of stages. A stage is the filename of a task. Cont
 
 ## How a contribution enters a run
 
-1. The agent runs `npx storybook-addon-designbook intake <workflow>`.
+1. The agent runs `debosh intake <workflow>`.
 2. Intake resolves the skills root and plugin sources, then `resolveFiles` for tasks, rules, and blueprints.
 3. Files without `trigger`/`filter` are skipped when `requireWhen` is true (rules and many resources). Task files may match unconditionally.
 4. `filter: extensions: stitch` requires that extension id. `filter: backend: drupal` requires `backend: drupal`. `filter: frameworks.css: tailwind` requires Tailwind.

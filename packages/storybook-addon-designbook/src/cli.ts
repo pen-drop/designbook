@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { Command } from 'commander';
-import { loadConfig, normalizeExtensions, getExtensionIds, getExtensionSkillIds } from './shared/config.js';
+import { findConfig, keepPathsAbsolute, loadConfig, relConfig } from './shared/config.js';
 import { validateData } from './validation/data.js';
 import { validateEntityMapping } from './validation/entity-mapping.js';
+import { installOut } from './cli/io.js';
 import { register as registerIntake } from './cli/intake.js';
 import { register as registerPlan } from './cli/plan.js';
 import { register as registerFile } from './cli/file.js';
@@ -28,64 +29,20 @@ function printJson(label: string, valid: boolean, errors?: string[], warnings?: 
   process.exitCode = valid ? 0 : 1;
 }
 
+// Every path the CLI reads or prints is relative to the config dir, wherever it is called from.
+const configPath = findConfig();
+if (configPath) process.chdir(dirname(configPath));
+else keepPathsAbsolute();
+
 const program = new Command();
 
 program.name('storybook-addon-designbook').description('Designbook CLI utilities');
 
 program
   .command('config')
-  .description('Output shell export statements for designbook.config.yml values')
+  .description('Print the resolved designbook.config.yml as JSON (paths relative to the config dir)')
   .action(() => {
-    const config = loadConfig();
-
-    for (const [key, value] of Object.entries(config)) {
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue;
-
-      // Skip internal properties and designbook.* nested keys (handled explicitly below)
-      if (key === 'data' || key === 'workspace') continue;
-      if (key.startsWith('designbook.')) continue;
-
-      if (Array.isArray(value)) {
-        if (key === 'extensions') {
-          // extensions: normalize to objects, then emit ids and skills separately
-          const entries = normalizeExtensions(value);
-          const ids = getExtensionIds(entries).replace(/'/g, "'\\''");
-          const skills = getExtensionSkillIds(entries).replace(/'/g, "'\\''");
-          console.log(`export DESIGNBOOK_EXTENSIONS='${ids}'`);
-          console.log(`export DESIGNBOOK_EXTENSION_SKILLS='${skills}'`);
-          continue;
-        }
-        const envName = 'DESIGNBOOK_' + key.toUpperCase();
-        const escaped = value.join(',').replace(/'/g, "'\\''");
-        console.log(`export ${envName}='${escaped}'`);
-        continue;
-      }
-
-      const parts = key.split('.');
-      const envParts = parts.map((p) => (p === 'frameworks' ? 'FRAMEWORK' : p.toUpperCase()));
-      const envName = 'DESIGNBOOK_' + envParts.join('_');
-
-      const escaped = String(value).replace(/'/g, "'\\''");
-      console.log(`export ${envName}='${escaped}'`);
-    }
-
-    // Explicit: DESIGNBOOK_HOME, DESIGNBOOK_DATA. There is no static Storybook URL —
-    // the live server is always started via `storybook start` and its port read
-    // back from `storybook status`.
-    const home = config['designbook.home'] as string | undefined;
-    const data = config['designbook.data'] as string | undefined;
-    if (home) console.log(`export DESIGNBOOK_HOME='${home.replace(/'/g, "'\\''")}'`);
-    if (data) console.log(`export DESIGNBOOK_DATA='${data.replace(/'/g, "'\\''")}'`);
-
-    // DESIGNBOOK_CMD: shell function that runs from DESIGNBOOK_HOME
-    const cmd = config['designbook.cmd'] as string | undefined;
-    if (cmd) {
-      const runDir = (home ?? process.cwd()).replace(/'/g, "'\\''");
-      console.log(`designbook() { (cd '${runDir}' && ${cmd} "$@"); }`);
-      console.log(`export DESIGNBOOK_CMD='designbook'`);
-    }
-
-    // Derive SDC provider from drupal.theme
+    console.log(JSON.stringify(relConfig(loadConfig()), null, 2));
   });
 
 const validate = program.command('validate').description('Validate Designbook artifacts against schemas');
@@ -146,6 +103,8 @@ program
       console.log(JSON.stringify({ ok: true, vars: [], fonts: [], skipped: (e as Error).message }));
     }
   });
+
+installOut(program);
 
 // Register submodules
 registerIntake(program);

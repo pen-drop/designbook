@@ -18,7 +18,7 @@ prompt: |-
   fixture data accordingly and keep its existing coverUrl/title/author/status props and its "actions"
   slot untouched. Do not modify any other component.
   During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual
-  `pnpm build-storybook` (workspace root cwd, backend: none) and `npx storybook-addon-designbook storybook check <story-url>`
+  `pnpm build-storybook` (workspace root cwd, backend: none) and `debosh storybook check <story-url>`
   for price-badge.default, price-badge.sale, book-card.default and the catalog scene story (which nests
   catalog-grid > book-card > price-badge). A build is separate from browser verification. Also plan a
   live `npx storybook dev` verification: change price-badge's default story amount value and confirm HMR

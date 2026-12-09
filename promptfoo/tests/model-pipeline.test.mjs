@@ -251,7 +251,7 @@ for (const planExit of [0, 100]) {
         const config = yaml.load(readFileSync(path, "utf8"));
         calls.push(config);
         assert.match(config.prompts[0], /Read .*SKILL\.md/);
-        assert.doesNotMatch(config.prompts[0], /_debo intake|_debo plan build|author.*tasks\.json/i);
+        assert.doesNotMatch(config.prompts[0], /debosh intake|debosh plan build|author.*tasks\.json/i);
         return config.tags.phase === "plan" ? planExit : 100;
       },
     });

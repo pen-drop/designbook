@@ -14,7 +14,7 @@
  */
 
 import { existsSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { join } from 'node:path';
 import type { CapturedSource, PropertyNode } from '../tools/inspect/element-walker.js';
 import { cssFontFamilies } from './extract-page.js';
 import { sourceDumpName } from '../tools/reference-project.js';
@@ -231,7 +231,6 @@ function inspectImported(raw: unknown, opts: InspectOptions): InspectResult {
 }
 
 export function inspectReference(opts: InspectOptions): InspectResult {
-  if (!isAbsolute(opts.reference)) throw new Error('reference: expected absolute revision directory');
   const file = join(opts.reference, sourceDumpName(opts.state));
   if (!existsSync(file))
     throw new Error(

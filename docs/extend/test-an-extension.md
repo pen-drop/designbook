@@ -17,8 +17,8 @@ Do not modify the fixtures.
 **Shell**
 
 ```bash
-npx storybook-addon-designbook intake extract-reference --config-dir fixtures/drupal-stitch --palette
-npx storybook-addon-designbook intake extract-reference --config-dir fixtures/drupal-petshop --palette
+debosh intake extract-reference --config-dir fixtures/drupal-stitch --palette
+debosh intake extract-reference --config-dir fixtures/drupal-petshop --palette
 ```
 
 Expect Stitch rules only on the stitch fixture. That is the observable config effect.

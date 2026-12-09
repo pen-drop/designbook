@@ -8,6 +8,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSy
 import { tmpdir } from 'node:os';
 import { Command, CommanderError } from 'commander';
 import { register as registerPlan } from '../plan.js';
+import { relPath } from '../../shared/config.js';
 import { serializePlan, parsePlan, planDigest, type Plan } from '../../workflow/plan-document.js';
 import { renderCompositionTree, type CompositionTree } from '../../workflow/plan-composition.js';
 import { compilePlannedMapping } from '../../workflow/plan-composition-result.js';
@@ -620,7 +621,7 @@ describe('plan build --name', () => {
       expect(process.exitCode ?? 0).toBe(0);
       const result = JSON.parse(out);
       expect(result.ok).toBe(true);
-      expect(result.plan).toBe(join(dataDir, 'plans', `${today}-panel-removal`, 'plan.md'));
+      expect(result.plan).toBe(relPath(join(dataDir, 'plans', `${today}-panel-removal`, 'plan.md')));
       expect(existsSync(result.plan)).toBe(true);
     } finally {
       process.exitCode = undefined;
@@ -667,8 +668,8 @@ describe('plan build --name', () => {
           'json',
         ]),
       );
-      expect(first.plan).toBe(join(dataDir, 'plans', `${today}-panel-removal`, 'plan.md'));
-      expect(second.plan).toBe(join(dataDir, 'plans', `${today}-panel-removal-2`, 'plan.md'));
+      expect(first.plan).toBe(relPath(join(dataDir, 'plans', `${today}-panel-removal`, 'plan.md')));
+      expect(second.plan).toBe(relPath(join(dataDir, 'plans', `${today}-panel-removal-2`, 'plan.md')));
       expect(existsSync(first.plan)).toBe(true);
       expect(existsSync(second.plan)).toBe(true);
     } finally {

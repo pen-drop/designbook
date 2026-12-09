@@ -3,7 +3,7 @@
 Probe a compiled stylesheet for expected CSS custom properties and font families.
 
 ```text
-Usage: storybook-addon-designbook guard-css [options]
+Usage: debosh guard-css [options]
 
 Verify token vars and fonts resolve in a compiled stylesheet probe
 
@@ -16,7 +16,7 @@ Options:
 ```
 
 ```bash
-npx storybook-addon-designbook guard-css --probe path/to/probe.html --vars --color-brand,--font-sans --fonts Inter
+debosh guard-css --probe path/to/probe.html --vars --color-brand,--font-sans --fonts Inter
 ```
 
 Defaults: `--vars` and `--fonts` are empty strings, so an invocation without lists or `--tokens` does not assert names. `--tokens` adds each declared name in full, so `--text-display--weight` stays one name. The `css-generate` workflow's `guard-css` task is the usual caller after `compile-css`. Tailwind projects use this after `@theme` emission.

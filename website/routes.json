@@ -28,6 +28,7 @@
   "/integrations/bakers",
   "/advanced/",
   "/advanced/cli/",
+  "/advanced/cli/transport",
   "/advanced/cli/config",
   "/advanced/cli/validate",
   "/advanced/cli/guard-css",

@@ -14,6 +14,9 @@ Three directions:
 - **sync**: `sync-to`, verified by `sync-verify`.
 - **design, then sync**: both, in that order.
 
+In a run whose project serves a `provision_exec` key `designbook`, `debosh <args>` means
+`provision_exec('designbook', [args])`, never a host process.
+
 ## bb-gates
 
 | Type | Gates |
@@ -31,14 +34,14 @@ Three directions:
 ### bb-phase-work
 
 Propose the direction from the ticket and offer **design**, **sync** and **design, then sync**; a
-person confirms it (`designbook:direction`), also when the ticket states one. Then name the
-workflow, its targets and the reference source from the ticket or `vision.md`, or none.
+person confirms it (`designbook:direction`), even when stated. Then name the
+workflow, targets and reference source from the ticket or `vision.md`, or none.
 
 ## bb-state-plan
 
 ### bb-phase-work
 
-1. Reference source named: run `extract-reference` as a separate capture. None: record
+1. Reference source named: run `extract-reference` separately. None: record
    `not_required` with reason; `designbook:reference` passes without a question.
 2. Propose the structure: the scenes, entities and view modes, views/lists, components, shell and
    tokens touched. Write the build overview: per part count, names and new, reused or changed
@@ -51,10 +54,8 @@ workflow, its targets and the reference source from the ticket or `vision.md`, o
 5. Commit sealed plan and reference artifacts.
 
 Hand off the sealed plan as the ticket's plan: path, git revision, digest, the build overview
-and the unmodified `plan tree <plan>` output. Name every difference between confirmed structure
+and the unmodified `debosh plan tree <plan>` output. Name every difference between confirmed structure
 and tree; never drop one.
-
-*Design, then sync* seals the design plan; `sync-to` follows in working.
 
 **Direct edit.** A change to one existing file that keeps its component's props and slots
 skips reference, structure, overview and sealed plan: the plan names the file.
@@ -63,7 +64,7 @@ skips reference, structure, overview and sealed plan: the plan names the file.
 
 ### bb-phase-work
 
-Reproduce with the direction's verify skill, stop at its findings, then plan as above.
+Reproduce with the direction's verify skill, stop at findings, then plan.
 
 ## bb-state-working
 
@@ -76,7 +77,7 @@ record evidence path, score, commit and reference revision.
 *Design, then sync*: after that `design-verify`, seal and commit a `sync-to` plan the same way,
 execute it, then `sync-verify`.
 
-A direct edit: `instructions --file <path>`, edit, then `validate file <path>` until exit 0.
+A direct edit: `debosh instructions --file <path>`, edit, then `debosh validate file <path>` until exit 0.
 
 ## bb-state-review
 

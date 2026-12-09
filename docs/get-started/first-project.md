@@ -39,6 +39,6 @@ designbook:
   home: .
 ```
 
-**Done when:** `designbook.config.yml` exists, Storybook is wired, and `npx storybook-addon-designbook config` from the project directory prints `DESIGNBOOK_BACKEND` and `DESIGNBOOK_FRAMEWORK_*` matching those answers.
+**Done when:** `designbook.config.yml` exists, Storybook is wired, and `debosh config` from the project directory prints `backend` and `frameworks.*` matching those answers.
 
 Configuration keys and discovery are explained in [Project configuration](/extend/configuration).

@@ -26,7 +26,7 @@ Applies only when consuming source evidence with role `reference`. The explicitl
    or under-scoped, return a **ReferenceNeed YAML block** in the final response
    and stop before sealing the consuming plan. Fill every field below with the
    caller’s scope and unresolved decisions so another start can resume it. Shape (single contract — same fields the CLI
-   `reference approval-check --need` covers):
+   `debosh reference approval-check --need` covers):
 
    ```yaml
    kind: ReferenceNeed
@@ -47,7 +47,7 @@ Applies only when consuming source evidence with role `reference`. The explicitl
    Text-only work that needs no new visuals records its limitation and skips
    inventing a ReferenceNeed.
 3. **Link and confirm suitability** before binding a published revision. Resolve
-   the live Storybook URL with `storybook status`; `GET <url>/__designbook/references/<id>/<revision>`
+   the live Storybook URL with `debosh storybook status`; `GET <url>/__designbook/references/<id>/<revision>`
    lists the revision's captures, each with its `storyId`. Show the user the exact
    `<id>/<revision>`, the capture tuples (subject · view · state) relevant to the
    request, and one link `<url>/?path=/story/<storyId>` per tuple. Then ask:
@@ -63,7 +63,7 @@ Applies only when consuming source evidence with role `reference`. The explicitl
    approval confirms the captured evidence. Completion: the recorded decision names
    the revision, scope, answer and links, and every bound revision has `answer: yes`.
 4. Before `plan build` for a workflow consuming a source `reference` revision, run
-   `_debo reference approval-check --reference <revisionDir> --need <json>`
+   `debosh reference approval-check --reference <revisionDir> --need <json>`
    ([CLI workflow](../../resources/cli-workflow.md)). Exit 0 with matching
    fingerprint and covering scope is required; otherwise retain the ReferenceNeed
    blockade with the check's exact reason.

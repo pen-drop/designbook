@@ -74,7 +74,7 @@ Only the matching one is loaded. No workflow changes needed to support new frame
 Validation runs automatically via the workflow CLI — do **not** invoke `ajv` or any schema validator directly.
 
 ```bash
-workflow validate $WORKFLOW_NAME
+debosh workflow validate $WORKFLOW_NAME
 ```
 
 One JSON line per registered file; `"valid": false` means fix and re-run. See `@designbook/resources/workflow-execution.md` for the full fix loop.
@@ -109,7 +109,7 @@ Each `.jsonata` file is self-contained with an embedded config block:
 ( /* Your JSONata expression */ )
 ```
 
-Place `.jsonata` files under `$DESIGNBOOK_DATA/[skill-name]/` — not in the skill directory.
+Place `.jsonata` files under `<data dir>/[skill-name]/` (`designbook.data` from `debosh config`) — not in the skill directory.
 
 ## Referencing Skill Resources
 
@@ -123,7 +123,7 @@ Resolves to `.agents/skills/designbook-drupal/components/resources/shell-generat
 
 ## Configuration
 
-The `designbook` skill Phase 0 bootstrap (from `resources/workflow-execution.md`) bootstraps `$DESIGNBOOK_CMD` and all `DESIGNBOOK_*` env vars from `designbook.config.yml`. This runs before any workflow command.
+There is no bootstrap: every `debosh <command> …` finds `designbook.config.yml` itself, and `debosh plan instructions` delivers task and rule bodies with `$DESIGNBOOK_*` already expanded. `debosh config` prints the resolved config as JSON.
 
 ## Component Reference Convention
 

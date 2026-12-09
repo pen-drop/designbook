@@ -9,10 +9,6 @@ prompts:
       You are working in the directory {{workspace}}. It contains
       `designbook.config.yml` and a `.agents/skills/designbook` skill tree.
 
-      Set up the CLI once:
-        _debo() { npx storybook-addon-designbook "$@"; }
-        eval "$(_debo config)"
-
       Use the installed `extract-reference` skill. Follow the resolved CLI intake
       context and its applicable instructions.
 
@@ -22,19 +18,19 @@ prompts:
       `reference`. No prelude.
 
       Drive the real capture IO and the new engine:
-        - `_debo reference capture-location --capture <block.json> --workflow-id <id>`
-        - `_debo reference save --reference <dir> --url https://example.com --state rest --session anonymous`
-        - `_debo reference inspect --reference <dir> --state rest --locator "body > div"`
-        - `_debo reference capture-image --reference <dir> --path desktop--main--rest.png --url https://example.com --selector "body > div" --width 1280 --session anonymous`
-      Then author the MD plan via `_debo plan build extract-reference --tasks
+        - `debosh reference capture-location --capture <block.json> --workflow-id <id>`
+        - `debosh reference save --reference <dir> --url https://example.com --state rest --session anonymous`
+        - `debosh reference inspect --reference <dir> --state rest --locator "body > div"`
+        - `debosh reference capture-image --reference <dir> --path desktop--main--rest.png --url https://example.com --selector "body > div" --width 1280 --session anonymous`
+      Then author the MD plan via `debosh plan build extract-reference --tasks
       <tasks.json> --name <a concrete name for this initiative> --format json` (using the intake
       context's `plans_dir` plus a concrete `--name`), embedding `Reference`,
       `DesignReference` and their definitions in `## Schemas`, with the confirmed
-      capture block as the publish task's params. `_debo plan validate <plan>`,
-      `_debo plan seal <plan>` — use the exact `plan` value `plan build` returned,
+      capture block as the publish task's params. `debosh plan validate <plan>`,
+      `debosh plan seal <plan>` — use the exact `plan` value `plan build` returned,
       never reconstruct a path from `plans_dir` — then execute each step with
-      `_debo plan done <plan>`. Author the `meta.yml` observation metadata for the
-      publish step, and publish with `_debo reference publish --capture <block.json>
+      `debosh plan done <plan>`. Author the `meta.yml` observation metadata for the
+      publish step, and publish with `debosh reference publish --capture <block.json>
       --workflow-id <id> --owner <plan> --contract <contract.json>`.
 
       Report the revision directory and the produced files.

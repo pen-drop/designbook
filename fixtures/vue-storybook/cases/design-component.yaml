@@ -13,7 +13,7 @@ prompt: |-
   each image's computed width and height, shape and visible text.
   During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual
   `pnpm build-storybook` (workspace root cwd, backend: none), artifact validation, and
-  `npx storybook-addon-designbook storybook check <story-url>` for every affected story. Run browser
+  `debosh storybook check <story-url>` for every affected story. Run browser
   observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from
   browser verification.
   After execution save evidence JSON from actual command outputs and browser observations, as specified

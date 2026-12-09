@@ -38,15 +38,15 @@ prompt: |
      (glob designbook/references/*/*--entity-paragraph-signage-full--rest.png). Record its
      sha256 (run `sha256sum` on it) and copy the file aside to
      designbook/sync-verify-run1-reference.png so run 2 cannot overwrite your evidence.
-  3. Record run-1 workflow status from: npx storybook-addon-designbook workflow summary --workflow <id> --json
+  3. Record run-1 workflow status from: debosh workflow summary --workflow <id> --json
 
   MUTATE THE REFERENCE (the mapped Storybook component):
   4. Edit components/signage/signage.twig to make a clearly VISIBLE rendering change — e.g.
      add a visible background utility class to the outer <section> (such as adding
      "bg-red-500 min-h-96" to its class list) so the recaptured reference render visibly
      differs. Save the file.
-  5. Restart Storybook so the change is served: npx storybook-addon-designbook storybook start --force
-     Wait for readiness (npx storybook-addon-designbook storybook status shows a url).
+  5. Restart Storybook so the change is served: debosh storybook start --force
+     Wait for readiness (debosh storybook status shows a url).
 
   RUN 2:
   6. Run the "/debo sync-verify paragraph.signage.full" workflow again to completion.

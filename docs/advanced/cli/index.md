@@ -1,6 +1,8 @@
 # CLI overview
 
-The Designbook CLI is `npx storybook-addon-designbook`. Inside skills it is also `_debo`. There are no `/debo-*` shell aliases.
+The Designbook CLI is one notation: `debosh <command> …`. There are no `/debo-*` shell aliases, no shell function and no `eval`.
+
+Install once with `npm i -g debosh`. The launcher finds `designbook.config.yml`, and `cli.exec` in it picks where the CLI runs (host, ddev container or another prefix). Printed paths are relative to the config directory. Details: [launcher and transport](/advanced/cli/transport).
 
 Verify syntax against a just-built binary:
 
@@ -12,7 +14,7 @@ node packages/storybook-addon-designbook/dist/cli.js --help
 Top-level help (built addon):
 
 ```text
-Usage: storybook-addon-designbook [options] [command]
+Usage: designbook [options] [command]
 
 Designbook CLI utilities
 
@@ -20,8 +22,7 @@ Options:
   -h, --help                   display help for command
 
 Commands:
-  config                       Output shell export statements for
-                               designbook.config.yml values
+  config                       Print the resolved config as JSON
   validate                     Validate Designbook artifacts against schemas
   guard-css [options]          Verify token vars and fonts resolve in a compiled
                                stylesheet probe

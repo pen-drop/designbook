@@ -3,7 +3,7 @@
 Save, capture, validate, and query a capture revision.
 
 ```text
-Usage: storybook-addon-designbook reference [options] [command]
+Usage: debosh reference [options] [command]
 
 Save, capture, validate and query a capture revision through the CLI.
 
@@ -53,7 +53,7 @@ Commands:
 ## query
 
 ```text
-Usage: storybook-addon-designbook reference query [options]
+Usage: debosh reference query [options]
 
 Read the fixed package after checking its intake fingerprint.
 
@@ -66,4 +66,4 @@ Options:
 
 `publish` does not validate observations; the human decides screenshots are right. `approval-write` / `approval-check` seal that decision. Run `prelude` before `capture-location` because the revision digest covers the prelude.
 
-Each child has additional options; run `npx storybook-addon-designbook reference <child> --help` for flags. Do not invent a `config-verify` command here.
+Each child has additional options; run `debosh reference <child> --help` for flags. Do not invent a `config-verify` command here.

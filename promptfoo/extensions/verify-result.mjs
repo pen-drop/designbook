@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 // design-verify writes its deterministic fidelity score to a file
-// (`_debo verify score --output …/verify-score.json`): { score,
+// (`debosh verify score --output …/verify-score.json`): { score,
 // passed, issue_count, checks }. The harness reads that file rather than the plan,
 // since the MD-plan engine no longer stores task results in the plan.
 function findScoreFile(root) {

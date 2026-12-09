@@ -165,7 +165,6 @@ export function importObservations(
   value: unknown,
   contract: ReferenceContract,
 ): ReferenceObservationDocument {
-  if (!isAbsolute(directory)) throw new Error('reference: expected absolute revision directory');
   const doc = parseObservationDocument(value, contract);
   const target = join(directory, sourceDumpName(doc.state));
   assertUnpublishedTarget(target);

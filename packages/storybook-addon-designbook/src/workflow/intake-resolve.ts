@@ -13,7 +13,14 @@
 
 import { readFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join } from 'node:path';
-import { findConfig, loadConfig, resolveSkillsRoot, type DesignbookConfig } from '../shared/config.js';
+import {
+  findConfig,
+  loadConfig,
+  relConfig,
+  relPath,
+  resolveSkillsRoot,
+  type DesignbookConfig,
+} from '../shared/config.js';
 import { resolveSkillSources } from './skill-resolver.js';
 import type { SkillSource } from '../shared/skill-sources.js';
 import { resolveWorkflowFile } from '../cli/workflow-discovery.js';
@@ -181,7 +188,7 @@ class ContextRegistry {
       key = `${key}-${i}`;
     }
     this.usedKeys.add(key);
-    const entry: ContextEntry = { key, kind, source, content: readFileSync(source, 'utf8') };
+    const entry: ContextEntry = { key, kind, source: relPath(source), content: readFileSync(source, 'utf8') };
     this.bySource.set(source, entry);
     return key;
   }
@@ -254,7 +261,7 @@ export async function resolveIntakeContext(
           schema: schemaOf(entry),
           submission: ((entry.submission as string | undefined) ?? 'data') === 'direct' ? 'direct' : 'data',
           validators: (entry.validators as string[] | undefined) ?? [],
-          ...(entry.path ? { path: entry.path as string } : {}),
+          ...(entry.path ? { path: relPath(entry.path as string) } : {}),
         };
         const glob =
           typeof entry.glob === 'string'
@@ -262,7 +269,7 @@ export async function resolveIntakeContext(
             : typeof entry.path === 'string'
               ? templateGlob(entry.path)
               : undefined;
-        if (glob) outputs[key]!.glob = glob;
+        if (glob) outputs[key]!.glob = relPath(glob);
       }
       const paramsFm = fm?.params as { required?: string[] } | undefined;
       const params_schema: Record<string, unknown> = {
@@ -281,7 +288,7 @@ export async function resolveIntakeContext(
         outputs,
         params_schema,
         ...(Object.keys(resolves).length ? { resolves } : {}),
-        source: taskFile,
+        source: relPath(taskFile),
       });
     }
     return contracts;
@@ -338,7 +345,7 @@ export async function resolveIntakeContext(
         group.context.push({
           key: `ctx:${basename(f.source).replace(/\.md$/, '')}`,
           kind: f.kind,
-          source: f.source,
+          source: relPath(f.source),
           content: readFileSync(f.source, 'utf8'),
         });
       }
@@ -369,8 +376,8 @@ export async function resolveIntakeContext(
 
   return {
     workflow: workflowId,
-    plans_dir: `${String(config.data)}/plans`,
-    config: config as Record<string, unknown>,
+    plans_dir: `${relPath(String(config.data))}/plans`,
+    config: relConfig(config) as Record<string, unknown>,
     definitions,
     context: registry.toRecord(),
     steps,

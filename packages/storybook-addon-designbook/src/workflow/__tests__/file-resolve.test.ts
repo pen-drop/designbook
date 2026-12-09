@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { copyFileSync, mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { loadConfig } from '../../shared/config.js';
+import { loadConfig, relPath } from '../../shared/config.js';
 import { listWorkflowDefinitions } from '../../cli/workflow-discovery.js';
 import { globSync } from 'glob';
 import { parseFrontmatter } from '../../shared/planning-sources.js';
@@ -49,7 +49,7 @@ describe('resolveFileContext', { timeout: 30_000 }, () => {
   it('accepts a path relative to the working directory', async () => {
     const file = relative(process.cwd(), join(workspace, 'components/card/card.component.yml'));
     const ctx = await resolveFileContext(file, opts());
-    expect(ctx.file).toBe(join(workspace, 'components/card/card.component.yml'));
+    expect(ctx.file).toBe(relPath(join(workspace, 'components/card/card.component.yml')));
   });
 
   it('tells a default story from a variant story', async () => {

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { Command, CommanderError } from 'commander';
 import { register } from '../file.js';
-import { loadConfig } from '../../shared/config.js';
+import { loadConfig, relPath } from '../../shared/config.js';
 
 const workspaceRoot = resolve(process.cwd(), '../../');
 const fixture = join(workspaceRoot, 'fixtures/drupal-petshop/designbook.config.yml');
@@ -71,7 +71,7 @@ describe('instructions --file', () => {
     const { stdout, exitCode } = await runCli(['instructions', '--file', file, ...ws()]);
     expect(exitCode).toBe(0);
     const out = JSON.parse(stdout);
-    expect(out).toMatchObject({ file, task: 'write-component', output: 'component-definition' });
+    expect(out).toMatchObject({ file: relPath(file), task: 'write-component', output: 'component-definition' });
     expect(out.schema).toHaveProperty('$ref');
     expect(Object.keys(out.definitions).length).toBeGreaterThan(0);
     expect(out.context.some((c: { source: string }) => c.source.endsWith('sdc-components.md'))).toBe(true);
@@ -102,7 +102,7 @@ describe('validate file', () => {
     const { stdout, stderr, exitCode } = await runCli(['validate', 'file', file, ...ws()]);
     expect(stderr).toBe('');
     expect(exitCode).toBe(0);
-    expect(JSON.parse(stdout)).toMatchObject({ file, valid: true, errors: [] });
+    expect(JSON.parse(stdout)).toMatchObject({ file: relPath(file), valid: true, errors: [] });
   });
 
   it('fails an invalid one', async () => {

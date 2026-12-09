@@ -206,6 +206,11 @@ describe('capture-matrix: planning', () => {
     expect(navOpen.frozen).toBe(false);
   });
 
+  it('keeps a relative output dir relative in job paths', () => {
+    const jobs = planCaptureMatrix(matrixCellsFromMeta(meta), [{ name: 'sm', width: 640 }], 'shots', () => false);
+    expect(jobs.map((j) => j.outPath)).toContain('shots/sm--nav--open.png');
+  });
+
   it('drops cells whose breakpoint has no known width', () => {
     const cells: MatrixCell[] = [
       { element: 'x', selector: 'x', state: 'rest', session: 'anonymous', steps: [], breakpoint: 'unknown' },
@@ -305,6 +310,9 @@ describe('reference CLI surface', () => {
     );
     const capture = program.commands.find((command) => command.name() === 'capture')!;
     expect(capture.commands.map((command) => command.name())).toEqual(['matrix']);
+    const matrix = capture.commands[0]!;
+    expect(matrix.options.map((o) => o.long)).toContain('--out-dir');
+    expect(matrix.options.map((o) => o.long)).not.toContain('--out');
   });
 
   it('reference image prints PNG dimensions without pixel bytes', async () => {

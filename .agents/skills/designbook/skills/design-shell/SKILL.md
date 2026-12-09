@@ -5,4 +5,4 @@ description: >
   Create or change the application shell. Use for shared header, footer, navigation, or shell content injection.
 ---
 
-First command: `intake design-shell`. Follow the resolved intake context in its output.
+First command: `debosh intake design-shell`. Follow the resolved intake context in its output.

@@ -1,15 +1,15 @@
 # CLI: storybook
 
-Manages the Storybook daemon lifecycle. State is persisted in `$DESIGNBOOK_DATA/storybook.json` (PID/port) and `$DESIGNBOOK_DATA/storybook.log` (output).
+Manages the Storybook daemon lifecycle. State is persisted in `<data dir>/storybook.json` (PID/port) and `<data dir>/storybook.log` (output).
 
-Storybook is **always** started through `storybook start`, never any other way and never a static config URL. It auto-assigns a free port (avoiding whatever else runs on a shared host), so the live base URL is only known after start — read it back from `storybook status` and use that for every index and story URL.
+Storybook is **always** started through `storybook start`, never any other way and never a static config URL. It auto-assigns a free port (avoiding whatever else runs on a shared host), so the live base URL is only known after start — read it back from `debosh storybook status` and use that for every index and story URL.
 
 ## `storybook start`
 
 Start Storybook dev server as a detached daemon, wait until ready.
 
 ```bash
- storybook start [--port <port>] [--force]
+debosh storybook start [--port <port>] [--force]
 ```
 
 | Option | Description |
@@ -29,7 +29,7 @@ Exit 0 if ready, exit 1 on timeout (120s) or error. Errors if already running (u
 Stop a running Storybook daemon.
 
 ```bash
- storybook stop
+debosh storybook stop
 ```
 
 No options. Reads PID from `storybook.json`. SIGTERM → 5s wait → SIGKILL if needed. Removes `storybook.json`.
@@ -39,7 +39,7 @@ No options. Reads PID from `storybook.json`. SIGTERM → 5s wait → SIGKILL if 
 Check if a Storybook daemon is running.
 
 ```bash
- storybook status
+debosh storybook status
 ```
 
 **Response (running):**
@@ -59,7 +59,7 @@ Cleans up stale PID file automatically. May return `"stale": true` if PID file e
 Print Storybook daemon log output.
 
 ```bash
- storybook logs [-f|--follow]
+debosh storybook logs [-f|--follow]
 ```
 
 | Option | Description |
@@ -73,7 +73,7 @@ Without `-f`: prints log content to stdout and exits.
 Restart the Storybook daemon (stop + start).
 
 ```bash
- storybook restart [--port <port>]
+debosh storybook restart [--port <port>]
 ```
 
 | Option | Description |

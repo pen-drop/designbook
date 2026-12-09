@@ -1,7 +1,7 @@
 /** Bounded, read-only observations from one published capture revision. */
 import Ajv from 'ajv';
 import { createHash } from 'node:crypto';
-import { isAbsolute, resolve, relative } from 'node:path';
+import { resolve, relative } from 'node:path';
 import {
   readPublishedCapture,
   type CaptureBinding,
@@ -9,6 +9,7 @@ import {
   type ObservationSample,
 } from './reference-capture.js';
 import { projectPublishedObservations, sourceDumpName } from './reference-project.js';
+import { relPath } from '../shared/config.js';
 
 export type ReferencePackageKind = 'component' | 'composition' | 'tokens' | 'assets';
 export interface ReferenceQueryRequest {
@@ -133,7 +134,6 @@ export function publishedReferenceContract(reference: string): ReferenceQueryCon
   };
 }
 function loadReference(reference: string, suppliedContract: ReferenceQueryContract) {
-  if (!isAbsolute(reference)) fail('reference: expected absolute revision directory');
   const binding = readPublishedCapture(reference);
   const contract = scopedContract(suppliedContract);
   const ajv = new Ajv({ allErrors: true, strict: false });
@@ -221,7 +221,7 @@ function evaluate(request: ReferenceQueryRequest, suppliedContract: ReferenceQue
           for (const id of sample.dependencies.parent_ids) parent(id, sample);
         const capture = extract.captures.find((c) => c.subject === id && c.state === state && c.view === view);
         if (!capture) fail(`Missing screenshot ${id}/${view}/${state}`);
-        captures.push({ ...capture, path: resolve(request.reference, capture.path) });
+        captures.push({ ...capture, path: relPath(resolve(request.reference, capture.path)) });
         // The source owns observed facts only. Target markup and design decisions stay in the plan.
         const material =
           request.package === 'component'

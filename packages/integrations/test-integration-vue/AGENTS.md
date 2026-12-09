@@ -7,9 +7,9 @@ no Drupal theme nesting (no `web/themes/custom/...`).
 
 ## CLI
 
-`_debo` / `npx storybook-addon-designbook` is the command contract. Run the
-command; stdout and stderr are the spec. Every intake starts with `workflow
-discover <id>`.
+`debosh <command>` is the command contract (the launcher on PATH). Run the
+command; stdout and stderr are the spec. Every intake starts with
+`debosh intake <id>`.
 
 ## Symlinks
 

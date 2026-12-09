@@ -4,4 +4,4 @@ description: >
   Define the product vision through a guided conversation. Use when the user mentions the vision, `vision.yml`, or wants to (re)define product goals, audience, or scope.
 ---
 
-First command: `intake vision`. Follow the resolved intake context in its output.
+First command: `debosh intake vision`. Follow the resolved intake context in its output.

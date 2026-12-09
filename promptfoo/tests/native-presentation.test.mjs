@@ -25,7 +25,7 @@ const tree = `Scene "Signage" (standalone) sections/signage/signage.section.scen
 const choices =
   "Choose: execute the saved plan here, hand off without executing, or cancel execution.";
 const build =
-  "_debo plan build design-entity --tasks tasks.json --name design-entity --format json";
+  "debosh plan build design-entity --tasks tasks.json --name design-entity --format json";
 
 function message(text) {
   return {
@@ -52,7 +52,7 @@ test("nativeEntries keeps assistant prose and command starts, not tool results",
 test("accepts the exact expected tree in assistant prose before the first plan build", () => {
   const result = compositionPresentation(
     [
-      command("_debo plan tree tasks.json --workflow design-entity"),
+      command("debosh plan tree tasks.json --workflow design-entity"),
       message(`Selector table stays.\n\n${tree}`),
       command(build),
     ],
@@ -82,7 +82,7 @@ test("accepts a tree presented after plan build", () => {
 });
 
 test("rejects a tree presented after execution starts", () => {
-  for (const execution of ["execute-workflow plan.md", "_debo plan done plan.md --task write-scene"]) {
+  for (const execution of ["execute-workflow plan.md", "debosh plan done plan.md --task write-scene"]) {
     const result = compositionPresentation(
       [command(build), command(execution), message(tree)],
       tree,
@@ -135,7 +135,7 @@ test("in ask mode the tree precedes the three choices", () => {
 test("a tree that exists only as command output is not presentation", () => {
   const result = compositionPresentation(
     [
-      command("_debo plan tree tasks.json --workflow design-entity"),
+      command("debosh plan tree tasks.json --workflow design-entity"),
       {
         type: "item.completed",
         item: { type: "command_execution", output: tree },

@@ -7,7 +7,7 @@ fixtures:
 prompt: |-
   You are working in {{workspace}}. Invoke /debo design-entity for node.pet teaser.
   Change only the teaser's age prop output to prefix the existing field_age with "Age: ": Bella must show "Age: 3 years". Preserve component ID, all other mapped values, sample identities/tags/data, the model, node.pet full mapping, node.shelter teaser mapping and node.pet default form mapping. Reuse existing pet-card and pet-form; no new components. Render the selected teaser, full neighbor, shelter teaser and default form standalone previews. Full must still show "3 years", shelter "Happy Paws", and the form input title must remain editable with initial value Bella. This changes only a view mapping; preserve the form-mode contract.
-  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `npx storybook-addon-designbook storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
+  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `debosh storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
   After execution save evidence JSON from actual command outputs and browser observations, as specified by debo-test run's evidence contract. The required observation keys and exact expected values are:
     - pet.name: 'Bella'
     - pet.age: 'Age: 3 years'

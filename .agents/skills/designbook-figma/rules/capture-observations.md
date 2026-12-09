@@ -17,13 +17,13 @@ the tools omit a version id.
 
 Translate host-tool answers (or labeled fixture documents) into one
 `designbook-observations` document per state. Store each with
-`_debo reference import --reference <revision-dir> --input <document.json>
+`debosh reference import --reference <revision-dir> --input <document.json>
 --contract <contract.json>`. Confirm native locators with
-`_debo reference inspect --reference <revision-dir> --state <name>
+`debosh reference inspect --reference <revision-dir> --state <name>
 --locator <id> --locator-kind figma-node --contract <contract.json>`.
 Copy declared screenshots and assets with
-`_debo reference capture-image --input` and
-`_debo reference capture-file --input`. Website `_debo reference save --url`
+`debosh reference capture-image --input` and
+`debosh reference capture-file --input`. Website `debosh reference save --url`
 does not store Figma evidence.
 
 Map selected frames and variants to the agreed subjects, views and states.

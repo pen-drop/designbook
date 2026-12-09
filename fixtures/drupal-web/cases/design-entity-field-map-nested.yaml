@@ -25,7 +25,7 @@ prompt: |
     - designbook/entity-mapping/node.release.teaser.jsonata (the mapping)
   Present the composition tree before building the plan. After generating all files, run
   `pnpm build-storybook` in the theme directory, then check each record's preview story with
-  `npx storybook-addon-designbook storybook check <story-url>`; record the story IDs you checked.
+  `debosh storybook check <story-url>`; record the story IDs you checked.
   Execute the workflow now.
 
 assert:

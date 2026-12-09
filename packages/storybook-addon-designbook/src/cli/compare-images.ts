@@ -5,7 +5,7 @@
  * same score) instead of self-graded by the model's visual judgement.
  */
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relPath } from '../shared/config.js';
 import type { Command } from 'commander';
 
 export type CompareSeverity = 'pass' | 'minor' | 'major' | 'critical';
@@ -147,7 +147,7 @@ export function register(program: Command): void {
     .requiredOption('--diff <path>', 'Output diff image path')
     .option('--threshold <n>', 'Per-pixel color threshold 0..1 (default 0.1)', (v) => parseFloat(v))
     .action(async (opts: { reference: string; actual: string; diff: string; threshold?: number }) => {
-      const result = await compareImages(resolve(opts.reference), resolve(opts.actual), resolve(opts.diff), {
+      const result = await compareImages(relPath(opts.reference), relPath(opts.actual), relPath(opts.diff), {
         threshold: opts.threshold,
       });
       console.log(JSON.stringify(result));

@@ -1,34 +1,21 @@
 # config
 
-Print shell export statements for the resolved `designbook.config.yml` / `.yaml`.
+Print the resolved `designbook.config.yml` / `.yaml` as JSON. There are no `export` lines and no shell function. Paths are relative to the config directory.
 
 ```text
-Usage: storybook-addon-designbook config [options]
-
-Output shell export statements for designbook.config.yml values
+Usage: debosh config [options]
 
 Options:
   -h, --help  display help for command
 ```
 
 ```bash
-npx storybook-addon-designbook config
+debosh config
+debosh config --out config.json
 ```
 
-Walk-up discovery and path resolution are implemented in `packages/storybook-addon-designbook/src/shared/config.ts`. Observed keys from `fixtures/vue-storybook`:
+Walk-up discovery and path resolution are implemented in `packages/storybook-addon-designbook/src/shared/config.ts`. The JSON is the loaded config object. Top-level keys include `data`, `technology`, `workspace`, `skills`, `features`, `sessions` and `cli.exec`, plus the flattened dotted keys from the file such as `designbook.home`, `designbook.data`, `dirs.*`, `frameworks.component`, `frameworks.css`, `backend` and `extensions`. The `DESIGNBOOK_*` names come from `buildEnvMap` and are expanded only inside task and rule bodies by `plan instructions`.
 
-```text
-export DESIGNBOOK_BACKEND='none'
-export DESIGNBOOK_EXTENSIONS='website,storybook'
-export DESIGNBOOK_EXTENSION_SKILLS=''
-export DESIGNBOOK_FRAMEWORK_COMPONENT='vue'
-export DESIGNBOOK_FRAMEWORK_CSS='tailwind'
-export DESIGNBOOK_HOME='…/fixtures/vue-storybook'
-export DESIGNBOOK_DATA='…/fixtures/vue-storybook/designbook'
-```
-
-Also emitted: `DESIGNBOOK_DIRS_*`, `DESIGNBOOK_CSS_APP`, `DESIGNBOOK_CSS_DIR`, `DESIGNBOOK_COMPONENT_NAMESPACE`, `DESIGNBOOK_COMPONENT_SRC`, `DESIGNBOOK_TECHNOLOGY`, `DESIGNBOOK_CMD`, and a `designbook()` shell function wrapping `designbook.cmd`.
-
-There are no extra flags. Working directory selects the config file. `DESIGNBOOK_EXTENSION_SKILLS` is empty unless extension objects declare `skill`. `frameworks` becomes `DESIGNBOOK_FRAMEWORK_*` (singular FRAMEWORK) in `buildEnvMap`.
+There are no extra flags. Working directory selects the config file. `extensions` entries are strings or objects; only objects may declare `skill`.
 
 Use this command to confirm an extension or framework is selected before debugging intake. See [project configuration](/extend/configuration).

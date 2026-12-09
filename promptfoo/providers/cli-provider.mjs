@@ -34,7 +34,7 @@ import {
   existsSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, delimiter, dirname, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { createRequire } from "node:module";
 import {
@@ -217,6 +217,8 @@ class CliProvider {
             maxBuffer: 50 * 1024 * 1024,
             env: {
               ...process.env,
+              // The workspace is expected to provide the launcher as <workspace>/.bin/debosh.
+              PATH: `${join(cwd, ".bin")}${delimiter}${process.env.PATH}`,
               DESIGNBOOK_HOME: cwd,
               DESIGNBOOK_PROMPTFOO_DRIVER: "1",
               ...(this.config.definitionSnapshotDir
