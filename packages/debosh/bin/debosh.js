@@ -95,7 +95,6 @@ export async function main(argv, cwd) {
   const exec = readExec(readFileSync(configPath, 'utf8'));
   let cmd, args, expected;
   if (exec) {
-    // shortcut: a missing addon under --no-install makes npx exit 1 with its own error (not 126/127), so no AC-7 line there; accepted.
     expected = `${exec} npx --no-install storybook-addon-designbook`;
     cmd = 'sh';
     // args go in as positional parameters, never through shell parsing
@@ -111,12 +110,20 @@ export async function main(argv, cwd) {
   return run(cmd, args, configDir, !!exec, () => unreachable(expected, configPath));
 }
 
+// The shell's or npx's own error when the prefix or the addon is missing; replaced by the one debosh line.
+const NOT_REACHED = /npx canceled due to missing packages/;
+
 function run(cmd, args, cwd, viaExec, onUnreachable = () => 127) {
   return new Promise((done) => {
-    const child = spawn(cmd, args, { cwd, stdio: 'inherit' });
+    // exec mode holds stderr until exit so an unreachable CLI prints one line; CLI calls are short (storybook runs detached).
+    const child = spawn(cmd, args, { cwd, stdio: ['inherit', 'inherit', viaExec ? 'pipe' : 'inherit'] });
+    const err = [];
+    child.stderr?.on('data', (b) => err.push(b));
     child.on('error', (e) => done(e.code === 'ENOENT' ? onUnreachable() : (console.error(`debosh: ${e.message}`), 1)));
     child.on('close', (code, signal) => {
-      if (viaExec && (code === 126 || code === 127)) return done(onUnreachable());
+      const text = Buffer.concat(err).toString();
+      if (viaExec && (code === 126 || code === 127 || (code && NOT_REACHED.test(text)))) return done(onUnreachable());
+      process.stderr.write(text);
       done(code ?? (signal ? 128 + (constants.signals[signal] ?? 0) : 1));
     });
   });

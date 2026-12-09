@@ -140,7 +140,31 @@ describe('exec mode', () => {
     write('designbook.config.yml', 'cli:\n  exec: no-such-prefix-cmd\n');
     const r = run('.', ['plan']);
     expect(r.status).toBe(127);
-    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^debosh: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)$/);
+    expect(r.stderr).toMatch(/^debosh: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)\n$/);
+  });
+
+  const npxScript = (body) => {
+    write('bin/npx', `#!/bin/sh\n${body}\n`);
+    chmodSync(join(root, 'bin/npx'), 0o755);
+    return { PATH: `${join(root, 'bin')}:${process.env.PATH}` };
+  };
+
+  it('reports an addon npx cannot find as unreachable with one line', () => {
+    write('designbook.config.yml', 'cli:\n  exec: env\n');
+    const env = npxScript(
+      'echo \'npm error npx canceled due to missing packages and no YES option: ["storybook-addon-designbook@0.21.0"]\' >&2\necho "npm error A complete log of this run can be found in: /x.log" >&2\nexit 1',
+    );
+    const r = run('.', ['plan'], env);
+    expect(r.status).toBe(127);
+    expect(r.stderr).toMatch(/^debosh: cannot reach the Designbook CLI; expected env npx --no-install storybook-addon-designbook \(from .*\)\n$/);
+  });
+
+  it("passes a reachable CLI's stderr and exit code through", () => {
+    write('designbook.config.yml', 'cli:\n  exec: env\n');
+    const env = npxScript('echo "storybook-addon-designbook: bad step" >&2\nexit 3');
+    const r = run('.', ['plan'], env);
+    expect(r.status).toBe(3);
+    expect(r.stderr).toBe('storybook-addon-designbook: bad step\n');
   });
 });
 

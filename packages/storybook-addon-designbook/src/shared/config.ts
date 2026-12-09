@@ -204,7 +204,7 @@ function assertNotRepoRoot(dataDir: string): void {
   if (hasPnpmWorkspace && hasGit) {
     throw new Error(
       `designbook CLI cannot write runtime data to the repo root (data dir ${dataDir}). ` +
-        `Run it via \`designbook …\` from the project, which finds its designbook.config.yml.`,
+        `Run it via \`debosh …\` from the project, which finds its designbook.config.yml.`,
     );
   }
 }

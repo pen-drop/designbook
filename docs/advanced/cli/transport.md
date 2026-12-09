@@ -24,7 +24,7 @@ If the CLI cannot be reached it prints `debosh: cannot reach the Designbook CLI;
 
 `--raw` keeps ddev from re-parsing the arguments through bash in the container; this is not yet verified on a live ddev.
 
-With ddev the CLI, Storybook and the capture browser all run inside the web container. Commands the agent runs in its host shell keep `ddev drush`; `cmd:` validators and prepare commands run inside the container and use `drush`. `cmd:` validators call `npx storybook-addon-designbook` directly. In bakers runs `designbook <args>` maps to the conductor's `provision_exec('designbook', [args])`.
+With ddev the CLI, Storybook and the capture browser all run inside the web container. Commands the agent runs in its host shell keep `ddev drush`; `cmd:` validators and prepare commands run inside the container and use `drush`. `cmd:` validators call `npx storybook-addon-designbook` directly. In bakers runs `debosh <args>` maps to the conductor's `provision_exec('designbook', [args])`.
 
 ## Paths and files
 

@@ -9,7 +9,7 @@ fixtures:
 prompt: |-
   You are working in {{workspace}}. Invoke /debo design-component.
   Update existing test_integration_drupal:avatar: increase only large photo from 64px to 80px square; keep small at 32px and medium at 48px. Rename prop username to display_name without aliases; preserve role, image_url, component ID and the small/default/medium/large story identities. Update every affected avatar story, the include inside staff-card.twig, the direct avatar node in team.section.scenes.yml, and node.pet.avatar.jsonata. Preserve staff-card's own username API and its default story. Inspect all usages during intake. Render all avatar variants, staff-card's default story, the team scene and the mapped pet avatar. Keep every unrelated fixture file byte-identical.
-  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `npx storybook-addon-designbook storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
+  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `debosh storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
   After execution save evidence JSON from actual command outputs and browser observations, as specified by debo-test run's evidence contract. The required observation keys and exact expected values are:
     - small.width: 32
     - medium.width: 48

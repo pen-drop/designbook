@@ -23,8 +23,8 @@ Run from the repository root after installing the repository dependencies:
 ./scripts/setup-test.sh drupal-figma saas-canvas --into /tmp/designbook-figma
 node fixtures/drupal-figma/verify-canvas.mjs /tmp/designbook-figma/web/themes/custom/test_integration_drupal
 (cd /tmp/designbook-figma/web/themes/custom/test_integration_drupal && pnpm build-storybook)
-(cd /tmp/designbook-figma && npx storybook-addon-designbook storybook start)
-(cd /tmp/designbook-figma && npx storybook-addon-designbook storybook status)
+(cd /tmp/designbook-figma && debosh storybook start)
+(cd /tmp/designbook-figma && debosh storybook status)
 ```
 
 Open the URL returned by status with

@@ -11,7 +11,7 @@ describe('loadConfig — repo-root guard', () => {
     mkdirSync(resolve(root, '.git'), { recursive: true });
     writeFileSync(resolve(root, 'pnpm-workspace.yaml'), 'packages:\n  - x\n');
     try {
-      expect(() => loadConfig(root)).toThrow(/repo root.*via `designbook/i);
+      expect(() => loadConfig(root)).toThrow(/repo root.*via `debosh/i);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

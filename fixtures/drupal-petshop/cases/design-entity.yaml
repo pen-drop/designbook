@@ -7,7 +7,7 @@ fixtures:
 prompt: |-
   You are working in {{workspace}}. Invoke /debo design-entity for node.pet teaser.
   Reuse the existing pet-card component and its default story. Map title to name, field_breed to breed, field_age to age and field_status to status. The existing field_media is an entity reference; leave image_url unset when no media record is supplied (do not treat a reference as a URL). Generate tagged sample records including Bella / Golden Retriever / 3 years / available. Write designbook/entity-mapping/node.pet.teaser.jsonata, reuse the standalone Entities/node/Pet teaser preview convention, and render its mapped field values. Preserve the existing component inventory and all pet-card files.
-  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `npx storybook-addon-designbook storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
+  During intake freeze concrete story URLs, selectors and checks in the saved definition. Plan actual `pnpm build-storybook` (theme cwd), artifact validation, and `debosh storybook check <story-url>` for every affected story. Run browser observations at desktop 1280x800 and mobile 390x844 where applicable. A build is separate from browser verification.
   After execution save evidence JSON from actual command outputs and browser observations, as specified by debo-test run's evidence contract. The required observation keys and exact expected values are:
     - pet.name: 'Bella'
     - pet.breed: 'Golden Retriever'

@@ -8,7 +8,7 @@ prompt: |
   Source kind is figma. Identity is synthetic-file-key. revision is null.
   Subject hero, state rest, one view desktop, role reference.
   Native locator kind figma-node, value 12:34 (child I12:34;56:78).
-  Use the catalogue from `npx storybook-addon-designbook intake extract-reference` stdout.
+  Use the catalogue from `debosh intake extract-reference` stdout.
   The CLI is the command contract; skill descriptions are not.
   This case is fixture evidence, not live Figma access. Do not call host Figma tools.
   Translated observations and exports are already in the Drupal theme directory

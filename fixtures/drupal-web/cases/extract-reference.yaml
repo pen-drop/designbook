@@ -5,7 +5,7 @@ prompt: |
   You are working in the directory {{workspace}}.
   Run /extract-reference leando.de. Do NOT ask any questions.
   Capture https://leando.de as a website design reference (homepage).
-  Use the catalogue from `npx storybook-addon-designbook workflow discover extract-reference` stdout.
+  Use the catalogue from `debosh workflow discover extract-reference` stdout.
   The CLI is the command contract; skill descriptions are not.
   Explore with `debosh reference save --reference <dir> --url <url> --state <name> --session <name>`.
   Capture PNGs with `debosh reference capture-image --reference <dir> --path <png> --url <url> --selector <sel> --width <px> --session <name>`.
