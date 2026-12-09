@@ -30,9 +30,9 @@ names. Non-system fonts require local binaries. Selected dependencies are return
 once. The query preserves provenance and selected capture associations; it never
 converts measured values into target implementation decisions.
 
-Use `designbook reference validate --reference <completed-revision-directory> --contract
+Use `debosh reference validate --reference <completed-revision-directory> --contract
 <contract.json>` to inspect the declared coverage. Prepare each fixed request with
-`designbook reference prepare --request <request.json> --contract <contract.json>`. The request
+`debosh reference prepare --request <request.json> --contract <contract.json>`. The request
 contains the absolute completed revision directory, package, subjects, states and
 views (or explicitly mapped breakpoints). Save the returned fingerprinted request
 in the task's typed reference requirement. Query it using `reference query` for

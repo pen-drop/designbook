@@ -44,7 +44,7 @@ export interface DesignbookConfig {
    * credentials. `anonymous` is reserved and needs no entry.
    */
   sessions?: Record<string, string>;
-  /** Command prefix that reaches the CLI's side (ddev, container, …); read by the `designbook` launcher. Flattened from `cli: { exec }`. */
+  /** Command prefix that reaches the CLI's side (ddev, container, …); read by the `debosh` launcher. Flattened from `cli: { exec }`. */
   'cli.exec'?: string;
   /** Any additional keys from the config file. */
   [key: string]: unknown;

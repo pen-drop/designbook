@@ -56,9 +56,9 @@ backend_cmd:
   page_url_cmd: "ddev drush eval \"\\$ids=\\Drupal::entityQuery('node')->accessCheck(FALSE)->condition('type','{scene}')->range(0,1)->execute(); print \\$ids ? \\Drupal::entityTypeManager()->getStorage('node')->load(reset(\\$ids))->toUrl('canonical',['absolute'=>TRUE])->toString() : '';\""  # config-derived canonical URL of the synced Layout-Builder page; prints empty when no canonical entity exists yet.
 ```
 
-There is no `designbook.url`. Storybook is always started via `designbook storybook start`,
+There is no `designbook.url`. Storybook is always started via `debosh storybook start`,
 which assigns a free port and records it in `$DESIGNBOOK_DATA/storybook.json`; every
-consumer reads the live URL from `designbook storybook status`. The `storybook` script in
+consumer reads the live URL from `debosh storybook status`. The `storybook` script in
 `package.json` needs no fixed `-p` port.
 
 The chosen CSS framework's rules may update `frameworks.css` and append to

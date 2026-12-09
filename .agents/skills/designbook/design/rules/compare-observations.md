@@ -7,7 +7,7 @@ trigger:
 # Compare the bound observation pair
 
 Resolve `comparison.reference_query` and `comparison.actual_query` through
-`designbook reference query --request <query-file>`. Each query must return exactly one
+`debosh reference query --request <query-file>`. Each query must return exactly one
 capture and its corresponding observed structure. Use the exact returned capture
 paths. Native source and actual node identities may differ; their declared
 subject/view/state correspondence determines the pair.

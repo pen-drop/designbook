@@ -9,7 +9,7 @@ Confirm the resolved backend before you start:
 **Shell**
 
 ```bash
-designbook config
+debosh config
 ```
 
 `config` must print `backend` as `drupal` and `frameworks.component` as `sdc`.
@@ -25,22 +25,22 @@ and one image. Map a teaser view mode to SDC components. Generate sample data.
 Start every workflow with intake. Do not invent a sync-to CLI command.
 ```
 
-The agent runs `designbook intake <workflow>` for `data-model`, `sample-data`, `design-entity`, and `design-component` as needed. Those are agent workflows.
+The agent runs `debosh intake <workflow>` for `data-model`, `sample-data`, `design-entity`, and `design-component` as needed. Those are agent workflows.
 
 2. Inspect the result in Storybook.
 
 **AI prompt**
 
 ```text
-Start Designbook Storybook with designbook storybook start.
+Start Designbook Storybook with debosh storybook start.
 Then run storybook status and open the article teaser story.
 ```
 
 **Shell**
 
 ```bash
-designbook storybook start
-designbook storybook status
+debosh storybook start
+debosh storybook status
 ```
 
 3. Export the selected configuration and import it in Drupal.

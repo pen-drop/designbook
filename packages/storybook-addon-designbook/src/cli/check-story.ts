@@ -1,5 +1,5 @@
 /**
- * `designbook storybook check <story-url>` — validate a story before trusting it:
+ * `debosh storybook check <story-url>` — validate a story before trusting it:
  *   1. staleness preflight (component files newer than the daemon → restart);
  *   2. goto story, scan for console errors;
  *   3. `document.fonts` check for expected families (reuses inspect/style-env);

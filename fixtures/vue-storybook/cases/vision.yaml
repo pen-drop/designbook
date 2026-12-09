@@ -16,7 +16,7 @@ prompt: |
   - Stock status and pricing on every card
   - Responsive catalog grid optimized for mobile browsing
 
-  Default mode is ephemeral. Seal with `_debo plan build vision --tasks <tasks.json> --ephemeral`.
+  Default mode is ephemeral. Seal with `debosh plan build vision --tasks <tasks.json> --ephemeral`.
   Do not write a durable per-initiative plan folder under `$DESIGNBOOK_DATA/plans/`.
   Execute the ephemeral plan. Leave the ephemeral plan file in place for scoring — do not delete it before this run ends.
 

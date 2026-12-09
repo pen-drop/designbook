@@ -490,7 +490,7 @@ export async function collectCaseArtifacts(
 async function main() {
   const summaryCmd = arg(
     "summary-cmd",
-    "designbook plan summary",
+    "debosh plan summary",
   );
   const workflow = arg("workflow");
   const caseFile = arg("case");

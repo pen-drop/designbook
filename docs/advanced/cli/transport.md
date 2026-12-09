@@ -1,16 +1,16 @@
 # Launcher and transport
 
-How `designbook` finds the project and reaches the CLI. See the [CLI overview](/advanced/cli/) for the command list.
+How `debosh` finds the project and reaches the CLI. See the [CLI overview](/advanced/cli/) for the command list.
 
 ## Install
 
 ```bash
-npm i -g designbook
+npm i -g debosh
 ```
 
-`designbook` is a zero-dependency launcher. It finds `designbook.config.yml` (or `designbook.config.yaml`) by walking up from the current directory, otherwise searching down (skips `node_modules`, `.git`, `vendor` and dot-directories, depth up to 6). With several candidates it exits 2 and lists them. With none it runs the `storybook-addon-designbook` resolved from the current directory, which stays the working directory (this is how install runs before it has written the config); if that is missing too it exits 2. It then resolves `storybook-addon-designbook` from the config directory with Node resolution and runs that package's `dist/cli.js` with the config directory as working directory. `designbook --where` prints that config directory.
+`debosh` is a zero-dependency launcher. It finds `designbook.config.yml` (or `designbook.config.yaml`) by walking up from the current directory, otherwise searching down (skips `node_modules`, `.git`, `vendor` and dot-directories, depth up to 6). With several candidates it exits 2 and lists them. With none it runs the `storybook-addon-designbook` resolved from the current directory, which stays the working directory (this is how install runs before it has written the config); if that is missing too it exits 2. It then resolves `storybook-addon-designbook` from the config directory with Node resolution and runs that package's `dist/cli.js` with the config directory as working directory. `debosh --where` prints that config directory.
 
-If the CLI cannot be reached it prints `designbook: cannot reach the Designbook CLI; expected … (from …)` and exits 127. See [troubleshooting](/get-started/troubleshooting).
+If the CLI cannot be reached it prints `debosh: cannot reach the Designbook CLI; expected … (from …)` and exits 127. See [troubleshooting](/get-started/troubleshooting).
 
 ## Where Node runs: `cli.exec`
 

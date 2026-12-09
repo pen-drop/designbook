@@ -3,7 +3,7 @@
 Deterministic pixel-diff (odiff) of a reference PNG versus a captured screenshot.
 
 ```text
-Usage: designbook compare-images [options]
+Usage: debosh compare-images [options]
 
 Deterministic pixel-diff (odiff) of a reference vs a captured screenshot.
 
@@ -16,7 +16,7 @@ Options:
 ```
 
 ```bash
-designbook compare-images \
+debosh compare-images \
   --reference designbook/reference/hero.png \
   --actual /tmp/actual.png \
   --diff /tmp/diff.png

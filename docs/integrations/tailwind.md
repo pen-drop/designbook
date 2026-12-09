@@ -9,7 +9,7 @@ frameworks:
   css: tailwind
 ```
 
-`designbook config` then prints `frameworks.css` as `tailwind`. Observed on `fixtures/vue-storybook` and `fixtures/drupal-stitch`.
+`debosh config` then prints `frameworks.css` as `tailwind`. Observed on `fixtures/vue-storybook` and `fixtures/drupal-stitch`.
 
 Install rules (`write-config`, `setup-storybook`) pre-select Tailwind and wire Vite, `app.src.css`, and dependencies when `filter: frameworks.css: tailwind` matches.
 
@@ -28,6 +28,6 @@ Non-standard namespaces need `var()`:
 
 ## Guard
 
-After compile, `designbook guard-css` probes a stylesheet for expected CSS variables and font families. Defaults: `--vars` and `--fonts` empty strings. See [guard-css](/advanced/cli/guard-css).
+After compile, `debosh guard-css` probes a stylesheet for expected CSS variables and font families. Defaults: `--vars` and `--fonts` empty strings. See [guard-css](/advanced/cli/guard-css).
 
 This integration does not replace [css-generate](/get-started/pipeline) or [configuration](/extend/configuration). Select `frameworks.css: tailwind`; do not add a fake `extensions: tailwind` unless you have a separate extension id.

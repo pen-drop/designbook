@@ -41,7 +41,7 @@ Each item in the output array:
 | `props` | ❌ | object | Data/configuration values passed to the component |
 | `slots` | ❌ | object | Rendered content slots (strings, arrays, or nested nodes) |
 
-> ⛔ **Provider prefix is required.** Always use `<namespace>:component-name` in JSONata output — never bare component names. `<namespace>` is `component.namespace` from `designbook config`, written literally at generation time, not at render time.
+> ⛔ **Provider prefix is required.** Always use `<namespace>:component-name` in JSONata output — never bare component names. `<namespace>` is `component.namespace` from `debosh config`, written literally at generation time, not at render time.
 
 ### Entity Reference Nodes
 

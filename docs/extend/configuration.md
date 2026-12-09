@@ -52,11 +52,11 @@ extensions:
   - id: google-fonts
 ```
 
-Observed against those fixtures with the built CLI (`designbook`; local binary `packages/storybook-addon-designbook/dist/cli.js`):
+Observed against those fixtures with the built CLI (`debosh`; local binary `packages/storybook-addon-designbook/dist/cli.js`):
 
 ```bash
-designbook config
-designbook intake extract-reference --palette
+debosh config
+debosh intake extract-reference --palette
 ```
 
 From `fixtures/drupal-stitch`, `config` prints `extensions` listing `website`, `storybook`, `canvas`, `stitch`, `google-fonts`. The extract-reference palette includes `ctx:stitch-import` and `ctx:provide-stitch-url` sourced from `designbook-stitch`. From `fixtures/drupal-petshop` (`extensions` is only `website` and `storybook`), the same intake has neither file. Disabling `stitch` removes the contribution; the skill files can remain installed.

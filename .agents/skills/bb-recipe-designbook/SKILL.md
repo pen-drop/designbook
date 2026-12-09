@@ -14,7 +14,7 @@ Three directions:
 - **sync**: `sync-to`, verified by `sync-verify`.
 - **design, then sync**: both, in that order.
 
-In a run whose project serves a `provision_exec` key `designbook`, `designbook <args>` means
+In a run whose project serves a `provision_exec` key `designbook`, `debosh <args>` means
 `provision_exec('designbook', [args])`, never a host process.
 
 ## bb-gates
@@ -54,7 +54,7 @@ workflow, targets and reference source from the ticket or `vision.md`, or none.
 5. Commit sealed plan and reference artifacts.
 
 Hand off the sealed plan as the ticket's plan: path, git revision, digest, the build overview
-and the unmodified `designbook plan tree <plan>` output. Name every difference between confirmed structure
+and the unmodified `debosh plan tree <plan>` output. Name every difference between confirmed structure
 and tree; never drop one.
 
 **Direct edit.** A change to one existing file that keeps its component's props and slots
@@ -77,7 +77,7 @@ record evidence path, score, commit and reference revision.
 *Design, then sync*: after that `design-verify`, seal and commit a `sync-to` plan the same way,
 execute it, then `sync-verify`.
 
-A direct edit: `designbook instructions --file <path>`, edit, then `designbook validate file <path>` until exit 0.
+A direct edit: `debosh instructions --file <path>`, edit, then `debosh validate file <path>` until exit 0.
 
 ## bb-state-review
 

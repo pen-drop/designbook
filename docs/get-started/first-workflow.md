@@ -17,7 +17,7 @@ existing files or the design reference. Write design-tokens.yml and stop.
 **Shell (what the agent runs first)**
 
 ```bash
-designbook intake tokens
+debosh intake tokens
 ```
 
 2. Answer the agent's questions. Typical outputs include color roles, type scale, and whether Tailwind naming rules apply (`frameworks.css: tailwind` selects `designbook-css-tailwind` naming conventions).

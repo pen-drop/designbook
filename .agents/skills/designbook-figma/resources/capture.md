@@ -4,7 +4,7 @@ description: Assemble a source capture using the integration's observed-data ins
 ---
 
 Use the **`extract-reference` skill** for capture intake.
-Every intake's first command is `designbook intake <id>`.
+Every intake's first command is `debosh intake <id>`.
 This integration's rules match `observe-figma` when extension `figma`
 is configured. Execution uses the catalogue `observe-figma` block. Shared
 intake owns scope, paths and completion. The

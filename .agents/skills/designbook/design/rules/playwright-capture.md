@@ -6,16 +6,16 @@ trigger:
 
 # Screenshot capture
 
-Write each declared PNG with `designbook reference capture-image --reference <revision-dir> --path <png>
+Write each declared PNG with `debosh reference capture-image --reference <revision-dir> --path <png>
 --url <url> --selector <css-locator> --width <px> --session <name> [--steps <json>]
 [--prelude <file>]`. Empty selector is the full page except on a
 Storybook story, where the full subject is `#storybook-root`. `--steps`
 reaches a non-rest state. A prelude makes the page observable before the
 shot — dismissing consent, closing widgets, forcing lazy content.
 
-A whole element × state × breakpoint matrix uses `designbook capture matrix
+A whole element × state × breakpoint matrix uses `debosh capture matrix
 <meta.yml> --url <url> --out-dir <dir>`. After template, scene or CSS writes,
-restart with `designbook storybook start --force` before recapture.
+restart with `debosh storybook start --force` before recapture.
 
 Capture directly to the screenshot path in the saved task
 (`submission: direct`). Inspect the resulting image: the selected subject,

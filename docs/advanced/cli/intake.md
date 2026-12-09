@@ -3,7 +3,7 @@
 Resolve the config-filtered planning context for a workflow. This is the first command of every Designbook skill intake.
 
 ```text
-Usage: designbook intake [options] <workflow>
+Usage: debosh intake [options] <workflow>
 
 Resolve the config-filtered intake planning context for a workflow
 
@@ -17,9 +17,9 @@ Options:
 ```
 
 ```bash
-designbook intake tokens
-designbook intake extract-reference --palette
-designbook intake install --config install-draft.json
+debosh intake tokens
+debosh intake extract-reference --palette
+debosh intake install --config install-draft.json
 ```
 
 `<workflow>` is a registered workflow id (`install`, `vision`, `tokens`, `css-generate`, `extract-reference`, …). The agent must run this CLI and read stdout. A nonzero exit ends the work with that message.

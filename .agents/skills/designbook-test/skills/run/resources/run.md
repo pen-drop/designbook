@@ -12,10 +12,10 @@ workflow directly in the provisioned workspace. It uses only [Case evidence and
 scoring](#case-evidence-and-scoring) below. The setup and runner steps belong to the
 calling tester; invoking them inside a driver would rebuild its active fixtures.
 
-Workers run `designbook` for catalogue, extract,
-capture, Storybook and workflow commands. Source dumps are `designbook reference save`.
-Screenshots are `designbook reference capture-image` or `designbook capture matrix`. Asset
-files are `designbook reference capture-file`. Skill descriptions are not the command
+Workers run `debosh` for catalogue, extract,
+capture, Storybook and workflow commands. Source dumps are `debosh reference save`.
+Screenshots are `debosh reference capture-image` or `debosh capture matrix`. Asset
+files are `debosh reference capture-file`. Skill descriptions are not the command
 spec. Audit JSONL for those commands; a playwright-cli one-liner or addon-source
 read in place of them fails the log gate.
 
@@ -131,7 +131,7 @@ Include every phase in the final audit and token totals before returning.
 
 For main, verification and each repair attempt:
 
-1. Read the Promptfoo result, saved workflow and `designbook workflow summary <path>` from
+1. Read the Promptfoo result, saved workflow and `debosh workflow summary <path>` from
    the workspace root. Completed tasks alone do not prove a visual pass.
 2. Inspect the actual produced artifacts and verify the before/after definitions.
 3. Audit the selected CLI's JSONL and command logs for failed commands, schema/validation errors,

@@ -39,5 +39,5 @@ result:
 # Observe website
 
 Source dump for one selected state of the fixed website scope, written
-with `designbook reference save`.
+with `debosh reference save`.
 Catalogue JSON is CLI stdout. Required missing evidence is explicit.

@@ -72,7 +72,7 @@ const addonCli = (dir) => {
 };
 
 const unreachable = (expected, configPath) => {
-  console.error(`designbook: cannot reach the Designbook CLI; expected ${expected} (from ${configPath})`);
+  console.error(`debosh: cannot reach the Designbook CLI; expected ${expected} (from ${configPath})`);
   return 127;
 };
 
@@ -82,7 +82,7 @@ export async function main(argv, cwd) {
     // Bootstrap: no config yet (install writes it), so run the addon installed at cwd, cwd unchanged.
     const boot = found.none && argv[0] !== '--where' && addonCli(resolve(cwd));
     if (boot?.ok) return run(process.execPath, [boot.cli, ...argv], resolve(cwd), false);
-    console.error(`designbook: ${found.error}${found.none ? '; storybook-addon-designbook not found from there either' : ''}`);
+    console.error(`debosh: ${found.error}${found.none ? '; storybook-addon-designbook not found from there either' : ''}`);
     return 2;
   }
   const configPath = found.path;
@@ -99,7 +99,7 @@ export async function main(argv, cwd) {
     expected = `${exec} npx --no-install storybook-addon-designbook`;
     cmd = 'sh';
     // args go in as positional parameters, never through shell parsing
-    args = ['-c', `${exec} npx --no-install storybook-addon-designbook "$@"`, 'designbook', ...argv];
+    args = ['-c', `${exec} npx --no-install storybook-addon-designbook "$@"`, 'debosh', ...argv];
   } else {
     const { cli, ok } = addonCli(configDir);
     expected = `node ${cli}`;
@@ -114,7 +114,7 @@ export async function main(argv, cwd) {
 function run(cmd, args, cwd, viaExec, onUnreachable = () => 127) {
   return new Promise((done) => {
     const child = spawn(cmd, args, { cwd, stdio: 'inherit' });
-    child.on('error', (e) => done(e.code === 'ENOENT' ? onUnreachable() : (console.error(`designbook: ${e.message}`), 1)));
+    child.on('error', (e) => done(e.code === 'ENOENT' ? onUnreachable() : (console.error(`debosh: ${e.message}`), 1)));
     child.on('close', (code, signal) => {
       if (viaExec && (code === 126 || code === 127)) return done(onUnreachable());
       done(code ?? (signal ? 128 + (constants.signals[signal] ?? 0) : 1));

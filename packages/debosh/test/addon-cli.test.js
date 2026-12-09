@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 const REPO = join(import.meta.dirname, '../../..');
 const ADDON = join(REPO, 'packages/storybook-addon-designbook');
 const CLI = join(ADDON, 'dist/cli.js');
-const BIN = join(import.meta.dirname, '../bin/designbook.js');
+const BIN = join(import.meta.dirname, '../bin/debosh.js');
 // 1x1 transparent PNG.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

@@ -8,7 +8,7 @@ trigger:
 The verify procedure has a fixed shape regardless of backend or CSS framework. Run it
 from the resolved `designbook.home` directory. When `cli.exec` is set in the written
 `designbook.config.yml`, Node runs behind that prefix: run the dependency install and
-the `curl` check through it; `designbook` commands reach it on their own.
+the `curl` check through it; `debosh` commands reach it on their own.
 
 ## Resolve the run directory
 
@@ -24,7 +24,7 @@ up to the project root; otherwise `npm install`.
 ## Start Storybook
 
 ```
-designbook storybook start --force
+debosh storybook start --force
 ```
 
 The command exits 0 once Storybook is reachable and outputs a JSON object. Parse its
@@ -35,7 +35,7 @@ reachability check below still passes.
 ## Confirm reachability
 
 ```
-designbook storybook status
+debosh storybook status
 curl -sf http://localhost:<port>/index.json
 ```
 
@@ -44,7 +44,7 @@ curl -sf http://localhost:<port>/index.json
 ## Capture browser
 
 When `cli.exec` is set, confirm the capture browser in that runtime with
-`designbook storybook check <url>/iframe.html?id=<any story id from index.json>`. A missing
+`debosh storybook check <url>/iframe.html?id=<any story id from index.json>`. A missing
 browser (Chromium/Playwright) is reported to the user as a finding of the install; the
 install leaves the runtime's browser setup to the user.
 
@@ -55,6 +55,6 @@ install leaves the runtime's browser setup to the user.
   reported, not a failure.
 - On success → print a summary (backend, install target, config file path, `cli.exec`,
   Storybook URL). Leave Storybook running and mention it can be stopped with
-  `designbook storybook stop`.
+  `debosh storybook stop`.
   (In unattended or test environments, stop immediately after the check with
-  `designbook storybook stop`.)
+  `debosh storybook stop`.)

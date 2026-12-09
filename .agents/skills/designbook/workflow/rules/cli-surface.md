@@ -47,20 +47,20 @@ trigger:
 
 # CLI command surface
 
-`designbook` is the command contract for every
+`debosh` is the command contract for every
 workflow. Run the command. Its stdout and stderr are the spec: intake context,
 schemas, instructions, status. Skill descriptions only fire the skill; they
 are not the command surface.
 
-Every intake's first command is `designbook intake <id>`. Source dumps use
-`designbook reference save --reference <dir> --url <url> --state <name> --session
-<name>`. Screenshots use `designbook reference capture-image --reference <dir> --path
+Every intake's first command is `debosh intake <id>`. Source dumps use
+`debosh reference save --reference <dir> --url <url> --state <name> --session
+<name>`. Screenshots use `debosh reference capture-image --reference <dir> --path
 <png> --url <url> --selector <sel> --width <px> --session <name>` (optional
-`--steps`, `--prelude`). Asset files use `designbook reference capture-file
+`--steps`, `--prelude`). Asset files use `debosh reference capture-file
 --reference <dir> --path <rel> --url <absolute-http-url> --session <name>`.
-Unpublished revisions are read with `designbook reference inspect`; a prelude is
-fingerprinted with `designbook reference prelude`. A full matrix uses
-`designbook capture matrix`. Story identity uses `designbook storybook check`.
+Unpublished revisions are read with `debosh reference inspect`; a prelude is
+fingerprinted with `debosh reference prelude`. A full matrix uses
+`debosh capture matrix`. Story identity uses `debosh storybook check`.
 `plan instructions` supplies the saved step. A nonzero CLI exit ends this
 work with that exact message. Recover with `--help`, the intake context, or the
 saved step instructions.

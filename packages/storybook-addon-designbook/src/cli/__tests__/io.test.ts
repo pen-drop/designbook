@@ -71,7 +71,7 @@ describe('installOut', () => {
     vi.spyOn(process.stderr, 'write').mockImplementation(((s: string) => (err.push(s), true)) as never);
     const code = process.exitCode;
     const r = await run(() => process.stdout.write('keep-me\n'), '/nonexistent-dir-xyz/o.txt');
-    expect(err.join('')).toContain('designbook: cannot write --out /nonexistent-dir-xyz/o.txt');
+    expect(err.join('')).toContain('debosh: cannot write --out /nonexistent-dir-xyz/o.txt');
     expect(r.echoed.join('')).toBe('keep-me\n');
     expect(process.exitCode).toBe(1);
     process.exitCode = code;

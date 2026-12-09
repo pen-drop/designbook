@@ -39,7 +39,7 @@ export function installOut(program: Command): void {
         writeFileSync(file, body);
         process.stdout.write(`${relative(process.cwd(), resolve(file))}\n`);
       } catch (err) {
-        process.stderr.write(`designbook: cannot write --out ${file}: ${(err as Error).message}\n`);
+        process.stderr.write(`debosh: cannot write --out ${file}: ${(err as Error).message}\n`);
         process.stdout.write(body); // do not lose the output
         if (!process.exitCode) process.exitCode = 1;
       }

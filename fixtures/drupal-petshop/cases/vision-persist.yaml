@@ -18,7 +18,7 @@ prompt: |
   - Community forum and resources
   - Vet integration and health tracking
 
-  Mode: persist. Seal a durable plan with `_debo plan build vision --tasks <tasks.json> --name vision` (no `--ephemeral`).
+  Mode: persist. Seal a durable plan with `debosh plan build vision --tasks <tasks.json> --name vision` (no `--ephemeral`).
   Write `$DESIGNBOOK_DATA/plans/<date>-vision/plan.md`. Stop after plan build succeeds.
   Do NOT invoke execute-workflow. Do NOT write designbook/vision.yml.
 

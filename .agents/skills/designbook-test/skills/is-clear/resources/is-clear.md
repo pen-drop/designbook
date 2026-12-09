@@ -19,7 +19,7 @@ it is not, print `Unknown workflow: <id>` and the available ids, then stop.
 Run:
 
 ```bash
-designbook workflow discover <workflow>
+debosh workflow discover <workflow>
 ```
 
 The response contains the template and the matched planning blocks. It is a
@@ -78,5 +78,5 @@ For an unclear answer:
 **Suggestion:** <the smallest rule, schema, or instruction change that would make the answer explicit>.
 ```
 
-Emit no prose outside that block. Do not call `designbook workflow create`, `workflow
+Emit no prose outside that block. Do not call `debosh workflow create`, `workflow
 validate`, `workflow start`, `workflow done`, or `execute-workflow`.

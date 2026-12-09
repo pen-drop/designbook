@@ -3,7 +3,7 @@
 Validate Designbook artifacts against schemas.
 
 ```text
-Usage: designbook validate [options] [command]
+Usage: debosh validate [options] [command]
 
 Validate Designbook artifacts against schemas
 
@@ -20,7 +20,7 @@ Commands:
 ## validate data
 
 ```text
-Usage: designbook validate data [options]
+Usage: debosh validate data [options]
 
 Validate data/ pool against data-model.yml
 
@@ -29,7 +29,7 @@ Options:
 ```
 
 ```bash
-designbook validate data
+debosh validate data
 ```
 
 Compares the sample-data pool with `data-model.yml`. Run from `designbook.home` so `DESIGNBOOK_DATA` resolves.
@@ -37,7 +37,7 @@ Compares the sample-data pool with `data-model.yml`. Run from `designbook.home` 
 ## validate entity-mapping
 
 ```bash
-designbook validate entity-mapping <name>
+debosh validate entity-mapping <name>
 ```
 
 `<name>` is a `.jsonata` entity mapping. The command checks that mapping against sample data for the bundle.

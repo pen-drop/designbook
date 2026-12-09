@@ -39,5 +39,5 @@ result:
 # Observe storybook
 
 Source dump for one selected state of the fixed Storybook scope, written
-with `designbook reference save`.
+with `debosh reference save`.
 Catalogue JSON is CLI stdout. Required missing evidence is explicit.

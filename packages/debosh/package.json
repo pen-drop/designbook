@@ -1,16 +1,16 @@
 {
-  "name": "designbook",
+  "name": "debosh",
   "version": "0.14.0",
   "description": "Global launcher for the Designbook CLI: finds the project's designbook.config.yml and delegates to its own storybook-addon-designbook",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/pen-drop/designbook.git",
-    "directory": "packages/designbook"
+    "directory": "packages/debosh"
   },
   "license": "MIT",
   "type": "module",
   "bin": {
-    "designbook": "bin/designbook.js"
+    "debosh": "bin/debosh.js"
   },
   "files": [
     "bin"

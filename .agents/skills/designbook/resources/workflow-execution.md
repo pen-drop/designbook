@@ -1,17 +1,17 @@
 # Execute a saved workflow plan
 
 Input: a path to a complete MD plan (durable persisted-plan path — the exact
-`plan` field `designbook plan build --format json` returned — or an ephemeral path from
-`designbook plan build --ephemeral --format json`). This is the sole owner of the task loop. The executor
+`plan` field `debosh plan build --format json` returned — or an ephemeral path from
+`debosh plan build --ephemeral --format json`). This is the sole owner of the task loop. The executor
 reads only the plan — no discovery, no rule selection, no added tasks, no widened
 scope. Paths from the CLI (plan instructions, outputs) are relative to the config
-dir that `designbook --where` prints; run file writes and shell commands from that
+dir that `debosh --where` prints; run file writes and shell commands from that
 directory.
 
-1. Run `designbook plan steps <path>`. It validates the
+1. Run `debosh plan steps <path>`. It validates the
    plan's digest and returns the steps with each task's checkbox state. Choose a
    step with unfinished tasks in order. Completion: the next step is identified.
-2. Load `designbook plan instructions <path> --step <id>` once for that step. It returns the
+2. Load `debosh plan instructions <path> --step <id>` once for that step. It returns the
    step's referenced context (resolved from the plan's registry) and each task's
    contract and params. A `map-entity` task includes `expected_mapping`, the
    compiled JSONata expression `plan done` AST-compares; submit that expression
@@ -25,7 +25,7 @@ directory.
 3. Produce every unfinished task's outputs. Parallel work is limited to the tasks
    of this step. Completion: each task's outputs are ready for validation.
 4. For each task, write one JSON result object matching its contract and run
-   `designbook plan done <path> --task <name> --data-file <result.json>`. When several tasks
+   `debosh plan done <path> --task <name> --data-file <result.json>`. When several tasks
    of a step share a name (e.g. `write-component` for header and footer), add
    `--title <title>` to select one; the CLI refuses an ambiguous name. Direct file
    outputs use their declared paths. The CLI validates the result against the
@@ -43,7 +43,7 @@ directory.
    unfinished task. Completion: the task is `done`, or it is logged and skipped
    for the remainder of this run.
 6. Select the next step with unfinished tasks and repeat until every task is
-   either `done` or recorded in the problems sidecar. Read `designbook plan summary <path>`
+   either `done` or recorded in the problems sidecar. Read `debosh plan summary <path>`
    and report the outcome together with the problems file path and entry count.
    Completion: the loop has exhausted the plan; success means every task is
    `done` and the problems file is absent or empty.

@@ -3,7 +3,7 @@
 Capture screenshots. Matrix mode reads an extract-reference `meta.yml`.
 
 ```text
-Usage: designbook capture [options] [command]
+Usage: debosh capture [options] [command]
 
 Capture screenshots (matrix mode reads a meta.yml).
 
@@ -19,7 +19,7 @@ Commands:
 ## capture matrix
 
 ```text
-Usage: designbook capture matrix [options] <meta>
+Usage: debosh capture matrix [options] <meta>
 
 Capture the element × state × breakpoint matrix from an extract-reference
 meta.yml in one browser session.
@@ -31,7 +31,7 @@ Options:
 ```
 
 ```bash
-designbook capture matrix path/to/meta.yml --url http://127.0.0.1:6006 --out-dir tmp/matrix
+debosh capture matrix path/to/meta.yml --url http://127.0.0.1:6006 --out-dir tmp/matrix
 ```
 
 `<meta>` is required. One browser session covers the element × state × breakpoint matrix. `--prelude` runs after navigation on every pass.

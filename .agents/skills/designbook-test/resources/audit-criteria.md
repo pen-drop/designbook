@@ -52,8 +52,8 @@ For each loaded file, check:
 
 - Does the file reference CLI commands or params that exist?
 - Does it describe manual steps that the CLI handles automatically?
-- Extract/capture HOW must name `designbook reference save`, `designbook reference capture-image`
-  (or `designbook capture matrix`), and `designbook reference capture-file`. Flag
+- Extract/capture HOW must name `debosh reference save`, `debosh reference capture-image`
+  (or `debosh capture matrix`), and `debosh reference capture-file`. Flag
   playwright-cli recipes, addon-source reads, or other workarounds in their place.
 - Are `domain:` values current (valid taxonomy, no stale domains)?
 - Do `result:` schemas match the actual outputs being produced?

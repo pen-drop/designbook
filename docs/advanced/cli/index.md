@@ -1,8 +1,8 @@
 # CLI overview
 
-The Designbook CLI is one notation: `designbook <command> …`. There are no `/debo-*` shell aliases, no shell function and no `eval`.
+The Designbook CLI is one notation: `debosh <command> …`. There are no `/debo-*` shell aliases, no shell function and no `eval`.
 
-Install once with `npm i -g designbook`. The launcher finds `designbook.config.yml`, and `cli.exec` in it picks where the CLI runs (host, ddev container or another prefix). Printed paths are relative to the config directory. Details: [launcher and transport](/advanced/cli/transport).
+Install once with `npm i -g debosh`. The launcher finds `designbook.config.yml`, and `cli.exec` in it picks where the CLI runs (host, ddev container or another prefix). Printed paths are relative to the config directory. Details: [launcher and transport](/advanced/cli/transport).
 
 Verify syntax against a just-built binary:
 

@@ -1,5 +1,5 @@
 /**
- * `designbook capture matrix <meta.yml>` — resolve the element × state × breakpoint
+ * `debosh capture matrix <meta.yml>` — resolve the element × state × breakpoint
  * capture matrix from a real extract-reference `meta.yml` (widths from
  * `design-tokens.yml`), reuse frozen PNGs, and capture everything in ONE browser
  * session. The planning (which cells, which widths, what to skip) is pure and

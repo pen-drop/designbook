@@ -85,9 +85,9 @@ jobs:
             pnpm publish --no-git-checks --access public --tag "$CHANNEL" $DRY_RUN
           fi
 
-      - name: Build and publish designbook launcher
+      - name: Build and publish debosh launcher
         if: steps.plan.outputs.version != ''
-        working-directory: packages/designbook
+        working-directory: packages/debosh
         env:
           VERSION: ${{ steps.plan.outputs.version }}
           CHANNEL: ${{ steps.plan.outputs.channel }}
@@ -95,7 +95,7 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'pull_request' && '--dry-run' || '' }}
         run: |
           pnpm pkg set "version=$VERSION"
-          if npm view "designbook@$VERSION" version >/dev/null 2>&1; then
+          if npm view "debosh@$VERSION" version >/dev/null 2>&1; then
             echo "$VERSION is already on npm."
           else
             pnpm publish --no-git-checks --access public --tag "$CHANNEL" $DRY_RUN

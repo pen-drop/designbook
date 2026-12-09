@@ -7,17 +7,17 @@ trigger:
 # Observe the selected website source
 
 One dump records one state observed in one session. Write each declared state
-with `designbook reference save --reference <revision-dir> --url <url> --state <name>
+with `debosh reference save --reference <revision-dir> --url <url> --state <name>
 --session <name> [--steps <json>] [--prelude <file>] [--breakpoints sm,xl]`;
 stdout is the catalogue JSON (landmarks, interactive, forms, images, fonts,
 font_faces) and the command writes `extract--<state>.json`.
 
-Capture each selected subject/view/state with `designbook reference capture-image
+Capture each selected subject/view/state with `debosh reference capture-image
 --reference <revision-dir> --path <view>--<subject>--<state>.png --url <url>
 --selector <css-locator> --width <px> --session <name> [--state <name>] [--view
 <id>] [--steps <json>] [--prelude <file>]`. Empty selector is the full page.
 `--steps` reaches a non-rest state. Confirm the intended subject in the image
-via `designbook reference image --reference <revision-dir> --path <png>` plus visual
+via `debosh reference image --reference <revision-dir> --path <png>` plus visual
 inspection.
 
 Native CSS locators stay on observed nodes. Font identities are `@font-face`
@@ -26,7 +26,7 @@ family names, or the first unquoted CSS family token; the catalogue's
 declares as `@font-face` owes a local binary; a family that appears only inside
 a computed `font-family` stack is an operating-system fallback the source never
 ships, and owes none. Download every owed binary and every picture the selected
-subtrees reference into `assets/` with `designbook reference capture-file
+subtrees reference into `assets/` with `debosh reference capture-file
 --reference <revision-dir> --path assets/<basename> --url <absolute-http-url>
 --session <name>`, each under the basename of its recorded source — that is
 the path publication reads it from. Screenshots use `capture-image`. Preserve
@@ -36,7 +36,7 @@ explicitly; a nonzero selector count alone does not establish subject identity.
 ## Read the extract, not the page
 
 The saved dump and the catalogue answer the structural questions of intake.
-`designbook reference inspect --reference <revision-dir> --state <name> --locator
+`debosh reference inspect --reference <revision-dir> --state <name> --locator
 <css>` resolves one locator against an unpublished dump and reports its subtree,
 contained images and font families; without `--locator` it reports the dump's
 totals.
@@ -80,8 +80,8 @@ repository, because it describes a source rather than one revision of it.
 
 The revision digest covers the prelude, so the module and its digest are fixed
 before the revision directory is resolved: author the module, take its
-`{ path, digest }` from `designbook reference prelude --path <file>`, put that pair in
-the capture block's `prelude`, and resolve the directory with `designbook workflow
+`{ path, digest }` from `debosh reference prelude --path <file>`, put that pair in
+the capture block's `prelude`, and resolve the directory with `debosh workflow
 capture-location --capture <capture.json> --workflow-id <id>` afterwards.
 
 Each state names the session it is observed as. A session name resolves through

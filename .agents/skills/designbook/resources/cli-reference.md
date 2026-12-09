@@ -1,20 +1,21 @@
 # CLI Reference
 
-Run every CLI command as `designbook <command> …` from any directory in the project.
-The global `designbook` launcher (`npm i -g designbook`) finds `designbook.config.yml`
+Run every CLI command as `debosh <command> …` from any directory in the project.
+`debosh` is a command on PATH, called as written; `npx` and `pnpm exec` bypass its transport.
+The global `debosh` launcher (`npm i -g debosh`) finds `designbook.config.yml`
 and runs the project's CLI through the [`cli.exec` transport](cli-config.md).
 
 - **Paths** the CLI prints, writes into plans, or reads as input are relative to the
-  config dir. `designbook --where` prints that dir on the host. `<data dir>` in these docs is
-  `designbook.data` from `designbook config`; `<home>` is `designbook.home`.
+  config dir. `debosh --where` prints that dir on the host. `<data dir>` in these docs is
+  `designbook.data` from `debosh config`; `<home>` is `designbook.home`.
 - **`@<file>`** — `--steps`, `--scope`, `--need` and `--behavior` take inline JSON or
   `@<file>` (JSON read from that file).
 - **`--out <file>`** — global option: writes stdout to `<file>` and prints only its path.
-- **`$DESIGNBOOK_*`** in task and rule bodies arrive expanded through `designbook plan instructions`.
+- **`$DESIGNBOOK_*`** in task and rule bodies arrive expanded through `debosh plan instructions`.
 
 ## Skill content discovery
 
-`designbook` loads skill content (workflows, tasks, rules, blueprints, schemas) by
+`debosh` loads skill content (workflows, tasks, rules, blueprints, schemas) by
 skill name, first source wins:
 
 1. project-local `.agents/skills/<name>/`

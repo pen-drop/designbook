@@ -3,9 +3,9 @@ import { chmodSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { readExec } from '../bin/designbook.js';
+import { readExec } from '../bin/debosh.js';
 
-const BIN = join(import.meta.dirname, '../bin/designbook.js');
+const BIN = join(import.meta.dirname, '../bin/debosh.js');
 let root;
 
 const write = (rel, text) => {
@@ -75,7 +75,7 @@ describe('config discovery', () => {
   it('errors when none is found', () => {
     const r = run('.');
     expect(r.status).toBe(2);
-    expect(r.stderr).toMatch(/^designbook: no designbook\.config\.yml found.*addon/);
+    expect(r.stderr).toMatch(/^debosh: no designbook\.config\.yml found.*addon/);
     expect(r.stderr.trim().split('\n')).toHaveLength(1);
   });
 });
@@ -94,7 +94,7 @@ describe('local mode', () => {
     write('designbook.config.yml', '');
     const r = run('.', ['plan']);
     expect(r.status).toBe(127);
-    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^designbook: cannot reach the Designbook CLI; expected .*storybook-addon-designbook.* \(from .*designbook\.config\.yml\)$/);
+    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^debosh: cannot reach the Designbook CLI; expected .*storybook-addon-designbook.* \(from .*designbook\.config\.yml\)$/);
   });
 });
 
@@ -140,7 +140,7 @@ describe('exec mode', () => {
     write('designbook.config.yml', 'cli:\n  exec: no-such-prefix-cmd\n');
     const r = run('.', ['plan']);
     expect(r.status).toBe(127);
-    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^designbook: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)$/);
+    expect(r.stderr.trimEnd().split('\n').at(-1)).toMatch(/^debosh: cannot reach the Designbook CLI; expected no-such-prefix-cmd npx --no-install storybook-addon-designbook \(from .*designbook\.config\.yml\)$/);
   });
 });
 

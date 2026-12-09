@@ -3,7 +3,7 @@
 Design-verify scoring. This family computes a deterministic score from a compare result. Visual capture and pixel-diff are separate commands.
 
 ```text
-Usage: designbook verify [options] [command]
+Usage: debosh verify [options] [command]
 
 Design-verify scoring
 
@@ -19,7 +19,7 @@ Commands:
 ## verify score
 
 ```text
-Usage: designbook verify score [options]
+Usage: debosh verify score [options]
 
 Compute the deterministic verify score from a compare result and write it to a
 file
@@ -30,7 +30,7 @@ Options:
 ```
 
 ```bash
-designbook verify score --result path/to/compare.json --output path/to/score.json
+debosh verify score --result path/to/compare.json --output path/to/score.json
 ```
 
 The `design-verify` workflow produces the compare-observations JSON that `--result` consumes. Do not confuse this with **sync-verify**, which reconciles a backend render against Storybook and is a different skill.

@@ -10,7 +10,7 @@ Enable an existing integration so its contributions appear in intake. This page 
 
 ```text
 Add the stitch extension to designbook.config.yml. Keep existing extensions.
-Then run designbook config and intake extract-reference --palette
+Then run debosh config and intake extract-reference --palette
 and show me that stitch-import is present.
 ```
 
@@ -28,7 +28,7 @@ A string form is legal: `extensions: [website, storybook, stitch]`. `normalizeEx
 2. Confirm discovery from the project directory:
 
 ```bash
-designbook config
+debosh config
 ```
 
 Expect `extensions` to include `stitch`.
@@ -36,7 +36,7 @@ Expect `extensions` to include `stitch`.
 3. Confirm the contribution:
 
 ```bash
-designbook intake extract-reference --palette
+debosh intake extract-reference --palette
 ```
 
 Expect palette context sourced from `.agents/skills/designbook-stitch/rules/stitch-import.md` (and `provide-stitch-url.md`). If those keys are absent, the skill is installed but not selected — check the `extensions` list and that you ran from the config tree (`--config-dir` if needed).

@@ -10,7 +10,7 @@ Designbook's skills ship inside the `storybook-addon-designbook` npm package; th
 2. Locate the bundled skills from the project directory:
    `node -p "require('path').dirname(require.resolve('storybook-addon-designbook/package.json'))+'/dist/skills/designbook'"`
 3. Read `<skills>/skills/<workflow>/SKILL.md` and follow it. Whenever an instruction says to invoke a Designbook skill such as `execute-workflow <plan>`, read and follow `<skills>/skills/<name>/SKILL.md`. Relative links resolve against the file that contains them.
-4. Run CLI commands named in those files (`intake`, `plan`, `storybook`, …) as `npx storybook-addon-designbook <command>`.
+4. Run CLI commands named in those files (`intake`, `plan`, `storybook`, …) as `debosh <command>` (global launcher, `npm i -g debosh`).
 
 | Workflow | Purpose |
 |---|---|
