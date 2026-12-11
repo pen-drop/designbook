@@ -22,7 +22,7 @@ params:
       description: >
         Backend command strings from designbook.config.yml. Optionally provides schema_cmd
         (append unit name → JSON Schema of the unit's output on stdout) and validate_cmd; import
-        and exists_cmd belong to the sync stage and the intake existence filter.
+        and exists_cmd belong to the sync stage and the intake sync status.
       properties:
         schema_cmd:
           type: string
@@ -40,7 +40,7 @@ params:
           description: Complete command run as-is by the sync stage. Not used by transform itself.
         exists_cmd:
           type: string
-          description: Existence-check prefix used at intake. Not used by transform itself.
+          description: Existence-check prefix used by `debosh sync status` at intake. Not used by transform itself.
     sync_target_dir:
       type: string
       description: Absolute path to the backend's sync output root where files are written.
@@ -63,6 +63,7 @@ result:
         jsonata: $DESIGNBOOK_DATA/sync/{{ unit.name }}.jsonata
       validators:
         - 'cmd:{{ backend_cmd.validate_cmd }} {{ unit.name }} {{ file }}'
+      fingerprint: unit
 ---
 
 # Transform

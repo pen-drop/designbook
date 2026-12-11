@@ -18,6 +18,7 @@ component:
   src: components
 # Sync output root (wp-content), relative to the workspace root.
 sync_target_dir: wp-content
+sync_rewrite_generated: true
 backend_cmd:
   cmd: "ddev wp"
   exists_cmd: "test -e"
