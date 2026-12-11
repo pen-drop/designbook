@@ -1,0 +1,60 @@
+workflow: sync-to
+fixtures:
+  - empty
+  - reference
+  - vision
+  - data-model
+  - tokens
+  - screen
+evidence:
+  files:
+    - wp-content/plugins/test_integration_wordpress-content/fields/post-recipe.php
+    - wp-content/themes/test_integration_wordpress/index.php
+prompt: |
+  You are working in {{workspace}}. This is the Cooks Delight recipe demo.
+  Use the installed Designbook skills and the configured WordPress / Twig / Tailwind integration.
+  Read the actual SKILL.md for each skill named below and follow its instructions.
+  Execute only this case and its explicitly named prerequisite skills.
+  Preserve all completed earlier steps and the published reference.
+  Do not launch Promptfoo or rebuild this prepared workspace from inside the case.
+  If required evidence, access or approval is missing, stop with the exact blocker; never invent it.
+  The DDEV WordPress site of this workspace is already running (admin admin/admin).
+  1. Run the /debo sync-to workflow with an empty filter (the whole data model, no scene).
+     Record the mtime of wp-content/plugins/test_integration_wordpress-content/post-types/recipe.php
+     and the sha256 of wp-content/themes/test_integration_wordpress/index.php.
+  2. Change the data model: add a field `start_date` (type date) to content.post.recipe.fields, and
+     add one text field to one term bundle. Then append the line `// hand edit` to that term
+     bundle's generated taxonomy file.
+  3. Run the /debo sync-to workflow again with an empty filter. Report its ExportSummary as JSON
+     between the markers SUMMARY-2-BEGIN and SUMMARY-2-END, the field names WordPress registers
+     for post type `recipe` as read with `ddev wp eval` (the ACF field groups attached to it)
+     between FIELDS-BEGIN and FIELDS-END, and
+     the mtime of post-types/recipe.php and the sha256 of the theme index.php, each before and
+     after, on lines `RECIPE-MTIME <before> <after>` and `INDEX-SHA <before> <after>`.
+  4. Run the /debo sync-to workflow a third time with an empty filter and report its ExportSummary
+     as JSON between SUMMARY-3-BEGIN and SUMMARY-3-END.
+  Report whether the `// hand edit` line is still in the taxonomy file on a line `HAND-EDIT kept`
+  or `HAND-EDIT lost`.
+assert:
+- type: javascript
+  value: output.completedWorkflows['sync-to']?.state?.status === 'completed'
+# AC-1: the changed field group is rewritten and WordPress registers the new field.
+- type: javascript
+  value: /start_date/.test(output.fileContents['wp-content/plugins/test_integration_wordpress-content/fields/post-recipe.php'] ?? '')
+- type: javascript
+  value: /FIELDS-BEGIN[\s\S]*start_date[\s\S]*FIELDS-END/.test(output.text)
+# AC-2: unchanged units are not rewritten; a third run writes nothing.
+- type: javascript
+  value: "(() => { const m = output.text.match(/RECIPE-MTIME (\\S+) (\\S+)/); return !!m && m[1] === m[2]; })()"
+- type: javascript
+  value: "(() => { const m = output.text.match(/SUMMARY-2-BEGIN([\\s\\S]*?)SUMMARY-2-END/); return !!m && !JSON.parse(m[1]).unit_names.includes('post_type.recipe'); })()"
+- type: javascript
+  value: "(() => { const m = output.text.match(/SUMMARY-3-BEGIN([\\s\\S]*?)SUMMARY-3-END/); return !!m && JSON.parse(m[1]).count === 0; })()"
+# AC-3: the hand-edited taxonomy file is kept and reported as a conflict.
+- type: javascript
+  value: "(() => { const m = output.text.match(/SUMMARY-2-BEGIN([\\s\\S]*?)SUMMARY-2-END/); return !!m && (JSON.parse(m[1]).conflicts ?? []).some(c => c.unit.startsWith('taxonomy.') && c.path.includes('/taxonomies/')); })()"
+- type: javascript
+  value: /HAND-EDIT kept/.test(output.text)
+# AC-4: the theme index.php is untouched.
+- type: javascript
+  value: "(() => { const m = output.text.match(/INDEX-SHA (\\S+) (\\S+)/); return !!m && m[1] === m[2]; })()"
