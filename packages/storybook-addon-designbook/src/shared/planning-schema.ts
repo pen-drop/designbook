@@ -24,6 +24,8 @@ export interface ResultDeclaration {
   prepare?: { cmd: string; as: string };
   /** Backend-neutral generator: a JSONata expression file that produces the result value. */
   generator?: { jsonata: string };
+  /** Param identifying the output's source; written files are recorded in the generated manifest. */
+  fingerprint?: string;
   type?: string; // inline JSON Schema type
   items?: unknown; // inline JSON Schema items (for arrays)
   [key: string]: unknown; // additional JSON Schema properties

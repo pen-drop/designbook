@@ -41,6 +41,24 @@ ExportSlice:
         The config definition object from data_model.config.<config_key>.
         Present when kind is "config".
 
+SyncConflict:
+  type: object
+  title: Sync Conflict
+  description: >
+    A file sync-to generated and someone edited by hand afterwards. sync-to leaves it untouched
+    and reports it instead of overwriting the edit.
+  required: [unit, path]
+  additionalProperties: false
+  properties:
+    unit:
+      type: string
+      description: Name of the unit whose file was edited.
+      pattern: '^[a-z0-9_-]+(\.[a-z0-9_-]+)+$'
+    path:
+      type: string
+      description: Absolute path of the edited file.
+      examples: [/var/www/wp-content/plugins/acme-content/fields/post-recipe.php]
+
 ExportSummary:
   type: object
   title: Export Summary
@@ -79,6 +97,13 @@ ExportSummary:
         type: string
         description: Unit name that hit stage 4.
         pattern: '^[a-z0-9_-]+(\.[a-z0-9_-]+)+$'
+    conflicts:
+      type: array
+      description: >
+        Generated files edited by hand after generation. Their units were not rewritten; delete
+        the file to regenerate it on the next run.
+      items:
+        $ref: '#/SyncConflict'
     page_url:
       type: string
       description: >

@@ -24,4 +24,20 @@ describe('sync-to transform contract', () => {
     );
     expect(path).toBe('/w/plugins/x/post-types/recipe.php');
   });
+
+  it('fingerprints the output file by its unit, outside the result schema', async () => {
+    const ctx = await resolveIntakeContext('sync-to', { agentsDir: agents, config });
+    const out = ctx.steps.find((s) => s.name === 'transform')!.tasks[0]!.outputs['output-file']!;
+    expect(out.fingerprint).toBe('unit');
+    expect(out.schema).not.toHaveProperty('fingerprint');
+  });
+
+  it('carries hand-edit conflicts from the outtake param into the summary', async () => {
+    const ctx = await resolveIntakeContext('sync-to', { agentsDir: agents, config });
+    const outtake = ctx.steps.find((s) => s.name === 'outtake')!.tasks[0]!;
+    const props = (outtake.params_schema as { properties: Record<string, { type?: string }> }).properties;
+    expect(props.conflicts?.type).toBe('array');
+    const summary = JSON.stringify(ctx.definitions);
+    expect(summary).toContain('SyncConflict');
+  });
 });
