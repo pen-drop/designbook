@@ -12,6 +12,7 @@ import { relPath } from '../../shared/config.js';
 import { serializePlan, parsePlan, planDigest, type Plan } from '../../workflow/plan-document.js';
 import { renderCompositionTree, type CompositionTree } from '../../workflow/plan-composition.js';
 import { compilePlannedMapping } from '../../workflow/plan-composition-result.js';
+import { lookupGenerated, hashContent, hashSource } from '../../workflow/generated-manifest.js';
 
 /** Worktree root — resolves the real `.agents`/`.claude` skills tree. */
 const workspaceRoot = resolve(process.cwd(), '../../');
@@ -1343,5 +1344,76 @@ describe('plan tree / build / done — component_tree samples', () => {
       process.exitCode = undefined;
       rmSync(s.dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('plan done records fingerprinted outputs', () => {
+  async function doneWith(content: string) {
+    const dir = mkdtempSync(join(tmpdir(), 'plan-fp-'));
+    writeFileSync(join(dir, 'designbook.config.yml'), 'backend: wordpress\n');
+    const planPath = join(dir, 'plan.md');
+    const dataPath = join(dir, 'r.json');
+    const outPath = join(dir, 'plugin', 'fields', 'post-job.php');
+    const unit = { name: 'fields-post-job', path: 'fields/post-job.php' };
+    const plan: Plan = {
+      workflow: 'sync-to',
+      digest: '',
+      definitions: {},
+      context: {},
+      steps: [
+        {
+          name: 'transform',
+          context: [],
+          tasks: [
+            {
+              name: 'transform',
+              title: 'job',
+              done: false,
+              params: { unit },
+              contract: {
+                outputs: {
+                  'output-file': {
+                    required: true,
+                    submission: 'data',
+                    schema: { type: 'string' },
+                    path: outPath,
+                    validators: ['cmd:grep -q valid {{ file }}'],
+                    fingerprint: 'unit',
+                  },
+                },
+              },
+              results: null,
+            },
+          ],
+        },
+      ],
+    };
+    plan.digest = planDigest(plan);
+    writeFileSync(planPath, serializePlan(plan));
+    writeFileSync(dataPath, JSON.stringify({ 'output-file': content }));
+    const prev = process.cwd();
+    process.chdir(dir);
+    process.exitCode = undefined;
+    try {
+      await runCli(['plan', 'done', planPath, '--task', 'transform', '--data-file', dataPath]);
+    } finally {
+      process.chdir(prev);
+      process.exitCode = undefined;
+    }
+    return { dataDir: join(dir, 'designbook'), outPath, unit };
+  }
+
+  it('records the written file with the unit name and hashes', async () => {
+    const { dataDir, outPath, unit } = await doneWith('valid');
+    expect(lookupGenerated(dataDir, outPath)).toEqual({
+      unit: unit.name,
+      content: hashContent('valid'),
+      source: hashSource(unit),
+    });
+  });
+
+  it('records nothing when a validator fails', async () => {
+    const { dataDir, outPath } = await doneWith('broken');
+    expect(lookupGenerated(dataDir, outPath)).toBeUndefined();
   });
 });

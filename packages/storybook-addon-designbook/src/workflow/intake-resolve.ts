@@ -51,6 +51,8 @@ export interface OutputContract {
   path?: string;
   /** File glob of `path` (or the output's explicit `glob:`); absent when the path is not rooted. */
   glob?: string;
+  /** Param identifying the output's source (generated-manifest). */
+  fingerprint?: string;
 }
 export interface TaskContract {
   name: string;
@@ -138,6 +140,7 @@ function schemaOf(entry: SchemaEntry): unknown {
     prepare: _prepare,
     generator: _generator,
     glob: _glob,
+    fingerprint: _fingerprint,
     ...schema
   } = entry;
   return schema;
@@ -262,6 +265,7 @@ export async function resolveIntakeContext(
           submission: ((entry.submission as string | undefined) ?? 'data') === 'direct' ? 'direct' : 'data',
           validators: (entry.validators as string[] | undefined) ?? [],
           ...(entry.path ? { path: relPath(entry.path as string) } : {}),
+          ...(typeof entry.fingerprint === 'string' ? { fingerprint: entry.fingerprint } : {}),
         };
         const glob =
           typeof entry.glob === 'string'
