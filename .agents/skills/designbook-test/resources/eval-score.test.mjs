@@ -1035,3 +1035,33 @@ test("a fully checked MD plan counts as complete; an unchecked task does not", (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+import { indexWorkflows } from "./eval-score.mjs";
+
+test("indexWorkflows allows repeated completed runs, rejects a pending duplicate", () => {
+  const doc = (id, status) => ({ definition: { id }, state: { status } });
+  const { completedWorkflows, pendingWorkflows } = indexWorkflows([
+    { path: "a", document: doc("sync-to", "completed") },
+    { path: "b", document: doc("sync-to", "completed") },
+    { path: "c", document: doc("tokens", "pending") },
+  ]);
+  assert.equal(completedWorkflows["sync-to"].state.status, "completed");
+  assert.equal(pendingWorkflows.tokens.state.status, "pending");
+  assert.throws(
+    () =>
+      indexWorkflows([
+        { path: "a", document: doc("sync-to", "completed") },
+        { path: "b", document: doc("sync-to", "pending") },
+      ]),
+    /Duplicate workflow id: sync-to \(b\)/,
+  );
+  assert.throws(
+    () =>
+      indexWorkflows([
+        { path: "a", document: doc("sync-to", "pending") },
+        { path: "b", document: doc("sync-to", "completed") },
+      ]),
+    /Duplicate workflow id: sync-to \(b\)/,
+  );
+  assert.throws(() => indexWorkflows([{ path: "x", error: "bad" }]), /x: bad/);
+});
