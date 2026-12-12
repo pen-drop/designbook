@@ -29,6 +29,8 @@ export interface OutputContract {
   submission: 'data' | 'direct';
   path?: string;
   validators?: string[];
+  /** Param identifying the output's source; `plan done` records the written file (generated-manifest). */
+  fingerprint?: string;
 }
 export interface PlanTask {
   name: string;

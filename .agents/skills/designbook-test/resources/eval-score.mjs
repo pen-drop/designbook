@@ -487,6 +487,24 @@ export async function collectCaseArtifacts(
   };
 }
 
+// Index saved plans by workflow id. A case may run one workflow several times
+// (e.g. sync-to re-runs), so repeated completed runs are fine; a pending run
+// sharing an id with any other run still throws, so no unfinished attempt hides.
+export function indexWorkflows(found) {
+  const completedWorkflows = {},
+    pendingWorkflows = {};
+  for (const { path, document: doc, error } of found) {
+    if (error || !doc?.definition?.id || !doc?.state?.status)
+      throw new Error(`${path}: ${error || "Invalid workflow document"}`);
+    const id = doc.definition.id,
+      completed = doc.state.status === "completed";
+    if (pendingWorkflows[id] || (completedWorkflows[id] && !completed))
+      throw new Error(`Duplicate workflow id: ${id} (${path})`);
+    (completed ? completedWorkflows : pendingWorkflows)[id] = doc;
+  }
+  return { completedWorkflows, pendingWorkflows };
+}
+
 async function main() {
   const summaryCmd = arg(
     "summary-cmd",
@@ -504,20 +522,9 @@ async function main() {
   );
 
   const themeDir = arg("theme-dir", process.cwd());
-  const completedWorkflows = {},
-    pendingWorkflows = {};
-  for (const { path, document: doc, error } of savedWorkflows(dataDir)) {
-    if (error || !doc?.definition?.id || !doc?.state?.status)
-      throw new Error(`${path}: ${error || "Invalid workflow document"}`);
-    if (
-      completedWorkflows[doc.definition.id] ||
-      pendingWorkflows[doc.definition.id]
-    )
-      throw new Error(`Duplicate workflow id: ${doc.definition.id} (${path})`);
-    (doc.state.status === "completed" ? completedWorkflows : pendingWorkflows)[
-      doc.definition.id
-    ] = doc;
-  }
+  const { completedWorkflows, pendingWorkflows } = indexWorkflows(
+    savedWorkflows(dataDir),
+  );
   const artifacts = await collectCaseArtifacts(
     themeDir,
     caseDoc,

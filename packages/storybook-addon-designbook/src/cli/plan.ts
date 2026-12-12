@@ -18,6 +18,7 @@ import { compilePlannedMapping, validateCompositionResult } from '../workflow/pl
 import { validateByKeys } from '../validation/validation-registry.js';
 import { loadConfig, relPath, type DesignbookConfig } from '../shared/config.js';
 import { buildEnvMap } from '../shared/planning-sources.js';
+import { recordGenerated } from '../workflow/generated-manifest.js';
 
 function print(value: unknown): void {
   process.stdout.write(JSON.stringify(value, null, 2));
@@ -250,6 +251,7 @@ export function register(program: Command): void {
       if (!composition.ok) return fail(composition.errors.join('; '));
       // Materialize `data` outputs that declare a path: the plan is the definition,
       // so completing the task writes the workspace artifact (vision.yml, …).
+      const written = new Map<string, string>();
       for (const [key, output] of Object.entries(task.contract.outputs)) {
         if (output.submission === 'data' && output.path && key in result) {
           const value = result[key];
@@ -263,6 +265,7 @@ export function register(program: Command): void {
                 : JSON.stringify(value, null, 2) + '\n';
           mkdirSync(dirname(output.path), { recursive: true });
           writeFileSync(output.path, body);
+          written.set(key, body);
         }
       }
       // A written file output must pass its contract's `cmd:` validators before the task
@@ -272,6 +275,13 @@ export function register(program: Command): void {
         if (!output.path || !cmds.length || !existsSync(output.path)) continue;
         const check = await validateByKeys(cmds, output.path, {} as DesignbookConfig);
         if (!check.valid) return fail(`output "${key}" failed validation: ${check.error}`);
+      }
+      // Recorded only once validated, so sync-to can tell its own unmodified files from hand edits.
+      for (const [key, output] of Object.entries(task.contract.outputs)) {
+        const body = written.get(key);
+        if (!output.fingerprint || !output.path || body === undefined) continue;
+        const source = task.params[output.fingerprint] as { name?: unknown } | undefined;
+        recordGenerated(loadConfig().data, output.path, String(source?.name ?? task.title), body, source);
       }
       // Only check the task off. The result content lives in the output files
       // (data outputs are written above); it is deliberately NOT stored in the plan.

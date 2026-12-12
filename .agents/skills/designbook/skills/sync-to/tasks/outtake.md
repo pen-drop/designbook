@@ -25,6 +25,12 @@ params:
             Command template that prints the reachable URL of a synced page; substitute the
             scene id for the `{scene}` placeholder. Used only on the Scene path — keyed by the
             scene id, since a Scene sync creates no content.
+    conflicts:
+      type: array
+      default: []
+      description: Hand-edited generated files the intake left untouched (sync status `edited`).
+      items:
+        $ref: ../schemas.yml#/SyncConflict
 result:
   type: object
   required: [summary]
@@ -54,6 +60,7 @@ passed in for them:
   blueprint-precedence stage-4 hits (authored without a matching blueprint). Empty in the normal case;
   a non-empty list is the reported signal that a unit kind lacks a covering blueprint — surface
   it, do not swallow it.
+- `conflicts` is the `conflicts` param, unchanged — empty when no generated file was edited by hand.
 - `page_url` is set only on the scene branch (`scene` is set): run `page_url_cmd` with the
   scene id substituted for the `{scene}` placeholder and record the printed URL — the reachable
   URL of the page this run synced (expected HTTP 200). Omit it on a data-model run. Also omit it

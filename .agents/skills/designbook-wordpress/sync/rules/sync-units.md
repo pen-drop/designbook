@@ -10,9 +10,10 @@ filter:
 "Sync to backend" generates code: a plugin `<ns>-content` (content model + component registry)
 and the theme `<ns>` (presentation). `<ns>` is `component.namespace`. Every `path` is relative to `sync_target_dir`
 (`wp-content`). One unit writes exactly one file. Theme files use names an existing theme does
-not ship (`single-<bundle>.php` wins over `single.php` in the template hierarchy), so the
-existence filter only skips files Designbook generated before — except `index.php`, which
-WordPress requires to activate a theme and which an existing theme keeps.
+not ship (`single-<bundle>.php` wins over `single.php` in the template hierarchy), so a file
+present at a unit path is one Designbook generated — except `index.php`, which WordPress requires
+to activate a theme and which an existing theme keeps; sync status reports it `existing` and the
+intake skips it.
 
 | Unit name | Path | Emitted for |
 |---|---|---|

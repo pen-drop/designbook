@@ -105,7 +105,8 @@ exit 0 when the config object already exists in the live backend, non-zero when 
 The sync-to intake runs it once per candidate unit to decide whether to keep or drop that unit —
 this is how the sync workflow skips config that already exists (core view modes,
 previously-synced bundles/fields, environment-provided config) without any data-model markers or
-pre-seeding.
+pre-seeding. `sync_rewrite_generated` stays unset: the live config is the source, so existing
+config is never rewritten.
 
 `page_url_cmd` is used only by a scene-branch sync (it is absent from a config-only project).
 It is a **substitution template** — the `{scene}` placeholder is replaced with the scene id
